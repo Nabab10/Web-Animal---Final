@@ -28,7 +28,7 @@
                             <!--begin::Heading-->
                             <div class="text-center mb-10">
                                 <!--begin::Title-->
-                                <h1 class="text-dark mb-3">Se connecter</h1>
+                                <h1 class="text-dark mb-3">Se connecterr</h1>
                                 <!--end::Title-->
                             </div>
                             <!--begin::Heading-->
