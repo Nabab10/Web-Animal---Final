@@ -7,7 +7,7 @@
     <meta name="keywords" content="NFC, Plateforme de suivi des betails" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
-    <link rel="shortcut icon" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css">
@@ -39,7 +39,7 @@
                                 <!--end::Label-->
                                 <!--begin::Input-->
                                 <input class="form-control form-control-lg form-control-solid" type="text" name="email"
-                                    id="email"  />
+                                    id="email" placeholder="Email" />
                                 <!--end::Input-->
                             </div>
                             <!--end::Input group-->
@@ -56,7 +56,7 @@
                                 <div class="position-relative">
                                     <!--begin::Input-->
                                     <input class="form-control form-control-lg form-control-solid" type="password"
-                                        name="password" id="password" autocomplete="off" />
+                                        name="password" id="password" autocomplete="off" placeholder="Mot de passe" />
                                     <!--end::Input-->
                                     <!--begin::Toggle password-->
                                     <button type="button" id="togglePassword" 
