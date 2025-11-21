@@ -1,0 +1,75 @@
+stages:
+  - test
+  - deploy
+
+variables:
+  SSH_USER: "frejus"
+  SSH_HOST: "31.97.156.198"
+  SSH_PORT: "22"
+
+before_script:
+  - 'which ssh-agent || (apt-get update -y && apt-get install -y openssh-client -y)'
+  - eval $(ssh-agent -s)
+  - |
+    echo "=========================================="
+    echo "Configuration SSH - Début"
+    echo "=========================================="
+    
+    if [ -z "$SSH_PRIVATE_KEY" ]; then
+      echo "ERREUR: La variable SSH_PRIVATE_KEY n'est pas définie"
+      exit 1
+    fi
+    
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
+    ssh-add ~/.ssh/id_rsa
+    ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts 2>&1
+    chmod 644 ~/.ssh/known_hosts
+    
+    echo "=========================================="
+    echo "Configuration SSH - Terminée"
+    echo "=========================================="
+
+deploy:
+  stage: deploy
+  only:
+    - master
+    - hounto
+  script:
+    - |
+      # Définir le répertoire selon la branche
+      if [ "$CI_COMMIT_REF_NAME" == "master" ]; then
+        TARGET_DIR="/var/www/hounto"
+      else
+        TARGET_DIR="/var/www/test-hounto"
+      fi
+
+      echo "Déploiement dans $TARGET_DIR ..."
+
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
+        set -e
+
+        echo '--- Vérification et installation de php8.3-gd ---'
+        if ! php -m | grep -q gd; then
+          sudo apt-get update -y
+          sudo apt-get install -y php8.3-gd
+          sudo systemctl restart php8.3-fpm
+        fi
+
+        echo 'Extension GD disponible :'
+        php -m | grep gd || echo 'GD non trouvée !'
+
+        cd $TARGET_DIR
+        git pull origin $CI_COMMIT_REF_NAME
+
+        echo '--- Installation des dépendances ---'
+        composer install --no-dev --optimize-autoloader
+
+        echo '--- Migrations et cache Laravel ---'
+        php artisan migrate --force
+        php artisan config:clear
+        php artisan cache:clear
+        php artisan view:clear
+      "
