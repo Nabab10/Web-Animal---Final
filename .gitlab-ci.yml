@@ -32,14 +32,14 @@ deploy:
   stage: deploy
   only:
     - master
-    - bovin_mobile
+    - bovin
   script:
     - |
       # Sélection du dossier de déploiement en fonction de la branche
       if [ "$CI_COMMIT_REF_NAME" == "master" ]; then
-        TARGET_DIR="/var/www/bovin_mobile"
+        TARGET_DIR="/var/www/bovin"
       else
-        TARGET_DIR="/var/www/test-bovin_mobile"
+        TARGET_DIR="/var/www/test-bovin"
       fi
 
       echo "Déploiement dans $TARGET_DIR ..."
