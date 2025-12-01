@@ -2,5 +2,5 @@
 @section('title', 'Accueil -  Gestion des bovins')
 
 @section('content')
-  
+ 
 @endsection

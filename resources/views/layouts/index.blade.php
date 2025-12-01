@@ -28,11 +28,11 @@
 				data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
 				<!--begin::Brand-->
 				<div class="aside-logo flex-column-auto" id="kt_aside_logo">
-					{{-- <!--begin::Logo-->
-					<a href="../../demo13/dist/index.html">
-						<img alt="Logo" src="assets/media/logos/logo-demo13.svg" class="h-15px logo" />
-					</a>
-					<!--end::Logo--> --}}
+					<!--begin::Logo-->
+					<span>
+						<img alt="Bovin" src="{{ asset('assets/bovin.png') }}" alt="Logo Bovin" class="h-55px logo" />
+					</span>
+					<!--end::Logo-->
 					<!--begin::Aside toggler-->
 					<div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle"
 						data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body"
@@ -64,8 +64,11 @@
 
 							<div class="menu-item">
 								<div class="menu-content pt-8 pb-2">
-									<span class="menu-section text-muted text-uppercase fs-8 ls-1">Tableau de
-										bord</span>
+									<div class="d-flex align-items-center">
+
+										<span class="menu-section text-muted text-uppercase fs-8 ls-1">Tableau de
+											bord</span>
+									</div>
 								</div>
 							</div>
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
@@ -148,7 +151,7 @@
 							</a>
 						</div> --}}
 						<!--end::Mobile logo-->
-					   @include('components.header')
+						@include('components.header')
 					</div>
 					<!--end::Container-->
 				</div>
@@ -156,7 +159,7 @@
 				<!--begin::Content-->
 				<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
 					<!--begin::Toolbar-->
-					{{-- <div class="toolbar" id="kt_toolbar">
+					<div class="toolbar" id="kt_toolbar">
 						<!--begin::Container-->
 						<div id="kt_toolbar_container" class="container-fluid d-flex flex-stack">
 							<!--begin::Page title-->
@@ -171,7 +174,7 @@
 							<!--end::Page title-->
 						</div>
 						<!--end::Container-->
-					</div> --}}
+					</div>
 					<!--end::Toolbar-->
 
 				</div>

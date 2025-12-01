@@ -9,14 +9,54 @@
             data-kt-drawer-toggle="#kt_header_menu_mobile_toggle" data-kt-swapper="true" data-kt-swapper-mode="prepend"
             data-kt-swapper-parent="{default: '#kt_body', lg: '#kt_header_nav'}">
             <!--begin::Menu-->
-            <div class="menu menu-lg-rounded menu-column menu-lg-row menu-state-bg menu-title-gray-700 menu-state-title-primary menu-state-icon-primary menu-state-bullet-primary menu-arrow-gray-400 fw-bold my-5 my-lg-0 align-items-stretch"
-                id="#kt_header_menu" data-kt-menu="true">
-                <div class="menu-item me-lg-1">
-                    <a class="menu-link active py-3" href="#">
-                        <span class="menu-title">Tableau de bord</span>
-                    </a>
+            <style>
+                @keyframes scrollText {
+                    0% { 
+                        transform: translateX(100%);
+                    }
+                    2% {
+                        transform: translateX(0);
+                    }
+                    98% {
+                        transform: translateX(-100%);
+                    }
+                    100% { 
+                        transform: translateX(-100%);
+                    }
+                }
+                .scrolling-text-container {
+                    width: 100%;
+                    overflow: hidden;
+                    white-space: nowrap;
+                }
+                .scrolling-text {
+                    display: inline-block;
+                    padding-left: 100%;
+                    animation: scrollText 40s linear infinite;
+                    white-space: nowrap;
+                    animation-delay: 1s;
+                }
+                .scrolling-text:hover {
+                    animation-play-state: paused;
+                }
+            </style>
+            <div class="menu menu-lg-rounded menu-column menu-lg-row menu-state-bg 
+    menu-title-gray-700 menu-state-title-primary menu-state-icon-primary 
+    menu-state-bullet-primary menu-arrow-gray-400 fw-bold my-5 my-lg-0 
+    align-items-stretch" id="#kt_header_menu" data-kt-menu="true">
+
+                <div class="menu-item me-lg-1 w-100">
+                    <div class="menu-link active py-3 scrolling-text-container">
+                        <div class="scrolling-text">
+                            <span class="menu-title text-uppercase fw-bold fs-3">
+                               Bienvenu sur votre plateforme de gestion des bovins • Suivi des animaux • Gestion du cheptel • Suivi des soins • Gestion des pâturages • Administration
+                            </span>
+                        </div>
+                    </div>
                 </div>
+
             </div>
+
             <!--end::Menu-->
         </div>
         <!--end::Menu wrapper-->
@@ -51,12 +91,13 @@
                             <div class="d-flex flex-column">
                                 <div class="fw-bolder d-flex align-items-center fs-5">
                                     {{ Auth::user()->nom }} {{ Auth::user()->prenom }}
-                                    <span class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">En ligne</span>
+                                    <span class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">En
+                                        ligne</span>
                                 </div>
                                 <div class="text-muted fw-bold">
                                     @php
                                         $role = Auth::user()->getRoleNames()->first();
-                                        $roleName = match($role) {
+                                        $roleName = match ($role) {
                                             'admin' => 'Administrateur',
                                             'technicien' => 'Technicien',
                                             'fermier' => 'Fermier',
@@ -110,49 +151,49 @@
 </div>
 
 @push('scripts')
-<script>
-    $(document).ready(function () {
-        $(document).on('click', '#logoutBtn', function (e) {
-            e.preventDefault();
-            $.ajax({
-                url: "{{ route('logout') }}",
-                method: "POST",
-                data: {
-                    _token: "{{ csrf_token() }}"
-                },
-                success: function (response) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Succès',
-                        text: response.message || 'Déconnexion réussie',
-                        timer: 1500,
-                        showConfirmButton: false,
-                        toast: true,
-                        position: 'top-end'
-                    });
+    <script>
+        $(document).ready(function () {
+            $(document).on('click', '#logoutBtn', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: "{{ route('logout') }}",
+                    method: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}"
+                    },
+                    success: function (response) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Succès',
+                            text: response.message || 'Déconnexion réussie',
+                            timer: 1500,
+                            showConfirmButton: false,
+                            toast: true,
+                            position: 'top-end'
+                        });
 
-                    setTimeout(() => {
-                        window.location.href = "{{ route('login') }}";
-                    }, 1500);
-                },
-                error: function (xhr) {
-                    let message = 'Erreur lors de la déconnexion';
-                    if (xhr.responseJSON && xhr.responseJSON.message) {
-                        message = xhr.responseJSON.message;
+                        setTimeout(() => {
+                            window.location.href = "{{ route('login') }}";
+                        }, 1500);
+                    },
+                    error: function (xhr) {
+                        let message = 'Erreur lors de la déconnexion';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            message = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erreur',
+                            text: message,
+                            timer: 3000,
+                            showConfirmButton: false,
+                            toast: true,
+                            position: 'top-end'
+                        });
                     }
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Erreur',
-                        text: message,
-                        timer: 3000,
-                        showConfirmButton: false,
-                        toast: true,
-                        position: 'top-end'
-                    });
-                }
+                });
             });
         });
-    });
-</script>
+    </script>
 @endpush
 <!--end::Wrapper-->
