@@ -49,7 +49,8 @@ deploy:
 
         echo '--- Mise à jour du code ---'
         cd $TARGET_DIR
-        git pull origin $CI_COMMIT_REF_NAME
+        git fetch origin $CI_COMMIT_REF_NAME
+        git reset --hard origin/$CI_COMMIT_REF_NAME
 
         echo '--- Installation dépendances ---'
         composer install --no-dev --optimize-autoloader
