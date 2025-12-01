@@ -11,24 +11,29 @@
             <!--begin::Menu-->
             <style>
                 @keyframes scrollText {
-                    0% { 
+                    0% {
                         transform: translateX(100%);
                     }
+
                     2% {
                         transform: translateX(0);
                     }
+
                     98% {
                         transform: translateX(-100%);
                     }
-                    100% { 
+
+                    100% {
                         transform: translateX(-100%);
                     }
                 }
+
                 .scrolling-text-container {
                     width: 100%;
                     overflow: hidden;
                     white-space: nowrap;
                 }
+
                 .scrolling-text {
                     display: inline-block;
                     padding-left: 100%;
@@ -36,6 +41,7 @@
                     white-space: nowrap;
                     animation-delay: 1s;
                 }
+
                 .scrolling-text:hover {
                     animation-play-state: paused;
                 }
@@ -46,13 +52,21 @@
     align-items-stretch" id="#kt_header_menu" data-kt-menu="true">
 
                 <div class="menu-item me-lg-1 w-100">
+                    @if(request()->is('acceuil'))
                     <div class="menu-link active py-3 scrolling-text-container">
                         <div class="scrolling-text">
                             <span class="menu-title text-uppercase fw-bold fs-3">
-                               Bienvenu sur votre plateforme de gestion des bovins • Suivi des animaux • Gestion du cheptel • Suivi des soins • Gestion des pâturages • Administration
+                                Bienvenu sur votre plateforme de gestion des bovins • Suivi des animaux • Gestion du cheptel • Suivi des soins • Gestion des pâturages • Administration
                             </span>
                         </div>
                     </div>
+                    @else
+                    <div class="menu-link active py-3">
+                        <span class="menu-title text-uppercase fw-bold fs-3">
+                            BOVIN
+                        </span>
+                    </div>
+                    @endif
                 </div>
 
             </div>
