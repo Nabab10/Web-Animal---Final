@@ -51,8 +51,20 @@
                             <div class="d-flex flex-column">
                                 <div class="fw-bolder d-flex align-items-center fs-5">
                                     {{ Auth::user()->nom }} {{ Auth::user()->prenom }}
-                                    <span class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">En
-                                        ligne</span>
+                                    <span class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">En ligne</span>
+                                </div>
+                                <div class="text-muted fw-bold">
+                                    @php
+                                        $role = Auth::user()->getRoleNames()->first();
+                                        $roleName = match($role) {
+                                            'admin' => 'Administrateur',
+                                            'technicien' => 'Technicien',
+                                            'fermier' => 'Fermier',
+                                            'chercheur' => 'Chercheur',
+                                            default => ucfirst($role)
+                                        };
+                                    @endphp
+                                    <span class="badge badge-light-primary">{{ $roleName }}</span>
                                 </div>
                             </div>
 

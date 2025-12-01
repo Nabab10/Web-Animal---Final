@@ -2,9 +2,9 @@
 <html lang="fr">
 
 <head>
-	<title>@yield('title', 'Ecosyn - Plateforme de suivi des betails')</title>
-	<meta name="description" content="NFC - Plateforme de suivi des betails" />
-	<meta name="keywords" content="NFC, Plateforme de suivi des betails" />
+	<title>@yield('title', 'Bovin - Plateforme de suivi des bovins')</title>
+	<meta name="description" content="NFC - Plateforme de suivi des bovins" />
+	<meta name="keywords" content="NFC, Plateforme de suivi des bovins" />
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta charset="utf-8">
 	<link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">

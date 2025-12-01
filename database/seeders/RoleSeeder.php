@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -12,19 +13,21 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Créer le rôle Technicien
-        Role::firstOrCreate(
-            ['name' => 'technicien'],
-            ['guard_name' => 'api']
-        );
+        $roles = [
+            'technicien',
+            'fermier',
+            'admin',
+            'chercheur'
+        ];
 
-        // Créer le rôle Fermier
-        Role::firstOrCreate(
-            ['name' => 'fermier'],
-            ['guard_name' => 'api']
-        );
+        foreach ($roles as $role) {
+            Role::firstOrCreate(
+                ['name' => $role],
+                ['guard_name' => 'web']
+            );
+        }
 
-        $this->command->info('Rôles créés avec succès : technicien, fermier');
+        $this->command->info('Rôles créés avec succès : technicien, fermier, admin, chercheur');
     }
 }
 
