@@ -56,7 +56,7 @@
                                     </div>
                                 </div>
                                 <div id="emailField">
-                                    <label class="form-label fs-6 fw-bolder text-dark">Email</label>
+                                <label class="form-label fs-6 fw-bolder text-dark">Email</label>
                                     <input class="form-control form-control-lg form-control-solid" type="email"
                                         name="email" id="email" placeholder="Email" />
                                 </div>
@@ -88,7 +88,7 @@
                                         name="password" id="password" autocomplete="off" placeholder="Mot de passe" />
                                     <!--end::Input-->
                                     <!--begin::Toggle password-->
-                                    <button type="button" id="togglePassword"
+                                    <button type="button" id="togglePassword" 
                                         class="btn btn-sm btn-icon position-absolute translate-middle-y top-50 end-0 me-3"
                                         style="border: none; background: transparent; cursor: pointer; z-index: 10;">
                                         <i class="bi bi-eye fs-2 text-gray-500" id="eyeIcon"></i>
