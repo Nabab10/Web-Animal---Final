@@ -8,6 +8,10 @@ use App\Http\Controllers\HomeController;
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+
+    //Mot de passe oublié
+    Route::get('/mot-de-passe-oublie', [AuthController::class, 'showForgotPasswordForm'])->name('forgot.password');
+      Route::post('/mot-de-passe-oublie', [AuthController::class, 'sendResetLinkEmail'])->name('forgot.submit');
     
     // Vérification OTP
     Route::get('/verification-otp', function (\Illuminate\Http\Request $request) {
