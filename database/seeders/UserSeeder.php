@@ -71,6 +71,16 @@ class UserSeeder extends Seeder
         ]);
         $user6->syncRoles(['fermier']);
 
+            // Fermier 2
+        $user7 = User::create([
+         
+            'nom' => 'Zinsou',
+            'prenom' => 'Gilles',
+            'email' => 'stagiaire@delcomgroup-tech.com',
+            'password' => Hash::make('password123'),
+        ]);
+        $user6->syncRoles(['fermier']);
+
         $this->command->info('Utilisateurs et rôles créés avec succès.');
     }
 }
