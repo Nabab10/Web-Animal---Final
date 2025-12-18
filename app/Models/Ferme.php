@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ferme extends Model
 {
@@ -16,6 +17,9 @@ class Ferme extends Model
      */
     protected $fillable = [
         'nom',
+        'ville',
+        'commune',
+        'departement',
         'latitude',
         'longitude',
         'user_id',
@@ -41,5 +45,13 @@ class Ferme extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Une ferme possède plusieurs boeufs.
+     */
+    public function boeufs(): HasMany
+    {
+        return $this->hasMany(Boeuf::class);
     }
 }

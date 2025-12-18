@@ -74,6 +74,26 @@
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
+										<i class="bi bi-person fs-2"></i>
+									</span>
+									<span class="menu-title">Acceuil</span>
+									<span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('home') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Gestion des fermes</span>
+										</a>
+									</div>
+
+								</div>
+							</div>
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+								<span class="menu-link">
+									<span class="menu-icon">
 										<i class="bi bi-archive fs-3"></i>
 									</span>
 									<span class="menu-title">Accès Rapide</span>
@@ -109,19 +129,34 @@
 									<span class="menu-icon">
 										<i class="bi bi-person fs-2"></i>
 									</span>
-									<span class="menu-title">Account</span>
+									<span class="menu-title">Administration</span>
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
 									<div class="menu-item">
-										<a class="menu-link" href="../../demo13/dist/account/overview.html">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
-											<span class="menu-title">Overview</span>
+											<span class="menu-title">Gestion des roles</span>
 										</a>
 									</div>
-
+									<div class="menu-item">
+										<a class="menu-link" href="#">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Gestion des utilisateurs</span>
+										</a>
+									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('logs.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Logs</span>
+										</a>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -144,13 +179,6 @@
 							</div>
 						</div>
 						<!--end::Aside mobile toggle-->
-						<!--begin::Mobile logo-->
-						{{-- <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
-							<a href="../../demo13/dist/index.html" class="d-lg-none">
-								<img alt="Logo" src="assets/media/logos/logo-demo13-compact.svg" class="h-25px" />
-							</a>
-						</div> --}}
-						<!--end::Mobile logo-->
 						@include('components.header')
 					</div>
 					<!--end::Container-->
@@ -167,6 +195,14 @@
 						<!--end::Container-->
 					</div>
 					<!--end::Toolbar-->
+
+					<div class="container-xxl" id="kt_content_container">
+					
+						@yield('content')
+					</div>
+					<!--end::Container-->
+
+
 
 				</div>
 				<!--end::Content-->

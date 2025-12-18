@@ -12,8 +12,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('boeufs', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('ferme_id'); 
+            $table->string('nom');
+            $table->string('sexe');
+            $table->string('date_naissance');
+            $table->string('date_fin_vie');
+            $table->string('date_debut_vie');
             $table->timestamps();
+
+            $table->index('ferme_id');
+            $table->foreign('ferme_id')
+                ->references('id')
+                ->on('fermes')
+                ->onDelete('cascade');
         });
     }
 
@@ -25,3 +37,5 @@ return new class extends Migration
         Schema::dropIfExists('boeufs');
     }
 };
+
+

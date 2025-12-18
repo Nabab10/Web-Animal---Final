@@ -13,6 +13,9 @@ return new class extends Migration {
         Schema::create('fermes', function (Blueprint $table) {
              $table->bigIncrements('id');
             $table->string('nom');
+            $table->string('ville')->nullable();
+            $table->string('commune')->nullable();
+            $table->string('departement')->nullable();
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
             $table->bigInteger('user_id');
