@@ -32,10 +32,7 @@
                         <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
                             <th>Nom</th>
                             <th>Sexe</th>
-                            <th>Date naissance</th>
-                            <th>Début vie</th>
-                            <th>Fin vie</th>
-                            <th class="text-end">Créé le</th>
+                            <th class="text-end">Enrégistré le </th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -48,9 +45,6 @@
                                         {{ $boeuf->sexe }}
                                     </span>
                                 </td>
-                                <td>{{ $boeuf->date_naissance }}</td>
-                                <td>{{ $boeuf->date_debut_vie }}</td>
-                                <td>{{ $boeuf->date_fin_vie }}</td>
                                 <td class="text-end">{{ optional($boeuf->created_at)->format('d/m/Y H:i') }}</td>
                                 <td class="text-end">
                                     <a href="#"
@@ -84,13 +78,60 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card mb-6">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
-                <h3 class="m-0">Statistiques (courbe)</h3>
+                <h3 class="m-0">Statistiques de la ferme</h3>
             </div>
         </div>
         <div class="card-body">
+            <div class="row g-5 g-xl-8">
+                <div class="col-xl-4">
+                    <div class="card card-xl-stretch bg-light-primary mb-xl-8">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="fw-bold text-primary fs-5">Répartition par sexe</div>
+                                <span class="badge badge-light-primary">Total : {{ $totalBoeufs ?? 0 }}</span>
+                            </div>
+                            <div id="kt_ferme_pie_sexe" style="height: 230px;"></div>
+                            <div class="text-muted fs-7 mt-2">Basé sur le champ <code>sexe</code> (M/F).</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="card card-xl-stretch bg-light-success mb-xl-8">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="fw-bold text-success fs-5">État de santé</div>
+                                <span class="badge badge-light-success">
+                                    Malades : {{ $malades ?? 0 }}
+                                </span>
+                            </div>
+                            <div id="kt_ferme_pie_sante" style="height: 230px;"></div>
+                            <div class="text-muted fs-7 mt-2">
+                                Si tu ajoutes plus tard une colonne <code>malade</code>/<code>est_malade</code>/<code>etat_sante</code>, ce graphique se mettra à jour.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="card card-xl-stretch bg-light-warning mb-5 mb-xl-8">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="fw-bold text-warning fs-5">Statut de vie</div>
+                                <span class="badge badge-light-warning">En vie : {{ ($pieVieSeries[0] ?? 0) }}</span>
+                            </div>
+                            <div id="kt_ferme_pie_vie" style="height: 230px;"></div>
+                            <div class="text-muted fs-7 mt-2">Calculé via <code>date_fin_vie</code> vs date du jour.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="separator my-6"></div>
+
             <div id="kt_ferme_boeufs_chart" style="height: 320px;"></div>
         </div>
     </div>
@@ -102,8 +143,7 @@
 
             const labels = @json($chartLabels);
             const data = @json($chartData);
-
-            // Metronic embarque généralement ApexCharts. Si absent, on ne casse pas la page.
+          
             if (typeof ApexCharts === 'undefined') return;
 
             const options = {
@@ -118,6 +158,39 @@
             };
 
             new ApexCharts(el, options).render();
+
+            // --- Pie charts ---
+            const makeDonut = (selector, series, labels, colors) => {
+                const target = document.querySelector(selector);
+                if (!target) return;
+                const total = (series || []).reduce((a, b) => a + (Number(b) || 0), 0);
+                const safeSeries = total > 0 ? series : [1];
+                const safeLabels = total > 0 ? labels : ['Aucune donnée'];
+                new ApexCharts(target, {
+                    series: safeSeries,
+                    labels: safeLabels,
+                    chart: { type: 'donut', height: 230 },
+                    legend: { position: 'bottom' },
+                    dataLabels: { enabled: true },
+                    stroke: { width: 2 },
+                    colors: colors || undefined,
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    total: { show: true, label: 'Total' },
+                                },
+                            },
+                        },
+                    },
+                }).render();
+            };
+
+            makeDonut('#kt_ferme_pie_sexe', @json($pieSexeSeries ?? []), @json($pieSexeLabels ?? []), ['#3E97FF', '#F1416C', '#E4E6EF']);
+            makeDonut('#kt_ferme_pie_sante', @json($pieSanteSeries ?? []), @json($pieSanteLabels ?? []), ['#50CD89', '#F1416C', '#E4E6EF']);
+            makeDonut('#kt_ferme_pie_vie', @json($pieVieSeries ?? []), @json($pieVieLabels ?? []), ['#FFC700', '#E4E6EF']);
         });
     </script>
 @endsection

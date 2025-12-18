@@ -18,8 +18,7 @@ class HomeController extends Controller
             $userRole = $roleNames->first();
             $userRoles = $roleNames->values()->all();
         }
-
-        Log::info('HomeController@index user role', [
+        Log::info('In', [
             'user_id' => $user?->id,
             'email' => $user?->email,
             'role' => $userRole,
