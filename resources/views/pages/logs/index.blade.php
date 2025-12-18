@@ -8,3 +8,7 @@
         </h1>
     </div>
 @endsection
+
+@section('content')
+     <span>Page de logs</span>
+@endsection

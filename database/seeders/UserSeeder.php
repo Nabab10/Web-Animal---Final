@@ -131,7 +131,6 @@ class UserSeeder extends Seeder
             'password' => Hash::make('password123'),
         ]);
         $user12->syncRoles(['fermier']);
-        
         $this->command->info('Utilisateurs et rôles créés avec succès.');
     }
 }
