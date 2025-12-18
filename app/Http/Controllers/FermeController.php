@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Boeuf;
-use Illuminate\Http\Request;
 use App\Models\Ferme;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FermeController extends Controller
 {
@@ -16,8 +17,6 @@ class FermeController extends Controller
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
-
-        // Si l'utilisateur est un fermier, il ne peut voir que ses fermes
         if ($user && method_exists($user, 'hasRole') && $user->hasRole('fermier') && (int) $ferme->user_id !== (int) $user->id) {
             abort(403);
         }

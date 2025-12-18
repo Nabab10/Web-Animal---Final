@@ -4,12 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\Ferme;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class HomeController extends Controller
 {
     public function index(Request $request)
     {
         $user = $request->user();
+        $userRole = null;
+        $userRoles = [];
+        if ($user && method_exists($user, 'getRoleNames')) {
+            $roleNames = $user->getRoleNames();
+            $userRole = $roleNames->first();
+            $userRoles = $roleNames->values()->all();
+        }
+
+        Log::info('HomeController@index user role', [
+            'user_id' => $user?->id,
+            'email' => $user?->email,
+            'role' => $userRole,
+            'roles' => $userRoles,
+        ]);
 
         $query = Ferme::query()
             ->with('user')
@@ -22,6 +37,8 @@ class HomeController extends Controller
         }
 
         $fermes = $query->paginate(10)->withQueryString();
-        return view('pages.home.index', compact('fermes'));
+
+        Log::info($fermes);
+        return view('pages.home.index', compact('fermes', 'userRole', 'userRoles'));
     }
 }

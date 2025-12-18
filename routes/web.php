@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LogController;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BoeufController;
@@ -42,9 +42,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/acceuil', [HomeController::class, 'index'])->name('home');
     
+    //Gestion de la ferme 
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
+
+    //Gestion du boeuf
     Route::get('/boeufs/{boeuf}', [BoeufController::class, 'show'])->name('boeufs.show');
+
+
+    
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
 
 

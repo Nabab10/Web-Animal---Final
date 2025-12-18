@@ -122,7 +122,7 @@ class UserSeeder extends Seeder
         ]);
         $user11->syncRoles(['fermier']);
 
-         // Fermier 7
+         // Fermier (stagiaires)
          $user12 = User::create([
             'nom' => 'Gille',
             'prenom' => 'ZINZOU',
@@ -130,7 +130,8 @@ class UserSeeder extends Seeder
             'telephone' => '0700000011',
             'password' => Hash::make('password123'),
         ]);
-        $user11->syncRoles(['fermier']);
+        $user12->syncRoles(['fermier']);
+        
         $this->command->info('Utilisateurs et rôles créés avec succès.');
     }
 }
