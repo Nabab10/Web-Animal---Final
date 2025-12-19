@@ -23,11 +23,21 @@
                     <!--begin::Card title-->
                     <div class="card-title">
                         <!--begin::Search-->
-                        <div class="d-flex align-items-center position-relative my-1">
-                            <i class="ki-outline ki-magnifier fs-3 position-absolute ms-5"></i> <input type="text"
-                                data-kt-user-table-filter="search" class="form-control form-control-solid w-250px ps-13"
-                                placeholder="Rechercher une ferme">
-                        </div>
+                        <form method="GET" action="{{ route('home') }}">
+    <div class="d-flex align-items-center position-relative my-1">
+        <span class="position-absolute ms-3">
+            <i class="ki-outline ki-magnifier fs-3"></i>
+        </span>
+        <input type="text"
+            name="search"
+            value="{{ request('search') }}"
+            class="form-control form-control-solid ps-5 w-250px"
+            placeholder="Rechercher une ferme">
+        <button type="submit" class="btn btn-danger ms-2">
+            <i class="bi bi-search me-1"></i> Rechercher
+        </button>
+    </div>
+</form>
                         <!--end::Search-->
                     </div>
                     <div class="card-toolbar">

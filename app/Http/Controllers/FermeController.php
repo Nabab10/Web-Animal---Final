@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Boeuf;
 use App\Models\Ferme;
+use App\Models\UserLog; // <--- Ajouter ce use
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -11,10 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 class FermeController extends Controller
 {
-    public function index(Request $request)
-    {
-        return redirect()->route('home');
-    }
+    /**
+     * Afficher la liste des fermes avec recherche par nom
+     */
+            
+
 
     public function show(Request $request, Ferme $ferme)
     {
@@ -46,7 +48,7 @@ class FermeController extends Controller
             $pieSexeSeries[] = $otherSexe;
         }
 
-        // Santé (évolutif: si la colonne n'existe pas encore => "Non renseigné")
+        // Santé
         $pieSanteLabels = ['Non renseigné'];
         $pieSanteSeries = [$totalBoeufs];
         $malades = 0;
@@ -74,7 +76,7 @@ class FermeController extends Controller
             }
         }
 
-        // En vie vs fin de vie (date_fin_vie est un string YYYY-MM-DD => comparaison ok)
+        // En vie vs fin de vie
         $today = now()->toDateString();
         $enVie = Boeuf::query()
             ->where('ferme_id', $ferme->id)
@@ -90,6 +92,7 @@ class FermeController extends Controller
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
+
         $boeufsAll = Boeuf::query()
             ->where('ferme_id', $ferme->id)
             ->orderBy('created_at')
@@ -121,5 +124,68 @@ class FermeController extends Controller
             'pieVieLabels',
             'pieVieSeries',
         ));
+    }
+
+    /**
+     * Créer une nouvelle ferme
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nom' => 'required|string|max:255',
+            'localisation' => 'nullable|string|max:255',
+        ]);
+
+        try {
+            $ferme = Ferme::create([
+                'nom' => $request->nom,
+                'localisation' => $request->localisation,
+                'user_id' => $request->user()->id,
+            ]);
+
+            // --- Enregistrer dans les logs ---
+            UserLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'Ferme créée',
+                'description' => "La ferme '{$ferme->nom}' a été créée le " . $ferme->created_at->format('d/m/Y à H:i:s'),
+            ]);
+
+            return redirect()->route('fermes.show', $ferme->id)
+                ->with('success', 'Ferme créée avec succès le ' . $ferme->created_at->format('d/m/Y à H:i:s'));
+        } catch (\Exception $e) {
+            Log::error("Erreur lors de l'enregistrement de la ferme : " . $e->getMessage());
+            return back()->with('error', 'Impossible de créer la ferme. Veuillez réessayer.');
+        }
+    }
+
+    /**
+     * Mettre à jour une ferme
+     */
+    public function update(Request $request, Ferme $ferme)
+    {
+        $request->validate([
+            'nom' => 'required|string|max:255',
+            'localisation' => 'nullable|string|max:255',
+        ]);
+
+        try {
+            $ferme->update([
+                'nom' => $request->nom,
+                'localisation' => $request->localisation,
+            ]);
+
+            // --- Enregistrer dans les logs ---
+            UserLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'Ferme mise à jour',
+                'description' => "La ferme '{$ferme->nom}' a été mise à jour le " . $ferme->updated_at->format('d/m/Y à H:i:s'),
+            ]);
+
+            return redirect()->route('fermes.show', $ferme->id)
+                ->with('success', 'Ferme mise à jour le ' . $ferme->updated_at->format('d/m/Y à H:i:s'));
+        } catch (\Exception $e) {
+            Log::error("Erreur lors de la mise à jour de la ferme : " . $e->getMessage());
+            return back()->with('error', 'Impossible de mettre à jour la ferme. Veuillez réessayer.');
+        }
     }
 }
