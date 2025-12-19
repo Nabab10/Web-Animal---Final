@@ -150,7 +150,7 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('logs.index') }}">
+										<a class="menu-link" href="{{ route('pages.logs.index') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>

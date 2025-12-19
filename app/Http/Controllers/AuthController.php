@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\UserLog;
 use Exception;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -14,11 +15,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
-
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
- 
     public function showLoginForm()
     {
         return view('auth.login');
@@ -43,14 +43,11 @@ class AuthController extends Controller
         try {
             DB::beginTransaction();
 
-            $credentials = [];
             $loginType = $request->login_type;
 
             if ($loginType === 'email') {
-                $credentials = ['email' => $request->email, 'password' => $request->password];
                 $user = User::where('email', $request->email)->first();
             } else {
-                // Nettoyer le numéro de téléphone
                 $phone = preg_replace('/[^0-9]/', '', $request->phone);
                 if (strlen($phone) !== 10 || !preg_match('/^01\d{8}$/', $phone)) {
                     return response()->json([
@@ -61,78 +58,76 @@ class AuthController extends Controller
                         ]
                     ], 422);
                 }
-
-                $credentials = ['telephone' => $phone, 'password' => $request->password];
                 $user = User::where('telephone', $phone)->first();
-
-                // Si connexion par téléphone réussie, on connecte directement sans OTP
-                if ($user && Hash::check($request->password, $user->password)) {
-                    Auth::login($user);
-                    DB::commit();
-                    return response()->json([
-                        'success' => true,
-                        'requires_verification' => false,
-                        'message' => 'Connexion réussie',
-                        'user' => $user,
-                    ]);
-                }
             }
 
-            // Pour l'email, on vérifie le mot de passe et on envoie un OTP
-            if ($loginType === 'email' && $user && Hash::check($request->password, $user->password)) {
-                // Générer le code OTP
-                $verificationCode = str_pad(rand(0, 99999), 5, '0', STR_PAD_LEFT);
-                $verificationToken = Str::random(60);
-                $cacheKey = 'verification_' . hash('sha256', $verificationToken);
+            if (!$user || !Hash::check($request->password, $user->password)) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Identifiants incorrects',
+                    'errors' => [
+                        $loginType === 'email' ? 'email' : 'phone' => ['Les identifiants fournis sont incorrects.']
+                    ]
+                ], 401);
+            }
 
-                // Stocker les informations de vérification dans le cache (valable 10 minutes)
-                Cache::put($cacheKey, [
-                    'user_id' => $user->id,
-                    'code' => $verificationCode,
-                    'attempts' => 0,
-                    'created_at' => now()->timestamp,
-                ], now()->addMinutes(10));
+            // Générer le code OTP
+            $verificationCode = str_pad(rand(0, 99999), 5, '0', STR_PAD_LEFT);
+            $verificationToken = Str::random(60);
+            $cacheKey = 'verification_' . hash('sha256', $verificationToken);
 
-                // Envoyer l'email avec le code OTP
+            Cache::put($cacheKey, [
+                'user_id' => $user->id,
+                'code' => $verificationCode,
+                'attempts' => 0,
+                'created_at' => now()->timestamp,
+            ], now()->addMinutes(10));
+
+            if ($loginType === 'email') {
+                // Envoyer OTP par email
                 try {
                     $userName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
                     Mail::to($user->email)->send(new VerificationCodeMail($verificationCode, $userName));
-
-                    DB::commit();
-
-                    // Stocker les informations de vérification en session
-                    session([
-                        'verification_token' => $verificationToken,
-                        'verification_email' => $user->email,
-                        'verification_expires_at' => now()->addMinutes(10)
-                    ]);
-
-                    return response()->json([
-                        'success' => true,
-                        'requires_verification' => true,
-                        'email' => $this->maskEmail($user->email),
-                        'message' => 'Un code de vérification a été envoyé à votre adresse email.',
-                    ]);
                 } catch (Exception $e) {
                     DB::rollBack();
                     Log::error('Erreur lors de l\'envoi de l\'email : ' . $e->getMessage());
-
                     return response()->json([
                         'success' => false,
                         'message' => 'Erreur lors de l\'envoi du code de vérification. Veuillez réessayer plus tard.',
                     ], 500);
                 }
-            }
 
-            // Si on arrive ici, les identifiants sont incorrects
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Identifiants incorrects',
-                'errors' => [
-                    $loginType === 'email' ? 'email' : 'phone' => ['Les identifiants fournis sont incorrects.']
-                ]
-            ], 401);
+                session([
+                    'verification_token' => $verificationToken,
+                    'verification_email' => $user->email,
+                    'verification_expires_at' => now()->addMinutes(10)
+                ]);
+
+                DB::commit();
+
+                return response()->json([
+                    'success' => true,
+                    'requires_verification' => true,
+                    'email' => $this->maskEmail($user->email),
+                    'message' => 'Un code de vérification a été envoyé à votre adresse email.',
+                ]);
+            } else {
+                // Pour téléphone, OTP généré mais non envoyé (selon votre logique)
+                session([
+                    'verification_token' => $verificationToken,
+                    'verification_phone' => $user->telephone,
+                    'verification_expires_at' => now()->addMinutes(10)
+                ]);
+
+                DB::commit();
+
+                return response()->json([
+                    'success' => true,
+                    'requires_verification' => true,
+                    'message' => 'Un code de vérification a été généré pour votre téléphone.',
+                ]);
+            }
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -149,7 +144,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Vérifier le code OTP
+     * Vérifier le code OTP et connecter l'utilisateur
      */
     public function verifyOtp(Request $request)
     {
@@ -180,7 +175,6 @@ class AuthController extends Controller
                 ], 400);
             }
 
-            // Vérifier les tentatives
             if (($verificationData['attempts'] ?? 0) >= 5) {
                 Cache::forget($cacheKey);
                 return response()->json([
@@ -189,9 +183,7 @@ class AuthController extends Controller
                 ], 429);
             }
 
-            // Vérifier le code
             if ($verificationData['code'] !== $request->code) {
-                // Incrémenter le compteur de tentatives
                 $verificationData['attempts'] = ($verificationData['attempts'] ?? 0) + 1;
                 $remainingAttempts = 5 - $verificationData['attempts'];
 
@@ -205,7 +197,6 @@ class AuthController extends Controller
                 ], 400);
             }
 
-            // Code correct, connecter l'utilisateur
             $user = User::find($verificationData['user_id']);
 
             if (!$user) {
@@ -217,7 +208,12 @@ class AuthController extends Controller
 
             Auth::login($user);
 
-            // Supprimer le code du cache
+            // Enregistrer le log de connexion
+            UserLog::create([
+                'user_id' => $user->id,
+                'action' => 'Connecté',
+            ]);
+
             Cache::forget($cacheKey);
 
             return response()->json([
@@ -272,18 +268,14 @@ class AuthController extends Controller
                 ], 404);
             }
 
-            // Générer un nouveau code
             $newCode = str_pad(rand(0, 99999), 5, '0', STR_PAD_LEFT);
 
-            // Mettre à jour les données de vérification
             $verificationData['code'] = $newCode;
-            $verificationData['attempts'] = 0; // Réinitialiser les tentatives
+            $verificationData['attempts'] = 0;
             $verificationData['created_at'] = now()->timestamp;
 
-            // Mettre à jour le cache avec le nouveau code
             Cache::put($cacheKey, $verificationData, now()->addMinutes(10));
 
-            // Envoyer le nouveau code par email
             try {
                 $userName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
                 Mail::to($user->email)->send(new VerificationCodeMail($newCode, $userName));
@@ -291,9 +283,8 @@ class AuthController extends Controller
                 return response()->json([
                     'success' => true,
                     'message' => 'Un nouveau code de vérification a été envoyé à votre adresse email.',
-                    'verification_token' => $verificationToken, // Renvoyer le même token
+                    'verification_token' => $verificationToken,
                 ]);
-
             } catch (\Exception $e) {
                 Log::error('Erreur lors de l\'envoi du nouvel email : ' . $e->getMessage());
 
@@ -317,9 +308,6 @@ class AuthController extends Controller
 
     /**
      * Masquer une partie de l'email pour l'affichage
-     * 
-     * @param string $email L'email à masquer
-     * @return string L'email masqué
      */
     public static function maskEmail($email)
     {
@@ -337,23 +325,23 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            DB::beginTransaction();
+            $user = Auth::user();
+            if ($user) {
+                UserLog::create([
+                    'user_id' => $user->id,
+                    'action' => 'Déconnecté',
+                ]);
+            }
 
-            // Déconnexion
             Auth::logout();
-
-            // Invalider la session
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-
-            DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Déconnexion réussie.'
             ]);
         } catch (Exception $e) {
-            DB::rollBack();
             Log::error("Erreur lors de la déconnexion : " . $e->getMessage());
 
             return response()->json([
@@ -368,9 +356,6 @@ class AuthController extends Controller
         return view('auth.forgot');
     }
 
-    /**
-     * Envoie le lien de réinitialisation par email ou SMS
-     */
     public function sendResetLinkEmail(Request $request)
     {
         try {
@@ -395,35 +380,25 @@ class AuthController extends Controller
             }
 
             $user = null;
-            
             if ($request->login_type === 'email') {
                 $user = User::where('email', $request->email)->first();
-                
-                // Générer un token de réinitialisation
                 $token = Str::random(60);
                 DB::table('password_resets')->updateOrInsert(
                     ['email' => $user->email],
                     ['token' => Hash::make($token), 'created_at' => now()]
                 );
-                
-                // Envoyer l'email de réinitialisation
                 $user->sendPasswordResetNotification($token);
-                
                 return response()->json([
                     'success' => true,
                     'message' => 'Un lien de réinitialisation a été envoyé à votre adresse email.'
                 ]);
-                
             } else {
                 $user = User::where('telephone', $request->phone)->first();
                 $otp = rand(100000, 999999);
-
-                // Enregistrer l'OTP dans la base de données
                 DB::table('password_resets')->updateOrInsert(
                     ['email' => $user->email],
                     ['token' => $otp, 'created_at' => now()]
                 );
-
                 return response()->json([
                     'success' => true,
                     'redirect' => route('verify.otp.form'),
