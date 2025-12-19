@@ -5,128 +5,121 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // S'assure que les rôles existent et que le cache Spatie ne masque pas les changements
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->call(RoleSeeder::class);
+
         // Support IT (rôle admin)
-        $user1 = User::create([
+        $user1 = User::updateOrCreate(['email' => 'supportit@delcomgroup-tech.com'], [
             'nom' => 'Support',
             'prenom' => 'IT',
-            'email' => 'supportit@delcomgroup-tech.com',
             'telephone' => '0700000001',
             'password' => Hash::make('password123'),
         ]);
         $user1->syncRoles(['admin']);
 
         // Technicien
-        $user2 = User::create([
+        $user2 = User::updateOrCreate(['email' => 'technicien@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Tech',
-            'email' => 'technicien@delcomgroup-tech.com',
             'telephone' => '0700000002',
             'password' => Hash::make('password123'),
         ]);
         $user2->syncRoles(['technicien']);
 
         // Fermier
-        $user3 = User::create([
+        $user3 = User::updateOrCreate(['email' => 'fermier@delcomgroup-tech.com'], [
         
             'nom' => 'Doe',
             'prenom' => 'Farmer',
-            'email' => 'fermier@delcomgroup-tech.com',
             'telephone' => '0700000003',
             'password' => Hash::make('password123'),
         ]);
         $user3->syncRoles(['fermier']);
 
         // Chercheur
-        $user4 = User::create([
+        $user4 = User::updateOrCreate(['email' => 'chercheur@delcomgroup-tech.com'], [
         
             'nom' => 'Doe',
             'prenom' => 'Research',
-            'email' => 'chercheur@delcomgroup-tech.com',
             'telephone' => '0700000004',
             'password' => Hash::make('password123'),
         ]);
         $user4->syncRoles(['chercheur']);
 
         // Fermier 1
-        $user5 = User::create([
+        $user5 = User::updateOrCreate(['email' => 'fermier1@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer1',
-            'email' => 'fermier1@delcomgroup-tech.com',
             'telephone' => '0700000005',
             'password' => Hash::make('password123'),
         ]);
         $user5->syncRoles(['fermier']);
 
         // Fermier 2
-        $user6 = User::create([
+        $user6 = User::updateOrCreate(['email' => 'fermier2@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer2',
-            'email' => 'fermier2@delcomgroup-tech.com',
             'telephone' => '0700000006',
             'password' => Hash::make('password123'),
         ]);
         $user6->syncRoles(['fermier']);
 
         // Fermier 3
-        $user7 = User::create([
+        $user7 = User::updateOrCreate(['email' => 'fermier3@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer3',
-            'email' => 'fermier3@delcomgroup-tech.com',
             'telephone' => '0700000007',
             'password' => Hash::make('password123'),
         ]);
         $user7->syncRoles(['fermier']);
 
         // Fermier 4
-        $user8 = User::create([
+        $user8 = User::updateOrCreate(['email' => 'fermier4@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer4',
-            'email' => 'fermier4@delcomgroup-tech.com',
             'telephone' => '0700000008',
             'password' => Hash::make('password123'),
         ]);
         $user8->syncRoles(['fermier']);
 
         // Fermier 5
-        $user9 = User::create([
+        $user9 = User::updateOrCreate(['email' => 'fermier5@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer5',
-            'email' => 'fermier5@delcomgroup-tech.com',
             'telephone' => '0700000009',
             'password' => Hash::make('password123'),
         ]);
         $user9->syncRoles(['fermier']);
 
         // Fermier 6
-        $user10 = User::create([
+        $user10 = User::updateOrCreate(['email' => 'fermier6@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer6',
-            'email' => 'fermier6@delcomgroup-tech.com',
             'telephone' => '0700000010',
             'password' => Hash::make('password123'),
         ]);
         $user10->syncRoles(['fermier']);
 
         // Fermier 7
-        $user11 = User::create([
+        $user11 = User::updateOrCreate(['email' => 'fermier7@delcomgroup-tech.com'], [
             'nom' => 'Doe',
             'prenom' => 'Farmer7',
-            'email' => 'fermier7@delcomgroup-tech.com',
             'telephone' => '0700000011',
             'password' => Hash::make('password123'),
         ]);
         $user11->syncRoles(['fermier']);
 
          // Fermier (stagiaires)
-         $user12 = User::create([
+         $user12 = User::updateOrCreate(['email' => 'stagiaires@delcomgroup-tech.com'], [
             'nom' => 'Gille',
             'prenom' => 'ZINZOU',
-            'email' => 'stagiaires@delcomgroup-tech.com',
             'telephone' => '0700000011',
             'password' => Hash::make('password123'),
         ]);
