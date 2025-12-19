@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('ferme_id'); 
             $table->string('nom');
             $table->string('sexe');
+            $table->string('numero_identification', 20)->unique();
             $table->string('date_naissance');
             $table->string('date_fin_vie');
             $table->string('date_debut_vie');

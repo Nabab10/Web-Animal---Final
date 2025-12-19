@@ -1,5 +1,5 @@
 @extends('layouts.index')
-@section('title', 'Fiche technique - Boeuf')
+@section('title', 'Fiche technique - Bovin')
 
 @section('toolbar')
     <div data-kt-swapper="true" data-kt-swapper-mode="prepend"
@@ -35,6 +35,10 @@
                 <div class="col-md-6">
                     <div class="p-4 bg-light rounded">
                         <div class="fw-bold mb-2">Informations</div>
+                        <div class="text-gray-700 mb-2">
+                            Numéro d'identification :
+                            <span class="badge badge-light-info fw-bold">{{ $boeuf->numero_identification ?? '-' }}</span>
+                        </div>
                         <div class="text-gray-700">Sexe :
                             <span class="badge {{ $boeuf->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
                                 {{ $boeuf->sexe }}

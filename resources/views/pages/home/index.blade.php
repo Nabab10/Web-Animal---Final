@@ -39,8 +39,9 @@
                         <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
                             <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
                                 data-bs-target="#export_fermes">
-                                <i class="ki-outline ki-exit-up fs-2"></i> Exporter
+                                <i class="bi bi-download fs-2 me-2"></i> Exporter
                             </button>
+                        
                         </div>
                         <div class="d-flex justify-content-end align-items-center d-none"
                             data-kt-user-table-toolbar="selected">

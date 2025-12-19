@@ -32,7 +32,8 @@
                         <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
                             <th>Nom</th>
                             <th>Sexe</th>
-                            <th class="text-end">Enrégistré le </th>
+                            <th>Numéro d'identification</th>
+                            <th class="text-end">Enregistré le</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -45,7 +46,14 @@
                                         {{ $boeuf->sexe }}
                                     </span>
                                 </td>
-                                <td class="text-end">{{ optional($boeuf->created_at)->format('d/m/Y H:i') }}</td>
+                                <td class="align-middle">
+                                    @if($boeuf->numero_identification)
+                                        <span class="badge badge-light-info fw-bold">{{ $boeuf->numero_identification }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-end align-middle">{{ optional($boeuf->created_at)->format('d/m/Y H:i') }}</td>
                                 <td class="text-end">
                                     <a href="#"
                                         class="btn btn-light btn-active-light-primary btn-flex btn-center btn-sm"
@@ -56,7 +64,7 @@
                                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-200px py-4"
                                         data-kt-menu="true">
                                         <div class="menu-item px-3">
-                                            <a href="{{ route('boeufs.show', $boeuf) }}" class="menu-link px-3">
+                                            <a href="{{ route('boeufs.show', $boeuf->numero_identification) }}" class="menu-link px-3">
                                                 Voir la fiche technique
                                             </a>
                                         </div>
@@ -65,7 +73,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted">Aucun boeuf trouvé pour cette ferme.</td>
+                                <td colspan="5" class="text-center text-muted">Aucun bovin trouvé pour cette ferme.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -147,7 +155,7 @@
             if (typeof ApexCharts === 'undefined') return;
 
             const options = {
-                series: [{ name: 'Boeufs', data }],
+                series: [{ name: 'Bovins', data }],
                 chart: { type: 'line', height: 320, toolbar: { show: false } },
                 stroke: { curve: 'smooth', width: 3 },
                 xaxis: { categories: labels },

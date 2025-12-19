@@ -17,6 +17,7 @@ class Ferme extends Model
      */
     protected $fillable = [
         'nom',
+        'numero_identification',
         'ville',
         'commune',
         'departement',
@@ -24,6 +25,14 @@ class Ferme extends Model
         'longitude',
         'user_id',
     ];
+
+    /**
+     * Utiliser le numéro d'identification pour la résolution de route au lieu de l'ID
+     */
+    public function getRouteKeyName()
+    {
+        return 'numero_identification';
+    }
 
     /**
      * The "type" of the primary key ID.

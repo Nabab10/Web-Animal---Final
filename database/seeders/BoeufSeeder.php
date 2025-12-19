@@ -36,10 +36,15 @@ class BoeufSeeder extends Seeder
                 $debutVie = $naissance->copy();
                 $finVie = $naissance->copy()->addDays(random_int(365, 365 * 10)); 
 
+                do {
+                    $numeroIdentification = 'BN' . str_pad(random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+                } while (Boeuf::where('numero_identification', $numeroIdentification)->exists());
+
                 Boeuf::create([
                     'ferme_id' => $ferme->id,
                     'nom' => 'Boeuf-' . Str::upper(Str::random(6)),
                     'sexe' => $sexes[array_rand($sexes)],
+                    'numero_identification' => $numeroIdentification,
                     'date_naissance' => $naissance->toDateString(),
                     'date_debut_vie' => $debutVie->toDateString(),
                     'date_fin_vie' => $finVie->toDateString(),

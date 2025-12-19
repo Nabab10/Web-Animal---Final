@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Models\Ferme;
+use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 
 class FermeSeeder extends Seeder
@@ -57,13 +58,16 @@ class FermeSeeder extends Seeder
         ];
 
         $nombreFermes = 20;
-
         for ($i = 0; $i < $nombreFermes; $i++) {
             $fermier = $fermiers[$i % $fermiers->count()];
             $fermeData = $fermes[$i % count($fermes)];
+            do {
+                $numeroIdentification = 'FM' . Str::upper(Str::random(8));
+            } while (Ferme::where('numero_identification', $numeroIdentification)->exists());
             
             Ferme::create([
                 'nom' => $fermeData['nom'] . ' - ' . $fermier->prenom . ' #' . ($i + 1),
+                'numero_identification' => $numeroIdentification,
                 'ville' => $fermeData['ville'],
                 'commune' => $fermeData['commune'],
                 'departement' => $fermeData['departement'],

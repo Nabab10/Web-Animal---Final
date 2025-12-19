@@ -14,10 +14,17 @@ class Boeuf extends Model
         'ferme_id',
         'nom',
         'sexe',
+        'numero_identification',
         'date_naissance',
         'date_fin_vie',
         'date_debut_vie',
     ];
+
+
+    public function getRouteKeyName()
+    {
+        return 'numero_identification';
+    }
 
     /**
      * Un boeuf appartient à une seule ferme.

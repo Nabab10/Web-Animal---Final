@@ -14,7 +14,7 @@ class BoeufController extends Controller
         // Charger la ferme + propriétaire
         $boeuf->load(['ferme.user']);
 
-        // Contrôle d'accès: un fermier ne peut voir que les boeufs de SES fermes
+        // Contrôle d'accès: un fermier ne peut voir que les bovins de SES fermes
         if (
             $user &&
             method_exists($user, 'hasRole') &&

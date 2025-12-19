@@ -13,6 +13,7 @@ return new class extends Migration {
         Schema::create('fermes', function (Blueprint $table) {
              $table->bigIncrements('id');
             $table->string('nom');
+            $table->string('numero_identification', 20)->unique()->comment('Numéro d\'identification unique pour l\'URL');
             $table->string('ville')->nullable();
             $table->string('commune')->nullable();
             $table->string('departement')->nullable();

@@ -26,7 +26,7 @@ class FermeController extends Controller
         }
         $ferme->load(['user']);
 
-        // --- Stats ferme (cards + pie charts) ---
+
         $totalBoeufs = Boeuf::query()->where('ferme_id', $ferme->id)->count();
 
         // Répartition par sexe (M/F/Autre)
@@ -126,9 +126,7 @@ class FermeController extends Controller
         ));
     }
 
-    /**
-     * Créer une nouvelle ferme
-     */
+
     public function store(Request $request)
     {
         $request->validate([
