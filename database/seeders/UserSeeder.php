@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // S'assure que les rôles existent et que le cache Spatie ne masque pas les changements
+      
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->call(RoleSeeder::class);
 
@@ -124,6 +124,14 @@ class UserSeeder extends Seeder
             'password' => Hash::make('password123'),
         ]);
         $user12->syncRoles(['fermier']);
+
+        $user13 = User::updateOrCreate(['email' => 'maelledagniho@gmail.com'], [
+            'nom' => 'DAGNIHO ',
+            'prenom' => 'Maëlle',
+            'telephone' => '0700000001',
+            'password' => Hash::make('password123'),
+        ]);
+        $user13->syncRoles(['admin']);
         $this->command->info('Utilisateurs et rôles créés avec succès.');
     }
 }
