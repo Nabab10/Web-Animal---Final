@@ -30,11 +30,8 @@
                     <input type="text"
                            name="search"
                            class="form-control form-control-solid w-250px ps-14"
-                           placeholder="Search user"
+                           placeholder="Rechercher un log"
                            value="{{ request('search') }}" />
-                    <button type="submit" class="btn btn-danger ms-2">
-                        <i class="bi bi-search me-1"></i> Rechercher
-                    </button>
                 </form>
 
                 <!-- Filter -->

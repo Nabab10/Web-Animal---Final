@@ -22,44 +22,42 @@ class HomeController extends Controller
             $userRoles = $roleNames->values()->all();
         }
 
-        Log::info('Accès Home', [
-            'user_id' => $user?->id,
-            'email'   => $user?->email,
-            'role'    => $userRole,
-            'roles'   => $userRoles,
-        ]);
-
-        // ===== RECHERCHE =====
-        $search = $request->input('search');
-
-        // ===== REQUÊTE =====
+        // ===== REQUÊTE DE BASE =====
         $query = Ferme::with('user')
             ->withCount('boeufs')
-            ->when($search, function ($q) use ($search) {
-                $q->where('nom', 'like', "%{$search}%");
-            })
             ->orderByDesc('created_at');
 
         // ===== SI FERMER → SEULEMENT SES FERMES =====
         if ($user && method_exists($user, 'hasRole') && $user->hasRole('fermier')) {
             $query->where('user_id', $user->id);
         }
+        $search = $request->input('search');
+        
+     
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'like', "%{$search}%")
+                    ->orWhere('ville', 'like', "%{$search}%")
+                    ->orWhere('commune', 'like', "%{$search}%")
+                    ->orWhere('departement', 'like', "%{$search}%");
+            });
+        }
 
         $fermes = $query->paginate(10)->withQueryString();
 
-        Log::info('Fermes chargées', [
-            'total' => $fermes->total(),
-        ]);
-
-        // ===== AJAX =====
+        // ===== TOUJOURS RETOURNER JSON EN AJAX =====
         if ($request->ajax()) {
-            return view('pages.fermes.table', compact('fermes'))->render();
+            $datapartHtml = view('pages.home.datapart', compact('fermes'))->render();
+            $paginationHtml = $fermes->hasPages() ? view('pagination.custom', ['paginator' => $fermes])->render() : '';
+            
+            return response()->json([
+                'datapart' => $datapartHtml,
+                'pagination' => $paginationHtml
+            ]);
         }
-
-        // ===== VUE NORMALE =====
+     
         return view('pages.home.index', compact(
             'fermes',
-            'search',
             'userRole',
             'userRoles'
         ));

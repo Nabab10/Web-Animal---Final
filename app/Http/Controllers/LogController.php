@@ -10,8 +10,8 @@ class LogController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search'); // Recherche nom / prénom
-        $filter = $request->input('filter'); // Filtre action
+        $search = $request->input('search'); 
+        $filter = $request->input('filter'); 
 
         $userLogs  = collect([]);
         $fermeLogs = collect([]);
@@ -35,10 +35,7 @@ class LogController extends Controller
 
             $userLogs = $userLogsQuery->get();
         }
-
-        /* ===========================
-           AJOUT FERME
-        ============================ */
+   
         elseif ($filter === 'Ajouter une ferme') {
 
             $fermeLogsQuery = DB::table('users as u')
@@ -56,9 +53,6 @@ class LogController extends Controller
             $fermeLogs = $fermeLogsQuery->get();
         }
 
-        /* ===========================
-           AJOUT BOEUF ✅
-        ============================ */
         elseif ($filter === 'Ajouter un boeuf') {
 
             $boeufLogsQuery = DB::table('boeufs as b')
@@ -77,12 +71,8 @@ class LogController extends Controller
             $boeufLogs = $boeufLogsQuery->get();
         }
 
-        /* ===========================
-           TOUS LES LOGS
-        ============================ */
+      
         else {
-
-            // Connexion / Déconnexion
             $userLogsQuery = UserLog::with('user')->latest();
             if ($search) {
                 $userLogsQuery->whereHas('user', function ($q) use ($search) {

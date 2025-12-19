@@ -142,7 +142,7 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="#">
+										<a class="menu-link" href="{{ route('users.index') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
@@ -226,6 +226,9 @@
 		<!--end::Svg Icon-->
 	</div>
 
+	<!-- jQuery - DOIT ÊTRE CHARGÉ EN PREMIER -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	
 	<script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
 	<script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
 
@@ -241,8 +244,6 @@
 	<script src="{{ asset('assets/js/custom/modals/upgrade-plan.js') }}"></script>
 	<!--end::Page Custom Javascript-->
 
-	<!-- jQuery -->
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<!-- SweetAlert2 -->
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 

@@ -8,7 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\FermeController;
 use App\Http\Controllers\BoeufController;
-
+use App\Http\Controllers\UserControlleur;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -73,6 +73,13 @@ Route::middleware('auth')->group(function () {
 
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
+
+    //Gestion des users
+    Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
+    Route::get('/users/{users}', [UserControlleur::class, 'show'])->name('users.show');
+    Route::get('/users/{users}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
+    Route::put('/users/{users}', [UserControlleur::class, 'update'])->name('users.update');
+    Route::delete('/users/{users}', [UserControlleur::class, 'destroy'])->name('users.destroy');
 
     // Déconnexion
    Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
