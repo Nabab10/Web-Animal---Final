@@ -7,10 +7,14 @@
 	<meta name="keywords" content="NFC, Plateforme de suivi des bovins" />
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta charset="utf-8">
+
+	
 	<link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
 	<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css">
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 </head>
 
 <body id="kt_body"
@@ -91,39 +95,43 @@
 
 								</div>
 							</div>
+
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
-										<i class="bi bi-archive fs-3"></i>
+										<i class="bi bi-person fs-2"></i>
 									</span>
 									<span class="menu-title">Accès Rapide</span>
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
-									<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
-										<span class="menu-link">
+									<div class="menu-item">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
-											<span class="menu-title">Profile</span>
-											<span class="menu-arrow"></span>
-										</span>
-										<div class="menu-sub menu-sub-accordion menu-active-bg">
-											<div class="menu-item">
-												<a class="menu-link"
-													href="../../demo13/dist/pages/profile/overview.html">
-													<span class="menu-bullet">
-														<span class="bullet bullet-dot"></span>
-													</span>
-													<span class="menu-title">Overview</span>
-												</a>
-											</div>
-
-										</div>
+											<span class="menu-title">Suivi sanitaire</span>
+										</a>
 									</div>
-
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('users.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Performances zootechniques</span>
+										</a>
+									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('pages.logs.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Données environnementales</span>
+										</a>
+									</div>
 								</div>
 							</div>
+							
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
@@ -159,6 +167,8 @@
 									</div>
 								</div>
 							</div>
+
+							
 						</div>
 						<!--end::Menu-->
 					</div>

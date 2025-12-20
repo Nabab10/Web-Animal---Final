@@ -125,10 +125,10 @@ class UserSeeder extends Seeder
         ]);
         $user12->syncRoles(['fermier']);
 
-        $user13 = User::updateOrCreate(['email' => 'maelledagniho@gmail.com'], [
-            'nom' => 'DAGNIHO ',
-            'prenom' => 'Maëlle',
-            'telephone' => '0700000001',
+        $user13 = User::updateOrCreate(['email' => 'michel.dossou@delcomgroup-tech.com'], [
+            'nom' => 'Michel',
+            'prenom' => 'DOSSOU',
+            'telephone' => '0700000012',
             'password' => Hash::make('password123'),
         ]);
         $user13->syncRoles(['admin']);
