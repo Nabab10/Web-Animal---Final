@@ -69,6 +69,9 @@
                     <!--end::Menu item-->
 
                     <div class="separator my-2"></div>
+                    <div class="menu-item px-5">
+                        <a href="{{ route('profile.index') }}" id="" class="menu-link px-5">Profile</a>
+                    </div>
 
                     <div class="menu-item px-5" data-kt-menu-trigger="hover" data-kt-menu-placement="left-start">
                         <a href="#" class="menu-link px-5">

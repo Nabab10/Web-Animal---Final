@@ -9,6 +9,8 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\FermeController;
 use App\Http\Controllers\BoeufController;
 use App\Http\Controllers\UserControlleur;
+use App\Http\Controllers\UserExportController;
+use App\Http\Controllers\ProfileController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -73,6 +75,7 @@ Route::middleware('auth')->group(function () {
 
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
+    
 
     //Gestion des users
     Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
@@ -94,3 +97,19 @@ Route::middleware('auth')->group(function () {
 */
 Route::redirect('/home', '/acceuil');
 Route::redirect('/dashboard', '/acceuil');
+
+Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
+Route::post('/users', [UserControlleur::class, 'store'])->name('users.store');
+
+Route::get('/users/{id}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
+
+// Route pour enregistrer les modifications d'un utilisateur
+Route::put('/users/{id}', [UserControlleur::class, 'update'])->name('users.update');
+
+Route::post('/users/export', [UserExportController::class, 'export'])
+    ->name('users.export');
+
+Route::middleware(['auth'])->group(function() {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+});
+
