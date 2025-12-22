@@ -38,14 +38,16 @@ class LogController extends Controller
             $userLogsQuery = UserLog::with('user')->latest();
 
             if ($search) {
-                    $userLogsQuery->where(function ($q) use ($search) {
-                        $q->whereHas('user', function ($q2) use ($search) {
-                            $q2->where('nom', 'like', "%{$search}%")
-                            ->orWhere('prenom', 'like', "%{$search}%");
-                        })
-                        ->orWhere('action', 'like', "%{$search}%");
-                    });
-                }
+    $search = strtolower($search); // mettre la recherche en minuscules
+    $userLogsQuery->where(function ($q) use ($search) {
+        $q->whereHas('user', function ($q2) use ($search) {
+            $q2->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+               ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"]);
+        })
+        ->orWhereRaw('LOWER(action) LIKE ?', ["%{$search}%"]); // insensible à la casse également
+    });
+}
+
 
 
             if (in_array($filter, ['Connecté', 'Déconnecté'])) {

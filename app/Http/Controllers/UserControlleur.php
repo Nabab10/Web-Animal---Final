@@ -28,12 +28,14 @@ class UserControlleur extends Controller
         $search = trim($request->input('search'));
 
             if (strlen($search) >= 2) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('nom', 'like', "%{$search}%")
-                    ->orWhere('prenom', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-                });
-            }
+    $search = strtolower($search); // mettre la valeur recherchée en minuscules
+    $query->where(function ($q) use ($search) {
+        $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+          ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
+          ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
+    });
+}
+
 
 
         // Filtre par rôle
