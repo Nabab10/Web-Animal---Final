@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail; 
+
 
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -15,14 +18,16 @@ class UserControlleur extends Controller
         $query = User::where('is_active', 1);
 
         // 🔎 Recherche (nom, prénom, email)
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('nom', 'like', "%$search%")
-                  ->orWhere('prenom', 'like', "%$search%")
-                  ->orWhere('email', 'like', "%$search%");
-            });
-        }
+        $search = trim($request->input('search'));
+
+            if (strlen($search) >= 2) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nom', 'like', "%{$search}%")
+                    ->orWhere('prenom', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+                });
+            }
+
 
         // Filtre par rôle
         if ($request->filled('role')) {
@@ -40,56 +45,62 @@ class UserControlleur extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'role' => 'required|string',
-            'email' => 'required|email',
-            'telephone' => 'required|string|max:20',
-            'password' => 'required|string|min:6',
+    'nom' => 'required|string|max:255',
+    'prenom' => 'required|string|max:255',
+    'role' => 'required|string',
+    'email' => 'required|email',
+    'telephone' => 'required|string|max:20',
+]);
+
+$existingUser = User::where('email', $request->email)
+    ->where('is_active', '!=', 0)
+    ->first();
+
+if ($existingUser) {
+    return redirect()
+        ->back()
+        ->with('alert', [
+            'type' => 'error',
+            'message' => 'Cet utilisateur existe déjà'
         ]);
+}
 
-        $existingUser = User::where('email', $request->email)
-            ->where('is_active', '!=', 0)
-            ->first();
+if (!Role::where('name', $request->role)->exists()) {
+    return back()->withErrors(['role' => 'Rôle invalide']);
+}
 
-        if ($existingUser) {
-            return redirect()
-    ->back()
-    ->with('alert', [
-        'type' => 'error',
-        'message' => 'Cet utilisateur existe déjà'
-    ]);
+// ✅ Génération du mot de passe
+$password = $this->generatePassword(10);
 
-        }
+// Création de l'utilisateur
+$user = User::create([
+    'nom' => $request->nom,
+    'prenom' => $request->prenom,
+    'email' => $request->email,
+    'telephone' => $request->telephone,
+    'password' => Hash::make($password),
+    'is_active' => 1,
+]);
 
-        if (!Role::where('name', $request->role)->exists()) {
-            return back()->withErrors(['role' => 'Rôle invalide']);
-        }
+$user->assignRole($request->role);
 
-        $user = User::create([
-            'nom' => $request->nom,
-            'prenom' => $request->prenom,
-            'email' => $request->email,
-            'telephone' => $request->telephone,
-            'password' => Hash::make($request->password),
-            'is_active' => 1,
-        ]);
+// ✅ Envoi de l'email avec le mot de passe
+Mail::to($user->email)->send(new \App\Mail\NewUserPassword($user, $password));
 
-        $user->assignRole($request->role);
-
-        return redirect()
+return redirect()
     ->route('users.index')
     ->with('alert', [
         'type' => 'success',
         'message' => 'Utilisateur ajouté avec succès'
     ]);
+
+
     }
 
-    // Désactiver
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-        $user->update(['is_active' => 0]);
+        $user->delete();
 
         return redirect()
     ->route('users.index')
@@ -97,7 +108,6 @@ class UserControlleur extends Controller
         'type' => 'success',
         'message' => 'Utilisateur supprimé avec succès'
     ]);
-
     }
 
     // Mise à jour
@@ -135,4 +145,27 @@ class UserControlleur extends Controller
     ]);
 
     }
+
+    private function generatePassword($length = 10)
+{
+    $upper   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    $lower   = 'abcdefghijklmnopqrstuvwxyz';
+    $numbers = '0123456789';
+    $special = '@#$%&*!';
+    $all     = $upper . $lower . $numbers . $special;
+
+    $password = '';
+    $password .= $upper[random_int(0, strlen($upper)-1)];
+    $password .= $lower[random_int(0, strlen($lower)-1)];
+    $password .= $numbers[random_int(0, strlen($numbers)-1)];
+    $password .= $special[random_int(0, strlen($special)-1)];
+
+    for ($i = 4; $i < $length; $i++) {
+        $password .= $all[random_int(0, strlen($all)-1)];
+    }
+
+    // Mélanger pour éviter un pattern fixe
+    return str_shuffle($password);
+}
+
 }

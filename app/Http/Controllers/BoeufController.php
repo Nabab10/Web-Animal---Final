@@ -26,4 +26,5 @@ class BoeufController extends Controller
 
         return view('pages.boeufs.show', compact('boeuf'));
     }
+    
 }

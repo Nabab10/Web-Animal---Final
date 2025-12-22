@@ -38,7 +38,7 @@ style="width: 100%;">
         <th class="text-end min-w-100px dt-orderable-asc dt-orderable-desc" rowspan="1"
             colspan="1">
             <div class="dt-column-header">
-                <span class="dt-column-title">Boeufs</span>
+                <span class="dt-column-title">Bovins</span>
                 <span class="dt-column-order" role="button"
                     aria-label="Boeufs: Activate to sort" tabindex="0"></span>
             </div>

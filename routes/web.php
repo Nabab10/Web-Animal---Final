@@ -112,4 +112,6 @@ Route::post('/users/export', [UserExportController::class, 'export'])
 Route::middleware(['auth'])->group(function() {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
 });
+Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
+
 

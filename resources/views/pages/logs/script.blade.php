@@ -1,52 +1,76 @@
 <script>
+    
 (function ($) {
     'use strict';
 
-    $(document).ready(function () {
+    let timeout = null;
+    let xhr = null;
 
-        let searchTimeout;
+    function loadLogs(url = "{{ route('pages.logs.index') }}") {
 
-        function loadLogs(url = "{{ route('pages.logs.index') }}") {
-            $.ajax({
-                url: url,
-                method: 'GET',
-                data: {
-                    search: $('#logSearchInput').val(),
-                    filter: $('#logFilter').val()
-                },
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                beforeSend: function () {
+        if (xhr) xhr.abort();
+
+        xhr = $.ajax({
+            url: url,
+            method: 'GET',
+            dataType: 'json', // 🔴 OBLIGATOIRE
+            cache: false,
+            data: {
+                search: $('#logSearchInput').val(),
+                filter: $('#logFilter').val()
+            },
+            beforeSend: function () {
+                $('#datapart-container').html(
+                    '<div class="text-center p-5">Chargement...</div>'
+                );
+            },
+            success: function (response) {
+                $('#datapart-container').html(response.datapart);
+                $('#pagination-container').html(response.pagination);
+            },
+            error: function (err) {
+                if (err.status !== 0) {
                     $('#datapart-container').html(
-                        '<div class="text-center p-5"><i class="spinner-border spinner-border-sm"></i> Chargement...</div>'
-                    );
-                },
-                success: function (response) {
-                    $('#datapart-container').html(response.datapart);
-                    $('#pagination-container').html(response.pagination);
-                },
-                error: function () {
-                    $('#datapart-container').html(
-                        '<div class="text-center text-danger p-5">Erreur de chargement</div>'
+                        '<div class="text-danger text-center p-5">Erreur</div>'
                     );
                 }
-            });
-        }
+            }
+        });
+    }
 
-        // Recherche
+    $(document).ready(function () {
+
+        // 🔍 Recherche instantanée
         $('#logSearchInput').on('input', function () {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(loadLogs, 500);
+    clearTimeout(timeout);
+
+    const value = $(this).val().trim();
+
+    // ❌ Moins de 2 caractères → on ne recherche pas
+    if (value.length > 0 && value.length < 2) {
+        return;
+    }
+
+    timeout = setTimeout(loadLogs, 30);
+});
+
+
+        // ⛔ Empêche tout submit
+        $('#logSearchForm').on('submit', function (e) {
+            e.preventDefault();
         });
 
-        // Filtre
+        $('#logSearchInput').on('keydown', function (e) {
+            if (e.key === 'Enter') e.preventDefault();
+        });
+
+        // 🎯 Filtre
         $('#logFilterForm').on('submit', function (e) {
             e.preventDefault();
             loadLogs();
         });
 
-        // Pagination AJAX
+        // 📄 Pagination AJAX
         $(document).on('click', '#pagination-container a', function (e) {
             e.preventDefault();
             loadLogs($(this).attr('href'));

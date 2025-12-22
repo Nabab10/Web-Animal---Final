@@ -14,6 +14,9 @@
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
 	<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css">
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@yield('scripts')
 
 </head>
 
@@ -80,7 +83,7 @@
 									<span class="menu-icon">
 										<i class="bi bi-person fs-2"></i>
 									</span>
-									<span class="menu-title">Acceuil</span>
+									<span class="menu-title">Accueil</span>
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">

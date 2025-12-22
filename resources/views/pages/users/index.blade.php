@@ -17,17 +17,14 @@
     <!-- Card Header: Search + Buttons -->
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <form method="GET" action="{{ route('users.index') }}">
-    <div class="d-flex align-items-center position-relative my-1">
-        <input
-            type="text"
-            name="search"
-            value="{{ request('search') }}"
-            class="form-control form-control-solid w-250px"
-            placeholder="Rechercher un utilisateur"
-        >
-    </div>
-</form>
+            <form id="userSearchForm" class="d-flex align-items-center position-relative my-1">
+                <input
+                    type="text"
+                    id="userSearchInput"
+                    class="form-control form-control-solid w-250px"
+                    placeholder="Rechercher un utilisateur"
+                >
+            </form>
         </div>
         <div class="card-toolbar">
             <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
@@ -118,7 +115,7 @@
                                         <label for="telephone" class="form-label">Téléphone</label>
                                         <input type="text" class="form-control" name="telephone" required>
                                     </div>
-                                    <div class="mb-3 position-relative">
+                                    <!-- <div class="mb-3 position-relative">
                                         <label for="password" class="form-label">Mot de passe</label>
                                         <input type="password" class="form-control pe-5" name="password" id="password" required>
                                         <span
@@ -129,7 +126,7 @@
                                         >
                                             <i class="bi bi-eye" id="togglePasswordIcon"></i>
                                         </span>
-                                    </div>
+                                    </div> -->
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
@@ -138,8 +135,7 @@
                             </form>
                         </div>
                     </div>
-                </div>
-
+                </div> 
                 <!-- Modal Export -->
                 <div class="modal fade" id="export_fermes" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
                     <div class="modal-dialog modal-dialog-centered mw-500px">
@@ -176,139 +172,13 @@
 
     <!-- Card Body: Table -->
     <div class="card-body py-4">
-        <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_table_users">
-            <thead>
-                <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
-                    <th class="min-w-125px">Nom et Prénoms</th>
-                    <th class="min-w-125px">Role</th>
-                    <th class="min-w-125px">E-mail</th>
-                    <th class="min-w-125px">Telephone</th>
-                    <th class="text-end min-w-70px">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-                @foreach($users as $user)
-                <tr>
-                    <td>{{ $user->nom }} {{ $user->prenom }}</td>
-                    <td>{{ $user->getRoleNames()->first() ?? '-' }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>{{ $user->telephone }}</td>
-                    <td>
-                        <div class="dropdown">
-                            <button class="btn btn-light btn-active-light-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                Actions
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <!-- Modifier l'utilisateur -->
-                                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editUserModal-{{ $user->id }}">
-                                        <i class="bi bi-pencil-square me-2"></i> Modifier
-                                    </a>
-                                </li>
-                                <li>
-                                    <form method="POST" action="{{ route('users.destroy', $user->id) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="dropdown-item text-danger">
-                                            <i class="bi bi-trash me-2"></i> Désactiver
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-                <!-- Modal pour modifier un utilisateur -->
-                <div class="modal fade" id="editUserModal-{{ $user->id }}" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <form method="POST" action="{{ route('users.update', $user->id) }}">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="editUserModalLabel">Modifier l'utilisateur</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label for="nom" class="form-label">Nom</label>
-                                        <input type="text" class="form-control" name="nom" value="{{ $user->nom }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="prenom" class="form-label">Prénom</label>
-                                        <input type="text" class="form-control" name="prenom" value="{{ $user->prenom }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="role" class="form-label">Role</label>
-                                        <select name="role" class="form-select" required>
-                                            <option value="admin" {{ $user->hasRole('admin') ? 'selected' : '' }}>Administrateur</option>
-                                            <option value="technicien" {{ $user->hasRole('technicien') ? 'selected' : '' }}>Technicien</option>
-                                            <option value="chercheur" {{ $user->hasRole('chercheur') ? 'selected' : '' }}>Chercheur</option>
-                                            <option value="fermier" {{ $user->hasRole('fermier') ? 'selected' : '' }}>Fermier</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="email" class="form-label">E-mail</label>
-                                        <input type="email" class="form-control" name="email" value="{{ $user->email }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="telephone" class="form-label">Téléphone</label>
-                                        <input type="text" class="form-control" name="telephone" value="{{ $user->telephone }}" required>
-                                    </div>
-                                    <div class="mb-3 position-relative">
-                                        <label for="password" class="form-label">Mot de passe</label>
-                                        <input type="password" class="form-control pe-5" name="password" id="password">
-                                        <span
-                                            class="position-absolute top-50 end-0 translate-middle-y pe-3"
-                                            style="cursor: pointer; font-size: 1.2rem;"
-                                            onclick="togglePassword()"
-                                            title="Afficher / masquer le mot de passe"
-                                        >
-                                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                                    <button type="submit" class="btn btn-primary">Mettre à jour</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </tbody>
-        </table>
+        <div id="users-datapart">
+    @include('pages.users.datapart', ['users' => $users])
+</div>
+
     </div>
 </div>
 @endsection
-
-<script>
-function togglePassword() {
-    const passwordInput = document.getElementById('password');
-    const icon = document.getElementById('togglePasswordIcon');
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        icon.classList.remove('bi-eye');
-        icon.classList.add('bi-eye-slash');
-    } else {
-        passwordInput.type = 'password';
-        icon.classList.remove('bi-eye-slash');
-        icon.classList.add('bi-eye');
-    }
-}
-</script>
-
-@section('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var toastElList = document.querySelectorAll('.toast');
-        var toastList = [...toastElList].map(toastEl => new bootstrap.Toast(toastEl));
-        toastList.forEach(toast => toast.show());
-    });
-</script>
-@endsection
-
 
 @if(session('alert'))
 <script>
@@ -322,3 +192,25 @@ function togglePassword() {
     });
 </script>
 @endif
+
+<script>
+function toggleEditPassword(userId) {
+    const input = document.getElementById('editPassword' + userId);
+    const icon = document.getElementById('toggleEditPasswordIcon' + userId);
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+</script>
+
+@section('scripts')
+    @include('pages.users.script')
+@endsection
