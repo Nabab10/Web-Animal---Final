@@ -152,7 +152,7 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                             </div>
                             <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
-                                <form id="kt_modal_export_users_form" action=""action="{{ route('users.export') }}" method="POST">
+                                <form id="kt_modal_export_users_form" action="{{ route('users.export') }}" method="POST">
                                     @csrf
                                     <div class="fv-row mb-10">
                                         <label class="required fs-6 fw-semibold form-label mb-2">Sélectionner le format d'exportation</label>
@@ -172,6 +172,7 @@
                         </div>
                     </div>
                 </div>
+                @endcan
 
             </div>
         </div>
