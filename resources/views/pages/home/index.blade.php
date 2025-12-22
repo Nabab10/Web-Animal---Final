@@ -31,12 +31,16 @@
                 </div>
                 <div class="card-toolbar">
                     <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
+                        @can('fermes.export')
                         <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
                             data-bs-target="#export_fermes">
                             <i class="bi bi-download fs-2 me-2"></i> Exporter
                         </button>
+                        @endcan
                     </div>
+                    @can('fermes.export')
                     @include('pages.fermes.export')
+                    @endcan
                 </div>
             </div>
 

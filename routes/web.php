@@ -1,16 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\LogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\LogController;
-use App\Http\Controllers\FermeController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\BoeufController;
+use App\Http\Controllers\FermeController;
 use App\Http\Controllers\UserControlleur;
-use App\Http\Controllers\UserExportController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserExportController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -75,7 +76,10 @@ Route::middleware('auth')->group(function () {
 
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
-    
+
+    // Profil de l'utilisateur
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+
 
     //Gestion des users
     Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
@@ -84,34 +88,34 @@ Route::middleware('auth')->group(function () {
     Route::put('/users/{users}', [UserControlleur::class, 'update'])->name('users.update');
     Route::delete('/users/{users}', [UserControlleur::class, 'destroy'])->name('users.destroy');
 
-    // Déconnexion
-   Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
+    //Gestion des roles et permissions
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.update-permissions');
+    Route::get('/roles/{roles}', [RoleController::class, 'show'])->name('roles.show');
+    Route::get('/roles/{roles}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+    Route::put('/roles/{roles}', [RoleController::class, 'update'])->name('roles.update');
+    Route::delete('/roles/{roles}', [RoleController::class, 'destroy'])->name('roles.destroy');
 
-});
 
-
-/*
-|--------------------------------------------------------------------------
-| Redirections par défaut
-|--------------------------------------------------------------------------
-*/
-Route::redirect('/home', '/acceuil');
-Route::redirect('/dashboard', '/acceuil');
-
-Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
-Route::post('/users', [UserControlleur::class, 'store'])->name('users.store');
-
-Route::get('/users/{id}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
-
-// Route pour enregistrer les modifications d'un utilisateur
-Route::put('/users/{id}', [UserControlleur::class, 'update'])->name('users.update');
-
-Route::post('/users/export', [UserExportController::class, 'export'])
+    //Gestion des users
+    Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
+    Route::post('/users', [UserControlleur::class, 'store'])->name('users.store');
+    Route::get('/users/{id}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
+    Route::put('/users/{id}', [UserControlleur::class, 'update'])->name('users.update');
+    Route::post('/users/export', [UserControlleur::class, 'export'])
     ->name('users.export');
 
-Route::middleware(['auth'])->group(function() {
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    // Déconnexion
+    Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
+
 });
-Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
+
+// Route::redirect('/home', '/acceuil');
+// Route::redirect('/dashboard', '/acceuil');
+
+
+
+
+// Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
 
 

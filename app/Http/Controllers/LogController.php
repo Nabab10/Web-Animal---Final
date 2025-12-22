@@ -11,6 +11,13 @@ class LogController extends Controller
 {
     public function index(Request $request)
     {
+        $user = $request->user();
+        
+        // Vérifier les permissions
+        if (!$user || !$user->can('logs.view')) {
+            abort(403, 'Vous n\'avez pas la permission de voir les logs.');
+        }
+
         $search = trim($request->input('search'));
 
             if (strlen($search) < 2) {

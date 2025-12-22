@@ -12,9 +12,15 @@ class HomeController extends Controller
 {
     $user = $request->user();
 
+    // Vérifier les permissions
+    if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
+        abort(403, 'Vous n\'avez pas la permission de voir les fermes.');
+    }
+
     $query = Ferme::with('user')->withCount('boeufs')->orderByDesc('created_at');
 
-    if ($user && $user->hasRole('fermier')) {
+    // Fermier : uniquement ses propres fermes
+    if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
         $query->where('user_id', $user->id);
     }
 

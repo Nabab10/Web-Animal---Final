@@ -69,17 +69,22 @@
                 </div>
 
                 <!-- Bouton Export -->
+                @can('users.export')
                 <button type="button" class="btn btn-light-primary me-3"
                         data-bs-toggle="modal" data-bs-target="#export_fermes">
-                    <i class="bi bi-upload"></i> Export
+                    <i class="bi bi-upload"></i> Exporter
                 </button>
+                @endcan
 
                 <!-- Bouton Add User -->
+                @can('users.create')
                 <button type="button" class="btn btn-primary ms-3" data-bs-toggle="modal" data-bs-target="#addUserModal" >
-                    <i class="bi bi-plus"></i> Add User
+                    <i class="bi bi-plus"></i> Ajouter un utilisateur
                 </button>
+                @endcan
 
                 <!-- Modal Add User -->
+                @can('users.create')
                 <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
@@ -135,8 +140,10 @@
                             </form>
                         </div>
                     </div>
-                </div> 
+                </div>
+                @endcan
                 <!-- Modal Export -->
+                @can('users.export')
                 <div class="modal fade" id="export_fermes" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
                     <div class="modal-dialog modal-dialog-centered mw-500px">
                         <div class="modal-content">

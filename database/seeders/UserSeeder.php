@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // S'assure que les rôles existent et que le cache Spatie ne masque pas les changements
+        
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->call(RoleSeeder::class);
 

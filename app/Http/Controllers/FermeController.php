@@ -21,8 +21,17 @@ class FermeController extends Controller
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
-        if ($user && method_exists($user, 'hasRole') && $user->hasRole('fermier') && (int) $ferme->user_id !== (int) $user->id) {
-            abort(403);
+        
+        // Vérifier les permissions
+        if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
+            abort(403, 'Vous n\'avez pas la permission de voir les fermes.');
+        }
+
+        // Fermier : uniquement ses propres fermes
+        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
+            if ((int) $ferme->user_id !== (int) $user->id) {
+                abort(403, 'Vous ne pouvez voir que vos propres fermes.');
+            }
         }
         $ferme->load(['user']);
 
@@ -129,6 +138,13 @@ class FermeController extends Controller
 
     public function store(Request $request)
     {
+        $user = $request->user();
+        
+        // Vérifier les permissions
+        if (!$user || (!$user->can('fermes.create'))) {
+            abort(403, 'Vous n\'avez pas la permission de créer une ferme.');
+        }
+
         $request->validate([
             'nom' => 'required|string|max:255',
             'localisation' => 'nullable|string|max:255',
@@ -161,6 +177,28 @@ class FermeController extends Controller
      */
     public function update(Request $request, Ferme $ferme)
     {
+        $user = $request->user();
+        
+        // Vérifier les permissions
+        if (!$user) {
+            abort(403, 'Vous devez être connecté.');
+        }
+
+        // Vérifier si l'utilisateur peut modifier toutes les fermes ou seulement les siennes
+        $canUpdateAll = $user->can('fermes.update');
+        $canUpdateOwn = $user->can('fermes.update-own');
+        
+        if (!$canUpdateAll && !$canUpdateOwn) {
+            abort(403, 'Vous n\'avez pas la permission de modifier une ferme.');
+        }
+
+        // Si seulement update-own, vérifier que c'est sa ferme
+        if (!$canUpdateAll && $canUpdateOwn) {
+            if ((int) $ferme->user_id !== (int) $user->id) {
+                abort(403, 'Vous ne pouvez modifier que vos propres fermes.');
+            }
+        }
+
         $request->validate([
             'nom' => 'required|string|max:255',
             'localisation' => 'nullable|string|max:255',

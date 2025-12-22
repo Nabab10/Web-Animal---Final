@@ -11,17 +11,19 @@ class BoeufController extends Controller
     {
         $user = $request->user();
 
+        // Vérifier les permissions
+        if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
+            abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
+        }
+
         // Charger la ferme + propriétaire
         $boeuf->load(['ferme.user']);
 
-        // Contrôle d'accès: un fermier ne peut voir que les bovins de SES fermes
-        if (
-            $user &&
-            method_exists($user, 'hasRole') &&
-            $user->hasRole('fermier') &&
-            (int) ($boeuf->ferme?->user_id) !== (int) $user->id
-        ) {
-            abort(403);
+        // Fermier : uniquement les bovins de ses fermes
+        if ($user->can('bovins.view-own') && !$user->can('bovins.view')) {
+            if ((int) ($boeuf->ferme?->user_id) !== (int) $user->id) {
+                abort(403, 'Vous ne pouvez voir que les bovins de vos fermes.');
+            }
         }
 
         return view('pages.boeufs.show', compact('boeuf'));

@@ -24,12 +24,15 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionMenu{{ $user->id }}">
             <!-- Modifier -->
+            @can('users.update')
             <li>
                 <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editUserModal{{ $user->id }}">
                     Modifier
                 </button>
             </li>
+            @endcan
             <!-- Supprimer -->
+            @can('users.delete')
             <li>
                 <form method="POST" action="{{ route('users.destroy', $user->id) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
                     @csrf
@@ -37,10 +40,12 @@
                     <button type="submit" class="dropdown-item text-danger">Supprimer</button>
                 </form>
             </li>
+            @endcan
         </ul>
     </div>
 
     <!-- Modal Modifier -->
+    @can('users.update')
     <div class="modal fade" id="editUserModal{{ $user->id }}" tabindex="-1" aria-labelledby="editUserModalLabel{{ $user->id }}" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -99,6 +104,7 @@
             </div>
         </div>
     </div>
+    @endcan
 </td>
 
             </tr>

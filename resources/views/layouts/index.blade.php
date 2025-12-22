@@ -143,6 +143,7 @@
 								</div>
 							</div>
 							
+							@can('admin.access')
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
@@ -152,14 +153,17 @@
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@can('roles.view')
 									<div class="menu-item">
-										<a class="menu-link" href="#">
+										<a class="menu-link" href="{{ route('roles.index') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
 											<span class="menu-title">Gestion des roles</span>
 										</a>
 									</div>
+									@endcan
+									@can('users.view')
 									<div class="menu-item">
 										<a class="menu-link" href="{{ route('users.index') }}">
 											<span class="menu-bullet">
@@ -168,6 +172,8 @@
 											<span class="menu-title">Gestion des utilisateurs</span>
 										</a>
 									</div>
+									@endcan
+									@can('logs.view')
 									<div class="menu-item">
 										<a class="menu-link" href="{{ route('pages.logs.index') }}">
 											<span class="menu-bullet">
@@ -176,8 +182,10 @@
 											<span class="menu-title">Logs</span>
 										</a>
 									</div>
+									@endcan
 								</div>
 							</div>
+							@endcan
 
 							
 						</div>

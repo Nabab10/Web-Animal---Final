@@ -15,6 +15,13 @@ class UserControlleur extends Controller
     // Liste + recherche + filtre
     public function index(Request $request)
     {
+        $user = $request->user();
+        
+        // Vérifier les permissions
+        if (!$user || !$user->can('users.view')) {
+            abort(403, 'Vous n\'avez pas la permission de voir les utilisateurs.');
+        }
+
         $query = User::where('is_active', 1);
 
         // 🔎 Recherche (nom, prénom, email)
@@ -44,6 +51,13 @@ class UserControlleur extends Controller
     // Ajouter utilisateur
     public function store(Request $request)
     {
+        $user = $request->user();
+        
+        // Vérifier les permissions
+        if (!$user || !$user->can('users.create')) {
+            abort(403, 'Vous n\'avez pas la permission de créer un utilisateur.');
+        }
+
         $request->validate([
     'nom' => 'required|string|max:255',
     'prenom' => 'required|string|max:255',
@@ -99,6 +113,13 @@ return redirect()
 
     public function destroy($id)
     {
+        $currentUser = request()->user();
+        
+        // Vérifier les permissions
+        if (!$currentUser || !$currentUser->can('users.delete')) {
+            abort(403, 'Vous n\'avez pas la permission de supprimer un utilisateur.');
+        }
+
         $user = User::findOrFail($id);
         $user->delete();
 
@@ -113,6 +134,13 @@ return redirect()
     // Mise à jour
     public function update(Request $request, $id)
     {
+        $currentUser = $request->user();
+        
+        // Vérifier les permissions
+        if (!$currentUser || !$currentUser->can('users.update')) {
+            abort(403, 'Vous n\'avez pas la permission de modifier un utilisateur.');
+        }
+
         $request->validate([
             'nom' => 'required',
             'prenom' => 'required',
@@ -167,5 +195,7 @@ return redirect()
     // Mélanger pour éviter un pattern fixe
     return str_shuffle($password);
 }
-
+ public function export(Request $request){
+    
+ }
 }
