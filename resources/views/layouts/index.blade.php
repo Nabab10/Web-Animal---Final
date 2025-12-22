@@ -114,7 +114,7 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('users.index') }}">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
@@ -122,11 +122,19 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('pages.logs.index') }}">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
 											<span class="menu-title">Données environnementales</span>
+										</a>
+									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="#">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Qualité & Validation des données</span>
 										</a>
 									</div>
 								</div>
