@@ -14,6 +14,9 @@
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
 	<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css">
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@yield('scripts')
 
 </head>
 
@@ -80,7 +83,7 @@
 									<span class="menu-icon">
 										<i class="bi bi-person fs-2"></i>
 									</span>
-									<span class="menu-title">Acceuil</span>
+									<span class="menu-title">Accueil</span>
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
@@ -106,7 +109,7 @@
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
 									<div class="menu-item">
-										<a class="menu-link" href="#">
+										<a class="menu-link" href="{{ route('pages.sanitaires.index') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
@@ -114,7 +117,7 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('users.index') }}">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
@@ -122,16 +125,25 @@
 										</a>
 									</div>
 									<div class="menu-item">
-										<a class="menu-link" href="{{ route('pages.logs.index') }}">
+										<a class="menu-link" href="#">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
 											<span class="menu-title">Données environnementales</span>
 										</a>
 									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="#">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Qualité & Validation des données</span>
+										</a>
+									</div>
 								</div>
 							</div>
 							
+							@can('admin.access')
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
@@ -141,14 +153,17 @@
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@can('roles.view')
 									<div class="menu-item">
-										<a class="menu-link" href="#">
+										<a class="menu-link" href="{{ route('roles.index') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
 											<span class="menu-title">Gestion des roles</span>
 										</a>
 									</div>
+									@endcan
+									@can('users.view')
 									<div class="menu-item">
 										<a class="menu-link" href="{{ route('users.index') }}">
 											<span class="menu-bullet">
@@ -157,6 +172,8 @@
 											<span class="menu-title">Gestion des utilisateurs</span>
 										</a>
 									</div>
+									@endcan
+									@can('logs.view')
 									<div class="menu-item">
 										<a class="menu-link" href="{{ route('pages.logs.index') }}">
 											<span class="menu-bullet">
@@ -165,8 +182,10 @@
 											<span class="menu-title">Logs</span>
 										</a>
 									</div>
+									@endcan
 								</div>
 							</div>
+							@endcan
 
 							
 						</div>

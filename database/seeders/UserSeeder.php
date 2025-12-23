@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-      
+        
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->call(RoleSeeder::class);
 
@@ -20,7 +20,7 @@ class UserSeeder extends Seeder
             'nom' => 'Support',
             'prenom' => 'IT',
             'telephone' => '0700000001',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user1->syncRoles(['admin']);
 
@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Tech',
             'telephone' => '0700000002',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user2->syncRoles(['technicien']);
 
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer',
             'telephone' => '0700000003',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user3->syncRoles(['fermier']);
 
@@ -49,7 +49,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Research',
             'telephone' => '0700000004',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user4->syncRoles(['chercheur']);
 
@@ -58,7 +58,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer1',
             'telephone' => '0700000005',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user5->syncRoles(['fermier']);
 
@@ -67,7 +67,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer2',
             'telephone' => '0700000006',
-            'password' => Hash::make('password123'),
+           'password' => Hash::make('Delcom@123'),
         ]);
         $user6->syncRoles(['fermier']);
 
@@ -76,7 +76,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer3',
             'telephone' => '0700000007',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user7->syncRoles(['fermier']);
 
@@ -85,7 +85,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer4',
             'telephone' => '0700000008',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user8->syncRoles(['fermier']);
 
@@ -94,7 +94,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer5',
             'telephone' => '0700000009',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user9->syncRoles(['fermier']);
 
@@ -103,7 +103,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer6',
             'telephone' => '0700000010',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user10->syncRoles(['fermier']);
 
@@ -112,7 +112,7 @@ class UserSeeder extends Seeder
             'nom' => 'Doe',
             'prenom' => 'Farmer7',
             'telephone' => '0700000011',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user11->syncRoles(['fermier']);
 
@@ -120,8 +120,8 @@ class UserSeeder extends Seeder
          $user12 = User::updateOrCreate(['email' => 'stagiaires@delcomgroup-tech.com'], [
             'nom' => 'Gille',
             'prenom' => 'ZINZOU',
-            'telephone' => '0700000011',
-            'password' => Hash::make('password123'),
+            'telephone' => '0700000021',
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user12->syncRoles(['fermier']);
 
@@ -129,9 +129,16 @@ class UserSeeder extends Seeder
             'nom' => 'Michel',
             'prenom' => 'DOSSOU',
             'telephone' => '0700000012',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Delcom@123'),
         ]);
         $user13->syncRoles(['admin']);
+        $user14 = User::updateOrCreate(['email' => 'gilleszinsou529@gmail.com'], [
+            'nom' => 'ZINSOU',
+            'prenom' => 'Gilson',
+            'telephone' => '0700000001',
+            'password' => Hash::make('Delcom@123'),
+        ]);
+        $user14->syncRoles(['admin']);
         $this->command->info('Utilisateurs et rôles créés avec succès.');
     }
 }
