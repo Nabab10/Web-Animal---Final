@@ -120,7 +120,7 @@ class UserSeeder extends Seeder
          $user12 = User::updateOrCreate(['email' => 'stagiaires@delcomgroup-tech.com'], [
             'nom' => 'Gille',
             'prenom' => 'ZINZOU',
-            'telephone' => '0700000011',
+            'telephone' => '0700000021',
             'password' => Hash::make('Delcom@123'),
         ]);
         $user12->syncRoles(['fermier']);
