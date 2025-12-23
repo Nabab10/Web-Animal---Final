@@ -12,6 +12,9 @@ use App\Http\Controllers\FermeController;
 use App\Http\Controllers\UserControlleur;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserExportController;
+use App\Http\Controllers\SanitaireController;
+use App\Http\Controllers\TraitementController;
+use App\Http\Controllers\VaccinationController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -107,6 +110,20 @@ Route::middleware('auth')->group(function () {
 
     // Déconnexion
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
+
+    //Sanitaires
+    Route::get('/sanitaires', [SanitaireController::class, 'index'])
+    ->name('pages.sanitaires.index');
+    
+Route::post('/sanitaires', [SanitaireController::class, 'store'])->name('sanitaires.store');
+Route::post('/vaccinations', [VaccinationController::class, 'store'])->name('vaccinations.store');
+Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
+
+Route::get('/boeufs/{id}/details', [BoeufController::class, 'details'])->name('pages.boeufs.details');
+
+
+
+
 
 });
 

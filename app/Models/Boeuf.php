@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Sanitaire;
 
 class Boeuf extends Model
 {
@@ -33,4 +34,21 @@ class Boeuf extends Model
     {
         return $this->belongsTo(Ferme::class);
     }
+
+    // app/Models/Boeuf.php
+public function sanitaires()
+{
+    return $this->hasMany(Sanitaire::class);
+}
+
+public function vaccinations()
+{
+    return $this->hasMany(Vaccination::class);
+}
+
+public function traitements()
+{
+    return $this->hasMany(Traitement::class);
+}
+
 }

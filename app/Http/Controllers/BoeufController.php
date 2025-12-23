@@ -28,5 +28,11 @@ class BoeufController extends Controller
 
         return view('pages.boeufs.show', compact('boeuf'));
     }
+   public function details($id)
+{
+    $boeuf = Boeuf::with(['sanitaires', 'vaccinations', 'traitements'])->findOrFail($id);
+    return view('pages.boeufs.details', compact('boeuf'));
+}
+
     
 }
