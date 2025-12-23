@@ -96,11 +96,20 @@ class FermeController extends Controller
         $pieVieLabels = ['En vie', 'Fin de vie atteinte'];
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
-        $boeufs = Boeuf::query()
-            ->where('ferme_id', $ferme->id)
-            ->orderByDesc('id')
-            ->paginate(10)
-            ->withQueryString();
+        // Recherche des bovins
+        $query = Boeuf::query()->where('ferme_id', $ferme->id);
+        
+        // Filtre de recherche (insensible à la casse)
+        if ($request->has('search') && $request->search) {
+            $search = strtolower($request->search);
+            $query->where(function($q) use ($search) {
+                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                  ->orWhereRaw('LOWER(numero_identification) LIKE ?', ["%{$search}%"])
+                  ->orWhereRaw('LOWER(sexe) LIKE ?', ["%{$search}%"]);
+            });
+        }
+        
+        $boeufs = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
         $boeufsAll = Boeuf::query()
             ->where('ferme_id', $ferme->id)
@@ -117,6 +126,14 @@ class FermeController extends Controller
                 return $b->created_at && $b->created_at->format('Y-m') === $month->format('Y-m');
             })->count();
         })->all();
+
+      
+        
+        if ($request->ajax()) {
+            return response()->json([
+                'datapart' => view('pages.fermes.datapart', compact('boeufs'))->render(),
+            ]);
+        }
 
         return view('pages.fermes.show', compact(
             'ferme',
