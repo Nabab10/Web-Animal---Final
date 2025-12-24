@@ -23,7 +23,7 @@
                 <input type="text"
                        id="userSearchInput"
                        class="form-control form-control-solid w-250px"
-                       placeholder="Rechercher un utilisateur">
+                       placeholder="Rechercher un Bovin">
             </form>
         </div>
 

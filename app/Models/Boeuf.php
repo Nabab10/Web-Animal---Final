@@ -51,4 +51,32 @@ public function traitements()
     return $this->hasMany(Traitement::class);
 }
 
+public function poids_animals() {
+    return $this->hasMany(PoidsAnimal::class);
+}
+
+public function etat_corporels() {
+    return $this->hasMany(EtatCorporel::class);
+}
+
+public function production_laits() {
+    return $this->hasMany(ProductionLait::class);
+}
+
+public function reproductions() {
+    return $this->hasMany(Reproduction::class);
+}
+
+public function gestations() {
+    return $this->hasMany(Gestation::class);
+}
+
+public function velages() {
+    return $this->hasMany(Velage::class);
+}
+public function fertilites()
+{
+    return $this->hasMany(Fertilite::class);
+}
+
 }

@@ -15,6 +15,7 @@ use App\Http\Controllers\UserExportController;
 use App\Http\Controllers\SanitaireController;
 use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\VaccinationController;
+use App\Http\Controllers\PerformancesController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -121,7 +122,21 @@ Route::post('/traitements', [TraitementController::class, 'store'])->name('trait
 
 Route::get('/boeufs/{id}/details', [BoeufController::class, 'details'])->name('pages.boeufs.details');
 
+//Performances zootechniques
+Route::get('/performances-zootechniques', function () {
+    return view('pages.performances.index');
+})->name('pages.performances.index');
+Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])
+    ->name('pages.performances.index');
 
+Route::get('/performances/fermes/{ferme}/boeufs', [PerformancesController::class, 'showBoeufs'])
+    ->name('pages.performances.bovin');
+
+    Route::get('/performances', function () {
+    return view('pages.performances.details');
+})->name('pages.performances.details');
+
+Route::get('/performances/boeufs/{boeuf}', [PerformancesController::class, 'showPerformances'])->name('performances.show');
 
 
 
