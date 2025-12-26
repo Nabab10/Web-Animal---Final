@@ -29,11 +29,9 @@
                                 menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-150px py-4"
                          data-kt-menu="true">
                         <div class="menu-item px-3">
-                            <a href="{{ route('pages.performances.bovin', $ferme) }}"
-   class="menu-link px-3">
-   Details
-</a>
-
+                            <a href="{{ route('pages.performances.bovin', $ferme) }}" class="menu-link px-3">
+                                Details
+                            </a>
                         </div>
                     </div>
                 </td>
@@ -47,3 +45,4 @@
         @endforelse
     </tbody>
 </table>
+

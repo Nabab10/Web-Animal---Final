@@ -122,21 +122,24 @@ Route::post('/traitements', [TraitementController::class, 'store'])->name('trait
 
 Route::get('/boeufs/{id}/details', [BoeufController::class, 'details'])->name('pages.boeufs.details');
 
-//Performances zootechniques
-Route::get('/performances-zootechniques', function () {
-    return view('pages.performances.index');
-})->name('pages.performances.index');
+// Vaccinations
+
+Route::get('/boeufs/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
+Route::get('/boeufs/{id}/traitements', [SanitaireController::class, 'traitements'])->name('pages.sanitaires.traitements');
+Route::get('/boeufs/{id}/maladies', [SanitaireController::class, 'maladies'])->name('pages.sanitaires.maladies');
+
+
+
+// Performances zootechniques
 Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])
     ->name('pages.performances.index');
 
 Route::get('/performances/fermes/{ferme}/boeufs', [PerformancesController::class, 'showBoeufs'])
     ->name('pages.performances.bovin');
 
-    Route::get('/performances', function () {
-    return view('pages.performances.details');
-})->name('pages.performances.details');
+Route::get('/performances/boeufs/{boeuf}', [PerformancesController::class, 'showPerformances'])
+    ->name('performances.show');
 
-Route::get('/performances/boeufs/{boeuf}', [PerformancesController::class, 'showPerformances'])->name('performances.show');
 
 
 

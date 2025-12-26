@@ -35,50 +35,70 @@ class PerformancesController extends Controller
 
         // Recherche
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ['%' . strtolower($search) . '%'])
-                  ->orWhereRaw('LOWER(ville) LIKE ?', ['%' . strtolower($search) . '%'])
-                  ->orWhereRaw('LOWER(commune) LIKE ?', ['%' . strtolower($search) . '%'])
-                  ->orWhereRaw('LOWER(departement) LIKE ?', ['%' . strtolower($search) . '%']);
-            });
-        }
+        $query->where(function($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ['%' . strtolower($search) . '%'])
+              ->orWhereRaw('LOWER(ville) LIKE ?', ['%' . strtolower($search) . '%'])
+              ->orWhereRaw('LOWER(commune) LIKE ?', ['%' . strtolower($search) . '%'])
+              ->orWhereRaw('LOWER(departement) LIKE ?', ['%' . strtolower($search) . '%']);
+        });
+    }
 
-        $fermes = $query->get()->sortByDesc('created_at')->values();
+    $fermes = $query->get()->sortByDesc('created_at')->values();
 
         // Pagination manuelle (identique à HomeController)
-        $perPage = 10;
-        $page = LengthAwarePaginator::resolveCurrentPage();
+         $perPage = 10;
+    $page = LengthAwarePaginator::resolveCurrentPage();
+    $paginatedFermes = new LengthAwarePaginator(
+        $fermes->slice(($page - 1) * $perPage, $perPage),
+        $fermes->count(),
+        $perPage,
+        $page,
+        ['path' => $request->url(), 'query' => $request->query()]
+    );
 
-        $paginatedFermes = new LengthAwarePaginator(
-            $fermes->slice(($page - 1) * $perPage, $perPage),
-            $fermes->count(),
-            $perPage,
-            $page,
-            [
-                'path'  => $request->url(),
-                'query' => $request->query(),
-            ]
-        );
-
-        if ($request->ajax()) {
-            return response()->json([
-                'datapart'   => view('pages.performances.datapart', ['fermes' => $paginatedFermes])->render(),
-                'pagination' => $paginatedFermes->links('pagination.custom')->render(),
-            ]);
-        }
-
-        return view('pages.performances.index', [
-            'fermes' => $paginatedFermes
+    if ($request->ajax()) {
+        return response()->json([
+            'datapart'   => view('pages.performances.datapart', ['fermes' => $paginatedFermes])->render(),
+            'pagination' => $paginatedFermes->links('pagination.custom')->render(),
         ]);
     }
 
-    public function showBoeufs(Ferme $ferme)
-{
-    // Récupère les bovins de la ferme avec pagination (10 par page ici)
-    $boeufs = $ferme->boeufs()->paginate(10);
+       return view('pages.performances.index', ['fermes' => $paginatedFermes]);
+    }
 
+    public function showBoeufs(Request $request, Ferme $ferme)
+{
+    $search = trim($request->input('search'));
+    if (strlen($search) < 2) {
+        $search = null;
+    }
+
+    $query = $ferme->boeufs()->with('ferme.user');
+
+    if ($search) {
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ['%' . strtolower($search) . '%'])
+              ->orWhereRaw('LOWER(numero_identification) LIKE ?', ['%' . strtolower($search) . '%']);
+        });
+    }
+
+    $boeufs = $query->paginate(10)->withQueryString();
+
+    // ✅ AJAX
+    if ($request->ajax()) {
+        return response()->json([
+            'datapart' => view(
+                'pages.performances.databovin',
+                compact('boeufs', 'ferme')
+            )->render(),
+            'pagination' => $boeufs->links('pagination.custom')->render(),
+        ]);
+    }
+
+    // ✅ Chargement normal
     return view('pages.performances.bovin', compact('ferme', 'boeufs'));
 }
+
 
 public function showPerformances(Boeuf $boeuf)
 {

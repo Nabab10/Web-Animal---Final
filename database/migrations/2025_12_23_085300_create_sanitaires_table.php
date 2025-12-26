@@ -10,8 +10,7 @@ return new class extends Migration
     {
         Schema::create('sanitaires', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('nom');
-            $table->string('note')->nullable();
+            $table->string('maladie');
             $table->unsignedBigInteger('boeuf_id');
 
             $table->foreign('boeuf_id')

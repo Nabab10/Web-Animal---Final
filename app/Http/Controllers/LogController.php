@@ -162,3 +162,11 @@ class LogController extends Controller
         return view('pages.logs.index', ['logs' => $paginatedLogs]);
     }
 }
+
+   
+
+
+
+
+
+

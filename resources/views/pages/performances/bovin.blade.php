@@ -50,28 +50,8 @@
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
-            <tbody class="text-gray-600 fw-semibold">
-                @forelse($boeufs as $boeuf)
-                    <tr>
-                        <td>{{ $boeuf->nom }}</td>
-                        <td>{{ $boeuf->numero_identification ?? '-' }}</td>
-                        <td>
-                            <span class="badge {{ $boeuf->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
-                                {{ $boeuf->sexe }}
-                            </span>
-                        </td>
-                        <td>{{ $boeuf->date_naissance }}</td>
-                        <td>{{ $ferme->user?->prenom }} {{ $ferme->user?->nom }}</td>
-                        <td class="text-end">
-                            <a href="{{ route('performances.show', $boeuf) }}" class="btn btn-light btn-sm">Détails</a>
-
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-muted">Aucun bovin trouvé pour cette ferme.</td>
-                    </tr>
-                @endforelse
+            <tbody id="bovin_tbody" class="text-gray-600 fw-semibold">
+                @include('pages.performances.databovin', ['boeufs' => $boeufs, 'ferme' => $ferme])
             </tbody>
         </table>
 
@@ -81,3 +61,47 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function($){
+    $(document).ready(function(){
+        let xhr = null;
+        const $input = $('input[name="search"]');
+        const $tbody = $('#bovin_tbody');
+        const $pagination = $('.pagination');
+
+        function fetchData(search = '', url = '{{ route("pages.performances.bovin", $ferme) }}') {
+            if(xhr) xhr.abort();
+            xhr = $.ajax({
+                url: url,
+                method: 'GET',
+                data: { search: search },
+                beforeSend: function(){
+                    $tbody.html('<tr><td colspan="6" class="text-center p-5"><i class="spinner-border spinner-border-sm"></i> Chargement...</td></tr>');
+                },
+                success: function(res){
+                    $tbody.html(res.datapart);
+                    $pagination.html(res.pagination);
+                },
+                error: function(){
+                    $tbody.html('<tr><td colspan="6" class="text-center text-danger">Erreur lors de la recherche.</td></tr>');
+                }
+            });
+        }
+
+        $input.on('input', function(){
+            const val = $(this).val().trim();
+            fetchData(val.length < 2 ? '' : val);
+        });
+
+        $(document).on('click', '.pagination a', function(e){
+            e.preventDefault();
+            const url = $(this).attr('href');
+            const searchVal = $input.val().trim();
+            fetchData(searchVal.length < 2 ? '' : searchVal, url);
+        });
+    });
+})(jQuery);
+</script>
+@endpush

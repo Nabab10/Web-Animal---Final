@@ -45,6 +45,10 @@ public function vaccinations()
 {
     return $this->hasMany(Vaccination::class);
 }
+public function performances()
+{
+    return $this->hasMany(Performance::class);
+}
 
 public function traitements()
 {
