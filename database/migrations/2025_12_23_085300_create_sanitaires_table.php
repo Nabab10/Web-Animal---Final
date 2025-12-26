@@ -10,14 +10,15 @@ return new class extends Migration
     {
         Schema::create('sanitaires', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('maladie');
+            $table->string('nom');
+            $table->string('note')->nullable();
             $table->unsignedBigInteger('boeuf_id');
-            $table->timestamps();
 
             $table->foreign('boeuf_id')
                 ->references('id')
                 ->on('boeufs')
                 ->onDelete('cascade');
+            $table->timestamps();
         });
     }
 

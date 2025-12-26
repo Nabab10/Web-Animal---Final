@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->string('intervention')->default('Vêlage');
             $table->date('date_debut');
             $table->date('date_fin');
-            $table->integer('intervalle'); // en jours
+            $table->integer('intervalle'); 
             $table->timestamps();
 
             $table->foreign('boeuf_id')->references('id')->on('boeufs')->onDelete('cascade');
