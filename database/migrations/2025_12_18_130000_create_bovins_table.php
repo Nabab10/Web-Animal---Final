@@ -11,22 +11,28 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('boeufs', function (Blueprint $table) {
+        Schema::create('bovins', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('ferme_id'); 
-            $table->string('nom');
+            $table->unsignedBigInteger('ferme_id');
+            $table->unsignedBigInteger('parent_id')->nullanle();
+            $table->string('nom')->nullable();
             $table->string('sexe');
+            $table->string('race');
+            $table->integer('age');
             $table->string('numero_identification', 20)->unique();
-            $table->string('date_naissance');
-            $table->string('date_fin_vie');
-            $table->string('date_debut_vie');
-            $table->timestamps();
+            $table->date('date_naissance')->nullable();
 
-            $table->index('ferme_id');
+            $table->foreign('parent_id')
+                ->references('id')
+                ->on('bovins')
+                ->onDelete('set null');
+
             $table->foreign('ferme_id')
                 ->references('id')
                 ->on('fermes')
                 ->onDelete('cascade');
+
+            $table->timestamps();
         });
     }
 
@@ -35,10 +41,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('boeufs');
+        Schema::dropIfExists('bovins');
     }
 };
-
-
-
-
