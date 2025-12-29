@@ -16,7 +16,6 @@ class BovinSeeder extends Seeder
             $this->command->info('Tables fermes/bovins non trouvées.');
             return;
         }
-
         $fermes = Ferme::all();
 
         if ($fermes->isEmpty()) {
