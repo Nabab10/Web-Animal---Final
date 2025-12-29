@@ -126,6 +126,71 @@ class LogController extends Controller
             $logs = $logs->concat($bovinLogs);
         }
 
+        // Modifier ferme
+if (!$filter || $filter === 'Modifier une ferme') {
+    $fermeLogsRaw = DB::table('fermes as f')
+        ->join('users as u', 'u.id', '=', 'f.user_id')
+        ->select('u.nom', 'u.prenom', 'f.updated_at as date')
+        ->when($search, function ($q) use ($search) {
+            $q->where(function ($q2) use ($search) {
+                $q2->where('u.nom', 'like', "%{$search}%")
+                   ->orWhere('u.prenom', 'like', "%{$search}%");
+            });
+        })
+        ->latest('f.updated_at')
+        ->get();
+
+    $fermeLogs = $fermeLogsRaw->map(function ($log) {
+        return (object) [
+            'user'       => (object) ['nom' => $log->nom, 'prenom' => $log->prenom],
+            'action'     => 'Modifier une ferme',
+            'created_at' => $log->date,
+        ];
+    });
+
+    $logs = $logs->concat($fermeLogs);
+}
+
+// Modifier bovin
+if (!$filter || $filter === 'Modifier un bovin') {
+    $bovinLogsRaw = DB::table('bovins as b')
+        ->join('fermes as f', 'f.id', '=', 'b.ferme_id')
+        ->join('users as u', 'u.id', '=', 'f.user_id')
+        ->select('u.nom', 'u.prenom', 'b.updated_at as date')
+        ->when($search, function ($q) use ($search) {
+            $q->where(function ($q2) use ($search) {
+                $q2->where('u.nom', 'like', "%{$search}%")
+                   ->orWhere('u.prenom', 'like', "%{$search}%");
+            });
+        })
+        ->latest('b.updated_at')
+        ->get();
+
+    $bovinLogs = $bovinLogsRaw->map(function ($log) {
+        return (object) [
+            'user'       => (object) ['nom' => $log->nom, 'prenom' => $log->prenom],
+            'action'     => 'Modifier un bovin',
+            'created_at' => $log->date,
+        ];
+    });
+
+    $logs = $logs->concat($bovinLogs);
+
+    
+}
+
+if ($search) {
+    $search = strtolower($search);
+    $logs = $logs->filter(function ($log) use ($search) {
+        $fullName = strtolower($log->user->nom . ' ' . $log->user->prenom);
+        $action   = strtolower($log->action);
+        return str_contains($fullName, $search) || str_contains($action, $search);
+    })->values();
+}
+
+
+
+
         /*
         |--------------------------------------------------------------------------
         | Tri + Pagination manuelle
@@ -161,6 +226,8 @@ class LogController extends Controller
 
         return view('pages.logs.index', ['logs' => $paginatedLogs]);
     }
+
+    
 }
 
    

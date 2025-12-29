@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ferme;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\bovin;
+use App\Models\Bovin;
 use App\Models\Fertilite;
 use Carbon\Carbon;
 
@@ -66,7 +66,7 @@ class PerformancesController extends Controller
        return view('pages.performances.index', ['fermes' => $paginatedFermes]);
     }
 
-    public function showbovins(Request $request, Ferme $ferme)
+    public function showBovins(Request $request, Ferme $ferme)
 {
     $search = trim($request->input('search'));
     if (strlen($search) < 2) {
@@ -84,14 +84,14 @@ class PerformancesController extends Controller
 
     $bovins = $query->paginate(10)->withQueryString();
 
-
+    // ✅ AJAX
     if ($request->ajax()) {
         return response()->json([
             'datapart' => view(
                 'pages.performances.databovin',
                 compact('bovins', 'ferme')
             )->render(),
-            'pagination' => $bovins->links('pagination.custom')->render(),
+            'pagination' => $boeufs->links('pagination.custom')->render(),
         ]);
     }
 
@@ -100,7 +100,7 @@ class PerformancesController extends Controller
 }
 
 
-public function showPerformances(bovin $bovin)
+public function showPerformances(Bovin $bovin)
 {
     $bovin->load([
         'ferme.user',
@@ -119,7 +119,7 @@ public function showPerformances(bovin $bovin)
     for ($i = 0; $i < $velages->count() - 1; $i++) {
         $date_debut = $velages[$i]->date_velage;
         $date_fin = $velages[$i+1]->date_velage;
-        $intervalle = \Carbon\Carbon::parse($date_debut)->diffInDays(\Carbon\Carbon::parse($date_fin));
+        $intervalle = Carbon::parse($date_debut)->diffInDays(Carbon::parse($date_fin));
 
         $fertilites[] = [
             'intervention' => 'Vêlage',
@@ -129,8 +129,10 @@ public function showPerformances(bovin $bovin)
         ];
     }
 
+    // On renvoie $bovin pour correspondre à la vue
     return view('pages.performances.details', compact('bovin', 'fertilites'));
 }
+
 
 
 
