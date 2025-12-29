@@ -11,13 +11,13 @@ return new class extends Migration
         Schema::create('sanitaires', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('maladie');
-            $table->unsignedBigInteger('boeuf_id');
-            $table->timestamps();
+            $table->unsignedBigInteger('bovin_id');
 
-            $table->foreign('boeuf_id')
+            $table->foreign('bovin_id')
                 ->references('id')
-                ->on('boeufs')
+                ->on('bovins')
                 ->onDelete('cascade');
+            $table->timestamps();
         });
     }
 

@@ -11,20 +11,20 @@
         </tr>
     </thead>
     <tbody class="text-gray-600 fw-semibold">
-        @forelse($boeufs as $boeuf)
+        @forelse($bovins as $bovin)
         <tr>
-            <td>{{ $boeuf->nom }}</td>
-            <td>{{ $boeuf->numero_identification ?? '-' }}</td>
+            <td>{{ $bovin->nom }}</td>
+            <td>{{ $bovin->numero_identification ?? '-' }}</td>
             <td>
-                <span class="badge {{ $boeuf->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
-                    {{ $boeuf->sexe }}
+                <span class="badge {{ $bovin->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
+                    {{ $bovin->sexe }}
                 </span>
             </td>
-            <td>{{ $boeuf->date_naissance }}</td>
-            <td>{{ $boeuf->ferme?->nom ?? '-' }}</td>
-            <td>{{ $boeuf->ferme?->user?->prenom }} {{ $boeuf->ferme?->user?->nom }}</td>
+            <td>{{ $bovin->date_naissance }}</td>
+            <td>{{ $bovin->ferme?->nom ?? '-' }}</td>
+            <td>{{ $bovin->ferme?->user?->prenom }} {{ $bovin->ferme?->user?->nom }}</td>
             <td class="text-end">
-                <a href="{{ route('boeufs.show', $boeuf) }}" class="btn btn-light btn-sm">Détails</a>
+                <a href="{{ route('bovins.show', $bovin) }}" class="btn btn-light btn-sm">Détails</a>
             </td>
         </tr>
         @empty

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Boeuf;
+use App\Models\bovin;
 use App\Models\Vaccination;
 
 class VaccinationController extends Controller
@@ -11,12 +11,12 @@ class VaccinationController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'boeuf_id' => 'required|exists:boeufs,id',
+            'bovin_id' => 'required|exists:bovins,id',
             'date_vaccination' => 'required|date',
         ]);
 
         Vaccination::create([
-            'boeuf_id' => $request->boeuf_id,
+            'bovin_id' => $request->bovin_id,
             'date_vaccination' => $request->date_vaccination,
         ]);
 

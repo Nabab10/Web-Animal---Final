@@ -7,7 +7,7 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\BoeufController;
+use App\Http\Controllers\bovinController;
 use App\Http\Controllers\FermeController;
 use App\Http\Controllers\UserControlleur;
 use App\Http\Controllers\ProfileController;
@@ -15,6 +15,7 @@ use App\Http\Controllers\UserExportController;
 use App\Http\Controllers\SanitaireController;
 use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\VaccinationController;
+use App\Http\Controllers\PerformancesController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -75,7 +76,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
 
     // Bœufs
-    Route::get('/boeufs/{boeuf}', [BoeufController::class, 'show'])->name('boeufs.show');
+    Route::get('/bovins/{bovin}', [bovinController::class, 'show'])->name('bovins.show');
 
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
@@ -119,8 +120,25 @@ Route::post('/sanitaires', [SanitaireController::class, 'store'])->name('sanitai
 Route::post('/vaccinations', [VaccinationController::class, 'store'])->name('vaccinations.store');
 Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
 
-Route::get('/boeufs/{id}/details', [BoeufController::class, 'details'])->name('pages.boeufs.details');
+Route::get('/bovins/{id}/details', [bovinController::class, 'details'])->name('pages.bovins.details');
 
+// Vaccinations
+
+Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
+Route::get('/bovins/{id}/traitements', [SanitaireController::class, 'traitements'])->name('pages.sanitaires.traitements');
+Route::get('/bovins/{id}/maladies', [SanitaireController::class, 'maladies'])->name('pages.sanitaires.maladies');
+
+
+
+// Performances zootechniques
+Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])
+    ->name('pages.performances.index');
+
+Route::get('/performances/fermes/{ferme}/bovins', [PerformancesController::class, 'showbovins'])
+    ->name('pages.performances.bovin');
+
+Route::get('/performances/bovins/{bovin}', [PerformancesController::class, 'showPerformances'])
+    ->name('performances.show');
 
 
 

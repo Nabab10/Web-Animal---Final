@@ -11,12 +11,12 @@ return new class extends Migration
         Schema::create('traitements', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->date('date_traitement');
-            $table->unsignedBigInteger('boeuf_id');
+            $table->unsignedBigInteger('bovin_id');
             $table->timestamps();
 
-            $table->foreign('boeuf_id')
+            $table->foreign('bovin_id')
                 ->references('id')
-                ->on('boeufs')
+                ->on('bovins')
                 ->onDelete('cascade');
         });
     }
