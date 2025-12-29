@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\bovin;
+use App\Models\Bovin;
 use App\Models\Ferme;
 use App\Models\UserLog;
 use Illuminate\Http\Request;
