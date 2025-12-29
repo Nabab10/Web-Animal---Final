@@ -26,9 +26,7 @@ class Ferme extends Model
         'user_id',
     ];
 
-    /**
-     * Utiliser le numéro d'identification pour la résolution de route au lieu de l'ID
-     */
+ 
     public function getRouteKeyName()
     {
         return 'numero_identification';
@@ -61,6 +59,6 @@ class Ferme extends Model
      */
     public function bovins(): HasMany
     {
-        return $this->hasMany(bovin::class);
+        return $this->hasMany(Bovin::class);
     }
 }
