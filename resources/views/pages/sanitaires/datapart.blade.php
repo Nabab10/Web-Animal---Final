@@ -2,6 +2,7 @@
     <thead>
         <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
             <th>Nom</th>
+            <th>Nom du parent</th>
             <th>Sexe</th>
             <th>Numéro d’identification</th>
             <th class="text-end">Actions</th>
@@ -11,6 +12,7 @@
         @forelse($bovins as $bovin)
             <tr>
                 <td>{{ $bovin->nom }}</td>
+                <td>{{ $bovin->parent?->nom ?? '—' }}</td>
                 <td>{{ $bovin->sexe }}</td>
                 <td>{{ $bovin->numero_identification }}</td>
                 <td class="text-end">

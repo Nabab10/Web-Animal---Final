@@ -3,7 +3,10 @@
         <thead>
             <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
                 <th>Nom</th>
+                <th>Nom du parent</th>
                 <th>Sexe</th>
+                <th>Race</th>
+                <th>Age</th>
                 <th>Numéro d'identification</th>
                 <th class="text-end">Enregistré le</th>
                 <th class="text-end">Actions</th>
@@ -13,11 +16,14 @@
             @forelse ($bovins as $bovin)
                 <tr>
                     <td class="fw-bold text-gray-800">{{ $bovin->nom }}</td>
+                    <td class="fw-bold text-gray-800">{{ $bovin->parent?->nom ?? '—' }}</td>
                     <td>
                         <span class="badge {{ $bovin->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
                             {{ $bovin->sexe }}
                         </span>
                     </td>
+                    <td class="fw-bold text-gray-800">{{ $bovin->race }}</td>
+                    <td class="fw-bold text-gray-800">{{ $bovin->age }}</td>
                     <td class="align-middle">
                         @if($bovin->numero_identification)
                             <span class="badge badge-light-info fw-bold">{{ $bovin->numero_identification }}</span>

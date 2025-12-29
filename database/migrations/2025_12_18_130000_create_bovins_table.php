@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('bovins', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('ferme_id');
-            $table->unsignedBigInteger('parent_id')->nullanle();
+            $table->unsignedBigInteger('parent_id')->nullable();
             $table->string('nom')->nullable();
             $table->string('sexe');
             $table->string('race');
@@ -34,7 +34,7 @@ return new class extends Migration
 
             $table->timestamps();
         });
-    }
+    } // ✅ ACCOLADE MANQUANTE
 
     /**
      * Reverse the migrations.

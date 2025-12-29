@@ -12,12 +12,15 @@ class Bovin extends Model
     use HasFactory;
 
     protected $fillable = [
-        'ferme_id',
-        'nom',
-        'sexe',
-        'numero_identification',
-        'date_naissance',
-    ];
+    'ferme_id',
+    'parent_id',
+    'nom',
+    'sexe',
+    'race',
+    'age',
+    'numero_identification',
+    'date_naissance',
+];
 
 
     public function getRouteKeyName()

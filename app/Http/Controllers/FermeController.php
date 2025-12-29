@@ -44,8 +44,7 @@ class FermeController extends Controller
             ->select('sexe', DB::raw('count(*) as total'))
             ->groupBy('sexe')
             ->pluck('total', 'sexe')
-            ->toArray();
-
+            ->toArray(); 
         $male = (int) ($sexeCounts['M'] ?? 0);
         $female = (int) ($sexeCounts['F'] ?? 0);
         $otherSexe = max(0, $totalbovins - $male - $female);
@@ -89,7 +88,7 @@ class FermeController extends Controller
         $today = now()->toDateString();
         $enVie = bovin::query()
             ->where('ferme_id', $ferme->id)
-            ->where('date_fin_vie', '>=', $today)
+            
             ->count();
         $finVieAtteinte = max(0, $totalbovins - $enVie);
 
@@ -97,7 +96,9 @@ class FermeController extends Controller
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
         // Recherche des bovins
-        $query = bovin::query()->where('ferme_id', $ferme->id);
+        $query = bovin::with('parent')
+    ->where('ferme_id', $ferme->id);
+
         
         // Filtre de recherche (insensible à la casse)
         if ($request->has('search') && $request->search) {
