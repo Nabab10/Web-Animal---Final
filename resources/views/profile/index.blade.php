@@ -127,30 +127,7 @@
 
         {{-- STATS --}}
         <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-3">
-            <div class="d-flex gap-3">
-                <div class="stat-box">
-                    <h4 class="stat-up">↑ $4,500</h4>
-                    <div class="text-muted small">Earnings</div>
-                </div>
-                <div class="stat-box">
-                    <h4 class="stat-down">↓ 80</h4>
-                    <div class="text-muted small">Projects</div>
-                </div>
-                <div class="stat-box">
-                    <h4 class="stat-up">↑ 60%</h4>
-                    <div class="text-muted small">Success Rate</div>
-                </div>
-            </div>
-
-            <div style="min-width:260px">
-                <div class="d-flex justify-content-between small mb-1">
-                    <span class="text-muted">Profile Completion</span>
-                    <strong>100%</strong>
-                </div>
-                <div class="progress" style="height:6px">
-                    <div class="progress-bar bg-success" style="width:100%"></div>
-                </div>
-            </div>
+            
         </div>
     </div>
 
