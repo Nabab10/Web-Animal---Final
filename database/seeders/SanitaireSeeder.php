@@ -4,16 +4,16 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Sanitaire;
-use App\Models\Boeuf;
+use App\Models\bovin;
 
 class SanitaireSeeder extends Seeder
 {
     public function run(): void
     {
-        $boeufs = Boeuf::all();
+        $bovins = bovin::all();
 
-        if ($boeufs->isEmpty()) {
-            $this->command->info('Aucun boeuf trouvé. Créez d\'abord des boeufs.');
+        if ($bovins->isEmpty()) {
+            $this->command->info('Aucun bovin trouvé. Créez d\'abord des bovins.');
             return;
         }
 
@@ -26,14 +26,14 @@ class SanitaireSeeder extends Seeder
             'Parasitoses internes',
         ];
 
-        foreach ($boeufs as $boeuf) {
-            // Chaque boeuf peut avoir 1 à 3 maladies
+        foreach ($bovins as $bovin) {
+            // Chaque bovin peut avoir 1 à 3 maladies
             $nombre = rand(1, 3);
 
             for ($i = 0; $i < $nombre; $i++) {
                 Sanitaire::create([
                     'maladie' => $maladies[array_rand($maladies)],
-                    'boeuf_id' => $boeuf->id,
+                    'bovin_id' => $bovin->id,
                 ]);
             }
         }

@@ -32,11 +32,11 @@
     <!-- 📋 TABLE -->
     <div class="card-body pt-0">
         <div id="datapart-container">
-    @include('pages.sanitaires.datapart', ['boeufs' => $boeufs])
+    @include('pages.sanitaires.datapart', ['bovins' => $bovins])
 </div>
 <div id="pagination-container" class="row mt-3">
     <div class="col-sm-12 col-md-7 d-flex justify-content-end">
-        {{ $boeufs->links('pagination.custom') }}
+        {{ $bovins->links('pagination.custom') }}
     </div>
 </div>
 

@@ -10,12 +10,12 @@ class Traitement extends Model
     use HasFactory;
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'date_traitement',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

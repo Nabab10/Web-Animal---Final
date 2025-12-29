@@ -33,9 +33,9 @@
     <td><span class="badge badge-light fw-semibold">{{ $ferme->commune ?? '-' }}</span></td>
     <td><span class="badge badge-light-warning fw-semibold">{{ $ferme->departement ?? '-' }}</span></td>
     <td class="text-end">
-        @php($c = (int)($ferme->boeufs_count ?? 0))
-        @php($boeufsBadge = $c < 25 ? 'badge-light-danger' : ($c < 40 ? 'badge-light-warning' : 'badge-light-success'))
-        <span class="badge {{ $boeufsBadge }} fw-bold">{{ $c }}</span>
+        @php($c = (int)($ferme->bovins_count ?? 0))
+        @php($bovinsBadge = $c < 25 ? 'badge-light-danger' : ($c < 40 ? 'badge-light-warning' : 'badge-light-success'))
+        <span class="badge {{ $bovinsBadge }} fw-bold">{{ $c }}</span>
     </td>
     <td class="text-end">
     <div class="dropdown">

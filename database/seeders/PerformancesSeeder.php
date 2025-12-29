@@ -10,12 +10,12 @@ class PerformancesSeeder extends Seeder
 {
     public function run(): void
     {
-        $boeufs = DB::table('boeufs')->pluck('id'); // tous les animaux
+        $bovins = DB::table('bovins')->pluck('id'); // tous les animaux
 
-        foreach ($boeufs as $boeuf_id) {
+        foreach ($bovins as $bovin_id) {
             // Naissance
             DB::table('performances')->insert([
-                'boeuf_id' => $boeuf_id,
+                'bovin_id' => $bovin_id,
                 'categorie_age' => 'naissance',
                 'valeur_poids' => rand(25, 45), // poids à la naissance
                 'score' => rand(1, 5),
@@ -25,7 +25,7 @@ class PerformancesSeeder extends Seeder
             // Sevrage
             for ($i = 0; $i < 2; $i++) { // deux mesures par catégorie d’âge
                 DB::table('performances')->insert([
-                    'boeuf_id' => $boeuf_id,
+                    'bovin_id' => $bovin_id,
                     'categorie_age' => 'sevrage',
                     'valeur_poids' => rand(80, 120),
                     'score' => rand(1, 5),
@@ -36,7 +36,7 @@ class PerformancesSeeder extends Seeder
             // 1 an
             for ($i = 0; $i < 2; $i++) {
                 DB::table('performances')->insert([
-                    'boeuf_id' => $boeuf_id,
+                    'bovin_id' => $bovin_id,
                     'categorie_age' => '1an',
                     'valeur_poids' => rand(200, 300),
                     'score' => rand(2, 5),
@@ -47,7 +47,7 @@ class PerformancesSeeder extends Seeder
             // Adulte
             for ($i = 0; $i < 2; $i++) {
                 DB::table('performances')->insert([
-                    'boeuf_id' => $boeuf_id,
+                    'bovin_id' => $bovin_id,
                     'categorie_age' => 'adulte',
                     'valeur_poids' => rand(350, 600),
                     'score' => rand(3, 5),

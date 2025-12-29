@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('performances', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('boeuf_id')->constrained('boeufs')->onDelete('cascade'); // lien avec la table des animaux
+            $table->foreignId('bovin_id')->constrained('bovins')->onDelete('cascade'); // lien avec la table des animaux
 
             $table->string('categorie_age')->nullable();; // naissance, sevrage, 1an, adulte
             $table->float('valeur_poids')->nullable(); // poids de l'animal

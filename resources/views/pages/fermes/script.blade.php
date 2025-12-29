@@ -6,9 +6,9 @@
         let xhr = null;
         let searchTimeout = null;
 
-        const $input = $('#boeufSearchInput');
-        const $dataContainer = $('#boeufs-datapart-container');
-        const $form = $('#boeufSearchForm');
+        const $input = $('#bovinsearchInput');
+        const $dataContainer = $('#bovins-datapart-container');
+        const $form = $('#bovinsearchForm');
 
         if (!$input.length || !$dataContainer.length) return;
 
@@ -59,7 +59,7 @@
         $input.on('keydown', function(e){ if(e.key === 'Enter') e.preventDefault(); });
 
         // Pagination AJAX
-        $(document).on('click', '#boeufs-datapart-container .pagination a', function(e){
+        $(document).on('click', '#bovins-datapart-container .pagination a', function(e){
             e.preventDefault();
             const url = $(this).attr('href');
             if (!url) return;

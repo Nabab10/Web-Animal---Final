@@ -9,13 +9,13 @@ class Reproduction extends Model
     protected $table = 'reproductions'; // Nom exact de la table
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'type',
         'date_reproduction',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

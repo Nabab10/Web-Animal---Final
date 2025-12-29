@@ -4,28 +4,28 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Traitement;
-use App\Models\Boeuf;
+use App\Models\bovin;
 use Carbon\Carbon;
 
 class TraitementSeeder extends Seeder
 {
     public function run(): void
     {
-        $boeufs = Boeuf::all();
+        $bovins = bovin::all();
 
-        if ($boeufs->isEmpty()) {
-            $this->command->info('Aucun boeuf trouvé. Créez d\'abord des boeufs.');
+        if ($bovins->isEmpty()) {
+            $this->command->info('Aucun bovin trouvé. Créez d\'abord des bovins.');
             return;
         }
 
-        foreach ($boeufs as $boeuf) {
-            // 0 à 3 traitements par boeuf
+        foreach ($bovins as $bovin) {
+            // 0 à 3 traitements par bovin
             $nombre = rand(0, 3);
 
             for ($i = 0; $i < $nombre; $i++) {
                 Traitement::create([
                     'date_traitement' => Carbon::now()->subDays(rand(15, 600)),
-                    'boeuf_id' => $boeuf->id,
+                    'bovin_id' => $bovin->id,
                 ]);
             }
         }

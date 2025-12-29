@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Boeuf;
+use App\Models\bovin;
 use App\Models\Ferme;
 use App\Models\UserLog; // <--- Ajouter ce use
 use Illuminate\Http\Request;
@@ -36,10 +36,10 @@ class FermeController extends Controller
         $ferme->load(['user']);
 
 
-        $totalBoeufs = Boeuf::query()->where('ferme_id', $ferme->id)->count();
+        $totalbovins = bovin::query()->where('ferme_id', $ferme->id)->count();
 
         // Répartition par sexe (M/F/Autre)
-        $sexeCounts = Boeuf::query()
+        $sexeCounts = bovin::query()
             ->where('ferme_id', $ferme->id)
             ->select('sexe', DB::raw('count(*) as total'))
             ->groupBy('sexe')
@@ -48,7 +48,7 @@ class FermeController extends Controller
 
         $male = (int) ($sexeCounts['M'] ?? 0);
         $female = (int) ($sexeCounts['F'] ?? 0);
-        $otherSexe = max(0, $totalBoeufs - $male - $female);
+        $otherSexe = max(0, $totalbovins - $male - $female);
 
         $pieSexeLabels = ['Mâles', 'Femelles'];
         $pieSexeSeries = [$male, $female];
@@ -59,24 +59,24 @@ class FermeController extends Controller
 
         // Santé
         $pieSanteLabels = ['Non renseigné'];
-        $pieSanteSeries = [$totalBoeufs];
+        $pieSanteSeries = [$totalbovins];
         $malades = 0;
         $sains = 0;
 
-        if (Schema::hasColumn('boeufs', 'malade')) {
-            $malades = Boeuf::query()->where('ferme_id', $ferme->id)->where('malade', 1)->count();
-            $sains = max(0, $totalBoeufs - $malades);
+        if (Schema::hasColumn('bovins', 'malade')) {
+            $malades = bovin::query()->where('ferme_id', $ferme->id)->where('malade', 1)->count();
+            $sains = max(0, $totalbovins - $malades);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
-        } elseif (Schema::hasColumn('boeufs', 'est_malade')) {
-            $malades = Boeuf::query()->where('ferme_id', $ferme->id)->where('est_malade', 1)->count();
-            $sains = max(0, $totalBoeufs - $malades);
+        } elseif (Schema::hasColumn('bovins', 'est_malade')) {
+            $malades = bovin::query()->where('ferme_id', $ferme->id)->where('est_malade', 1)->count();
+            $sains = max(0, $totalbovins - $malades);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
-        } elseif (Schema::hasColumn('boeufs', 'etat_sante')) {
-            $malades = Boeuf::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['malade', 'MALADE'])->count();
-            $sains = Boeuf::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['sain', 'SAIN', 'ok', 'OK'])->count();
-            $nonRenseigne = max(0, $totalBoeufs - $malades - $sains);
+        } elseif (Schema::hasColumn('bovins', 'etat_sante')) {
+            $malades = bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['malade', 'MALADE'])->count();
+            $sains = bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['sain', 'SAIN', 'ok', 'OK'])->count();
+            $nonRenseigne = max(0, $totalbovins - $malades - $sains);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
             if ($nonRenseigne > 0) {
@@ -87,17 +87,17 @@ class FermeController extends Controller
 
         // En vie vs fin de vie
         $today = now()->toDateString();
-        $enVie = Boeuf::query()
+        $enVie = bovin::query()
             ->where('ferme_id', $ferme->id)
             ->where('date_fin_vie', '>=', $today)
             ->count();
-        $finVieAtteinte = max(0, $totalBoeufs - $enVie);
+        $finVieAtteinte = max(0, $totalbovins - $enVie);
 
         $pieVieLabels = ['En vie', 'Fin de vie atteinte'];
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
         // Recherche des bovins
-        $query = Boeuf::query()->where('ferme_id', $ferme->id);
+        $query = bovin::query()->where('ferme_id', $ferme->id);
         
         // Filtre de recherche (insensible à la casse)
         if ($request->has('search') && $request->search) {
@@ -109,9 +109,9 @@ class FermeController extends Controller
             });
         }
         
-        $boeufs = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $bovins = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
-        $boeufsAll = Boeuf::query()
+        $bovinsAll = bovin::query()
             ->where('ferme_id', $ferme->id)
             ->orderBy('created_at')
             ->get(['created_at']);
@@ -121,8 +121,8 @@ class FermeController extends Controller
             ->values();
 
         $chartLabels = $months->map(fn ($d) => $d->format('M Y'))->all();
-        $chartData = $months->map(function ($month) use ($boeufsAll) {
-            return $boeufsAll->filter(function ($b) use ($month) {
+        $chartData = $months->map(function ($month) use ($bovinsAll) {
+            return $bovinsAll->filter(function ($b) use ($month) {
                 return $b->created_at && $b->created_at->format('Y-m') === $month->format('Y-m');
             })->count();
         })->all();
@@ -131,16 +131,16 @@ class FermeController extends Controller
         
         if ($request->ajax()) {
             return response()->json([
-                'datapart' => view('pages.fermes.datapart', compact('boeufs'))->render(),
+                'datapart' => view('pages.fermes.datapart', compact('bovins'))->render(),
             ]);
         }
 
         return view('pages.fermes.show', compact(
             'ferme',
-            'boeufs',
+            'bovins',
             'chartLabels',
             'chartData',
-            'totalBoeufs',
+            'totalbovins',
             'malades',
             'sains',
             'pieSexeLabels',

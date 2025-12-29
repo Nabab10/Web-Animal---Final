@@ -21,7 +21,7 @@ class HomeController extends Controller
             $search = null; // on ne filtre pas si moins de 2 caractères
         }
 
-        $query = Ferme::with('user')->withCount('boeufs')->orderByDesc('created_at');
+        $query = Ferme::with('user')->withCount('bovins')->orderByDesc('created_at');
 
         if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
             $query->where('user_id', $user->id);

@@ -27,7 +27,7 @@
 
         function performSearch(search) {
             $.ajax({
-                url: '{{ route("boeufs.index") }}',
+                url: '{{ route("bovins.index") }}',
                 method: 'GET',
                 data: { search: search },
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },

@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Sanitaire extends Model
 {
-    protected $fillable = ['maladie', 'boeuf_id'];
+    protected $fillable = ['maladie', 'bovin_id'];
 
 
     
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

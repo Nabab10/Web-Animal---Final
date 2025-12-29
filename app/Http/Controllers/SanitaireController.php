@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Boeuf;
+use App\Models\bovin;
 use App\Models\Sanitaire;
 use App\Models\Vaccination;
 use App\Models\Traitement;
@@ -18,7 +18,7 @@ public function index(Request $request)
         $search = null; // on ne filtre pas si moins de 2 caractères
     }
 
-    $query = Boeuf::withCount(['sanitaires', 'vaccinations', 'traitements'])
+    $query = bovin::withCount(['sanitaires', 'vaccinations', 'traitements'])
                   ->orderByDesc('created_at');
 
     if ($search) {
@@ -29,16 +29,16 @@ public function index(Request $request)
         });
     }
 
-    $boeufs = $query->paginate(10)->appends($request->only('search'));
+    $bovins = $query->paginate(10)->appends($request->only('search'));
 
     if ($request->ajax()) {
         return response()->json([
-            'datapart'   => view('pages.sanitaires.datapart', compact('boeufs'))->render(),
-            'pagination' => $boeufs->links('pagination.custom')->render(),
+            'datapart'   => view('pages.sanitaires.datapart', compact('bovins'))->render(),
+            'pagination' => $bovins->links('pagination.custom')->render(),
         ]);
     }
 
-    return view('pages.sanitaires.index', compact('boeufs'));
+    return view('pages.sanitaires.index', compact('bovins'));
 }
 
 
@@ -47,13 +47,13 @@ public function index(Request $request)
     public function store(Request $request)
     {
         $request->validate([
-            'boeuf_id' => 'required|exists:boeufs,id',
+            'bovin_id' => 'required|exists:bovins,id',
             'maladie' => 'required|string|max:255',
         ]);
 
         // Crée la nouvelle maladie
         Sanitaire::create([
-            'boeuf_id' => $request->boeuf_id,
+            'bovin_id' => $request->bovin_id,
             'maladie' => $request->maladie,
         ]);
 
@@ -68,26 +68,26 @@ public function index(Request $request)
    public function maladies($id)
 {
     // Cherche le bovin par ID
-    $boeuf = Boeuf::findOrFail($id);
+    $bovin = bovin::findOrFail($id);
 
     // Récupère les maladies avec pagination
-    $maladies = $boeuf->sanitaires()->orderBy('created_at', 'desc')->paginate(5);
+    $maladies = $bovin->sanitaires()->orderBy('created_at', 'desc')->paginate(5);
 
-    return view('pages.sanitaires.maladies', compact('boeuf', 'maladies'));
+    return view('pages.sanitaires.maladies', compact('bovin', 'maladies'));
 }
 
 public function vaccinations($id)
 {
-    $boeuf = Boeuf::findOrFail($id);
-    $vaccinations = $boeuf->vaccinations()->orderBy('date_vaccination', 'desc')->paginate(5);
-    return view('pages.sanitaires.vaccinations', compact('boeuf', 'vaccinations'));
+    $bovin = bovin::findOrFail($id);
+    $vaccinations = $bovin->vaccinations()->orderBy('date_vaccination', 'desc')->paginate(5);
+    return view('pages.sanitaires.vaccinations', compact('bovin', 'vaccinations'));
 }
 
 public function traitements($id)
 {
-    $boeuf = Boeuf::findOrFail($id);
-    $traitements = $boeuf->traitements()->orderBy('date_traitement', 'desc')->paginate(5);
-    return view('pages.sanitaires.traitements', compact('boeuf', 'traitements'));
+    $bovin = bovin::findOrFail($id);
+    $traitements = $bovin->traitements()->orderBy('date_traitement', 'desc')->paginate(5);
+    return view('pages.sanitaires.traitements', compact('bovin', 'traitements'));
 }
 
 

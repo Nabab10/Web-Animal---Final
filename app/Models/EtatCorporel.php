@@ -9,13 +9,13 @@ class EtatCorporel extends Model
     protected $table = 'etat_corporels'; // Nom exact de la table
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'score',
         'date_observation',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

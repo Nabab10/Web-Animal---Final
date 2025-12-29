@@ -14,7 +14,7 @@
                 <td>{{ $ferme->user?->nom ?? '-' }} {{ $ferme->user?->prenom ?? '-' }}</td>
                 <td>
                     <span class="badge badge-light-success">
-                        {{ $ferme->boeufs_count }}
+                        {{ $ferme->bovins_count }}
                     </span>
                 </td>
                 <td class="text-end">

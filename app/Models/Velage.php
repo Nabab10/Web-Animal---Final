@@ -9,13 +9,13 @@ class Velage extends Model
     protected $table = 'velages';
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'date_velage',
         'type_velage',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

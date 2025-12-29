@@ -97,12 +97,12 @@ class LogController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Ajout boeuf
+        | Ajout bovin
         |--------------------------------------------------------------------------
         */
-        if (!$filter || $filter === 'Ajouter un boeuf') {
+        if (!$filter || $filter === 'Ajouter un bovin') {
 
-            $boeufLogsRaw = DB::table('boeufs as b')
+            $bovinLogsRaw = DB::table('bovins as b')
                 ->join('fermes as f', 'f.id', '=', 'b.ferme_id')
                 ->join('users as u', 'u.id', '=', 'f.user_id')
                 ->select('u.nom', 'u.prenom', 'b.created_at')
@@ -115,15 +115,15 @@ class LogController extends Controller
                 ->latest('b.created_at')
                 ->get();
 
-            $boeufLogs = $boeufLogsRaw->map(function ($log) {
+            $bovinLogs = $bovinLogsRaw->map(function ($log) {
                 return (object) [
                     'user'       => (object) ['nom' => $log->nom, 'prenom' => $log->prenom],
-                    'action'     => 'Ajouter un boeuf',
+                    'action'     => 'Ajouter un bovin',
                     'created_at' => $log->created_at,
                 ];
             });
 
-            $logs = $logs->concat($boeufLogs);
+            $logs = $logs->concat($bovinLogs);
         }
 
         /*

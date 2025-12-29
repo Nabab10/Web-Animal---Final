@@ -26,13 +26,13 @@
             <div class="card-toolbar">
                 <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
                     <!-- Barre de recherche -->
-                    <form id="boeufSearchForm" class="d-flex align-items-center position-relative my-1 me-3">
+                    <form id="bovinsearchForm" class="d-flex align-items-center position-relative my-1 me-3">
                         <span class="position-absolute ms-3">
                             <i class="ki-outline ki-magnifier fs-3"></i>
                         </span>
                         <input
                             type="text"
-                            id="boeufSearchInput"
+                            id="bovinsearchInput"
                             name="search"
                             class="form-control form-control-solid ps-5 w-250px"
                             placeholder="Rechercher un bovin"
@@ -52,8 +52,8 @@
         </div>
 
         <div class="card-body py-4">
-            <div id="boeufs-datapart-container">
-                @include('pages.fermes.datapart', ['boeufs' => $boeufs])
+            <div id="bovins-datapart-container">
+                @include('pages.fermes.datapart', ['bovins' => $bovins])
             </div>
         </div>
     </div>
@@ -72,7 +72,7 @@
                         <div class="card-header border-0 py-5">
                             <h3 class="card-title align-items-start flex-column">
                                 <span class="card-label fw-bold fs-3 mb-1">Répartition par sexe</span>
-                                <span class="text-muted fw-semibold fs-7">Total : {{ $totalBoeufs ?? 0 }} bovins</span>
+                                <span class="text-muted fw-semibold fs-7">Total : {{ $totalbovins ?? 0 }} bovins</span>
                             </h3>
                         </div>
                         <div class="card-body d-flex flex-column">
@@ -201,27 +201,27 @@
             };
 
             // Calculer les pourcentages pour chaque graphique
-            const totalBoeufs = {{ $totalBoeufs ?? 0 }};
+            const totalbovins = {{ $totalbovins ?? 0 }};
             const pieSexeSeries = @json($pieSexeSeries ?? []);
             const pieSanteSeries = @json($pieSanteSeries ?? []);
             const pieVieSeries = @json($pieVieSeries ?? []);
 
             // Répartition par sexe (pourcentage de mâles)
-            if (pieSexeSeries.length > 0 && totalBoeufs > 0) {
+            if (pieSexeSeries.length > 0 && totalbovins > 0) {
                 const males = pieSexeSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_sexe', males, totalBoeufs, '#3E97FF', 'Mâles');
+                makeRadial('#kt_ferme_radial_sexe', males, totalbovins, '#3E97FF', 'Mâles');
             }
 
             // État de santé (pourcentage de sains)
-            if (pieSanteSeries.length > 0 && totalBoeufs > 0) {
+            if (pieSanteSeries.length > 0 && totalbovins > 0) {
                 const sains = pieSanteSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_sante', sains, totalBoeufs, '#50CD89', 'Sains');
+                makeRadial('#kt_ferme_radial_sante', sains, totalbovins, '#50CD89', 'Sains');
             }
 
             // Statut de vie (pourcentage en vie)
-            if (pieVieSeries.length > 0 && totalBoeufs > 0) {
+            if (pieVieSeries.length > 0 && totalbovins > 0) {
                 const enVie = pieVieSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_vie', enVie, totalBoeufs, '#FFC700', 'En vie');
+                makeRadial('#kt_ferme_radial_vie', enVie, totalbovins, '#FFC700', 'En vie');
             }
         });
     </script>

@@ -1,16 +1,16 @@
-@forelse($boeufs as $boeuf)
+@forelse($bovins as $bovin)
 <tr>
-    <td>{{ $boeuf->nom }}</td>
-    <td>{{ $boeuf->numero_identification ?? '-' }}</td>
+    <td>{{ $bovin->nom }}</td>
+    <td>{{ $bovin->numero_identification ?? '-' }}</td>
     <td>
-        <span class="badge {{ $boeuf->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
-            {{ $boeuf->sexe }}
+        <span class="badge {{ $bovin->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
+            {{ $bovin->sexe }}
         </span>
     </td>
-    <td>{{ $boeuf->date_naissance }}</td>
+    <td>{{ $bovin->date_naissance }}</td>
     <td>{{ $ferme->user?->prenom ?? '-' }} {{ $ferme->user?->nom ?? '-' }}</td>
     <td class="text-end">
-        <a href="{{ route('performances.show', $boeuf) }}" class="btn btn-light btn-sm">Détails</a>
+        <a href="{{ route('performances.show', $bovin) }}" class="btn btn-light btn-sm">Détails</a>
     </td>
 </tr>
 @empty

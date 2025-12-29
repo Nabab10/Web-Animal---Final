@@ -7,7 +7,7 @@
     data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_toolbar_container'}"
     class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
     <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
-        Détails pour : {{ $boeuf->nom ?? '-' }}
+        Détails pour : {{ $bovin->nom ?? '-' }}
     </h1>
 </div>
 @endsection
@@ -28,7 +28,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->poids_animals as $poids)
+                @forelse($bovin->poids_animals as $poids)
                     <tr>
                         <td>{{ $poids->id }}</td>
                         <td>{{ $poids->categorie_age }}</td>
@@ -61,7 +61,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->etat_corporels as $etat)
+                @forelse($bovin->etat_corporels as $etat)
                     <tr>
                         <td>{{ $etat->id }}</td>
                         <td>{{ $etat->score }}</td>
@@ -93,7 +93,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->production_laits as $lait)
+                @forelse($bovin->production_laits as $lait)
                     <tr>
                         <td>{{ $lait->id }}</td>
                         <td>{{ $lait->quantite_lait }}</td>
@@ -125,7 +125,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->reproductions as $repro)
+                @forelse($bovin->reproductions as $repro)
                     <tr>
                         <td>{{ $repro->id }}</td>
                         <td>{{ $repro->type }}</td>
@@ -157,7 +157,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->gestations as $gestation)
+                @forelse($bovin->gestations as $gestation)
                     <tr>
                         <td>{{ $gestation->id }}</td>
                         <td>{{ $gestation->etat_gestation }}</td>
@@ -189,7 +189,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($boeuf->velages as $velage)
+                @forelse($bovin->velages as $velage)
                     <tr>
                         <td>{{ $velage->id }}</td>
                         <td>{{ $velage->date_velage }}</td>

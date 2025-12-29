@@ -2,18 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\Boeuf;
+use App\Models\bovin;
 use App\Models\Ferme;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class BoeufSeeder extends Seeder
+class bovinseeder extends Seeder
 {
     public function run(): void
     {
-        if (!Schema::hasTable('fermes') || !Schema::hasTable('boeufs')) {
-            $this->command->info('Tables fermes/boeufs non trouvées. Lancez d\'abord les migrations (ex: php artisan migrate).');
+        if (!Schema::hasTable('fermes') || !Schema::hasTable('bovins')) {
+            $this->command->info('Tables fermes/bovins non trouvées. Lancez d\'abord les migrations (ex: php artisan migrate).');
             return;
         }
 
@@ -38,21 +38,19 @@ class BoeufSeeder extends Seeder
 
                 do {
                     $numeroIdentification = 'BN' . str_pad(random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
-                } while (Boeuf::where('numero_identification', $numeroIdentification)->exists());
+                } while (bovin::where('numero_identification', $numeroIdentification)->exists());
 
-                Boeuf::create([
+                bovin::create([
                     'ferme_id' => $ferme->id,
-                    'nom' => 'Boeuf-' . Str::upper(Str::random(6)),
+                    'nom' => 'bovin-' . Str::upper(Str::random(6)),
                     'sexe' => $sexes[array_rand($sexes)],
                     'numero_identification' => $numeroIdentification,
                     'date_naissance' => $naissance->toDateString(),
-                    'date_debut_vie' => $debutVie->toDateString(),
-                    'date_fin_vie' => $finVie->toDateString(),
                 ]);
             }
         }
 
-        $this->command->info(sprintf('Création de %d boeufs terminée (entre 20 et 50 par ferme).', $total));
+        $this->command->info(sprintf('Création de %d bovins terminée (entre 20 et 50 par ferme).', $total));
     }
 }
 

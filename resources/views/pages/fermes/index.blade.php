@@ -28,7 +28,7 @@
                             <th>Commune</th>
                             <th>Département</th>
                             <th>Propriétaire</th>
-                            <th class="text-end">Boeufs</th>
+                            <th class="text-end">bovins</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -42,7 +42,7 @@
                                 <td>
                                     {{ $ferme->user?->prenom }} {{ $ferme->user?->nom }}
                                 </td>
-                                <td class="text-end">{{ $ferme->boeufs_count ?? 0 }}</td>
+                                <td class="text-end">{{ $ferme->bovins_count ?? 0 }}</td>
                             </tr>
                         @empty
                             <tr>

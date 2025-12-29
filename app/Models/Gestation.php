@@ -9,13 +9,13 @@ class Gestation extends Model
     protected $table = 'gestations';
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'etat_gestation',
         'date_diagnostic',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

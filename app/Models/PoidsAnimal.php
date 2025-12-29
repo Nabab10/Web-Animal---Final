@@ -9,14 +9,14 @@ class PoidsAnimal extends Model
     protected $table = 'poids_animals'; 
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'categorie_age',
         'valeur_poids',
         'date_mesure',
     ];
 
     // Relation vers le bovin
-    public function boeuf() {
-        return $this->belongsTo(Boeuf::class);
+    public function bovin() {
+        return $this->belongsTo(bovin::class);
     }
 }

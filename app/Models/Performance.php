@@ -10,7 +10,7 @@ class Performance extends Model
     use HasFactory;
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'categorie_age',
         'valeur_poids',
         'score',
@@ -24,8 +24,8 @@ class Performance extends Model
         'date_jour',
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

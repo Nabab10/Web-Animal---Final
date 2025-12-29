@@ -9,14 +9,14 @@ return new class extends Migration {
     {
         Schema::create('reproductions', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('boeuf_id');
+            $table->unsignedBigInteger('bovin_id');
             $table->string('type');
             $table->date('date_reproduction');
             $table->timestamps();
 
-            $table->foreign('boeuf_id')
+            $table->foreign('bovin_id')
                 ->references('id')
-                ->on('boeufs')
+                ->on('bovins')
                 ->onDelete('cascade');
         });
     }

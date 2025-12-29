@@ -10,11 +10,11 @@ class Fertilite extends Model
     use HasFactory;
 
     protected $fillable = [
-        'boeuf_id', 'intervention', 'date_debut', 'date_fin', 'intervalle'
+        'bovin_id', 'intervention', 'date_debut', 'date_fin', 'intervalle'
     ];
 
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

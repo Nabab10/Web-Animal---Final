@@ -36,7 +36,7 @@
                                 <option value="Connecté">Connecté</option>
                                 <option value="Déconnecté">Déconnecté</option>
                                 <option value="Ajouter une ferme">Ajouter une ferme</option>
-                                <option value="Ajouter un boeuf">Ajouter un bœuf</option>
+                                <option value="Ajouter un bovin">Ajouter un bœuf</option>
                             </select>
                         </div>
                         <div class="d-flex justify-content-end">

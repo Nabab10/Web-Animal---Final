@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             UserSeeder::class,
             FermeSeeder::class,
-            BoeufSeeder::class,
+            bovinseeder::class,
             SanitaireSeeder::class,
             VaccinationSeeder::class,
             TraitementSeeder::class,

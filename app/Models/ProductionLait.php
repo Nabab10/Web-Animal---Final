@@ -10,14 +10,14 @@ class ProductionLait extends Model
     protected $table = 'production_laits'; 
 
     protected $fillable = [
-        'boeuf_id',
+        'bovin_id',
         'quantite_lait',
         'date_collecte',
     ];
 
     // Relation avec le bovin
-    public function boeuf()
+    public function bovin()
     {
-        return $this->belongsTo(Boeuf::class);
+        return $this->belongsTo(bovin::class);
     }
 }

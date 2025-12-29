@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ferme;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\Boeuf;
+use App\Models\bovin;
 use App\Models\Fertilite;
 use Carbon\Carbon;
 
@@ -25,7 +25,7 @@ class PerformancesController extends Controller
         }
 
         $query = Ferme::with('user')
-            ->withCount('boeufs')
+            ->withCount('bovins')
             ->orderByDesc('created_at');
 
         // Voir seulement ses fermes
@@ -66,14 +66,14 @@ class PerformancesController extends Controller
        return view('pages.performances.index', ['fermes' => $paginatedFermes]);
     }
 
-    public function showBoeufs(Request $request, Ferme $ferme)
+    public function showbovins(Request $request, Ferme $ferme)
 {
     $search = trim($request->input('search'));
     if (strlen($search) < 2) {
         $search = null;
     }
 
-    $query = $ferme->boeufs()->with('ferme.user');
+    $query = $ferme->bovins()->with('ferme.user');
 
     if ($search) {
         $query->where(function ($q) use ($search) {
@@ -82,27 +82,27 @@ class PerformancesController extends Controller
         });
     }
 
-    $boeufs = $query->paginate(10)->withQueryString();
+    $bovins = $query->paginate(10)->withQueryString();
 
     // ✅ AJAX
     if ($request->ajax()) {
         return response()->json([
             'datapart' => view(
                 'pages.performances.databovin',
-                compact('boeufs', 'ferme')
+                compact('bovins', 'ferme')
             )->render(),
-            'pagination' => $boeufs->links('pagination.custom')->render(),
+            'pagination' => $bovins->links('pagination.custom')->render(),
         ]);
     }
 
     // ✅ Chargement normal
-    return view('pages.performances.bovin', compact('ferme', 'boeufs'));
+    return view('pages.performances.bovin', compact('ferme', 'bovins'));
 }
 
 
-public function showPerformances(Boeuf $boeuf)
+public function showPerformances(bovin $bovin)
 {
-    $boeuf->load([
+    $bovin->load([
         'ferme.user',
         'poids_animals',
         'etat_corporels',
@@ -113,7 +113,7 @@ public function showPerformances(Boeuf $boeuf)
     ]);
 
     // Calcul des intervalles de fertilité à la volée
-    $velages = $boeuf->velages->sortBy('date_velage')->values();
+    $velages = $bovin->velages->sortBy('date_velage')->values();
     $fertilites = [];
 
     for ($i = 0; $i < $velages->count() - 1; $i++) {
@@ -129,7 +129,7 @@ public function showPerformances(Boeuf $boeuf)
         ];
     }
 
-    return view('pages.performances.details', compact('boeuf', 'fertilites'));
+    return view('pages.performances.details', compact('bovin', 'fertilites'));
 }
 
 

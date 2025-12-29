@@ -9,15 +9,15 @@ return new class extends Migration {
     {
         Schema::create('poids_animals', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('boeuf_id');
+            $table->unsignedBigInteger('bovin_id');
             $table->string('categorie_age');
             $table->decimal('valeur_poids', 8, 2);
             $table->date('date_mesure');
             $table->timestamps();
 
-            $table->foreign('boeuf_id')
+            $table->foreign('bovin_id')
                 ->references('id')
-                ->on('boeufs')
+                ->on('bovins')
                 ->onDelete('cascade');
         });
     }

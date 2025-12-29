@@ -57,10 +57,10 @@ class Ferme extends Model
     }
 
     /**
-     * Une ferme possède plusieurs boeufs.
+     * Une ferme possède plusieurs bovins.
      */
-    public function boeufs(): HasMany
+    public function bovins(): HasMany
     {
-        return $this->hasMany(Boeuf::class);
+        return $this->hasMany(bovin::class);
     }
 }

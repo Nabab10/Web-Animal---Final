@@ -8,11 +8,11 @@
         </tr>
     </thead>
     <tbody class="fw-semibold text-gray-600">
-        @forelse($boeufs as $boeuf)
+        @forelse($bovins as $bovin)
             <tr>
-                <td>{{ $boeuf->nom }}</td>
-                <td>{{ $boeuf->sexe }}</td>
-                <td>{{ $boeuf->numero_identification }}</td>
+                <td>{{ $bovin->nom }}</td>
+                <td>{{ $bovin->sexe }}</td>
+                <td>{{ $bovin->numero_identification }}</td>
                 <td class="text-end">
                     <div class="dropdown">
                         <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
@@ -20,17 +20,17 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ route('pages.sanitaires.vaccinations', $boeuf->id) }}">
+                                <a class="dropdown-item" href="{{ route('pages.sanitaires.vaccinations', $bovin->id) }}">
                                     <i class="bi bi-shield-check me-2"></i> Vaccinations
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('pages.sanitaires.traitements', $boeuf->id) }}">
+                                <a class="dropdown-item" href="{{ route('pages.sanitaires.traitements', $bovin->id) }}">
                                     <i class="bi bi-bandaid me-2"></i> Traitements
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('pages.sanitaires.maladies', $boeuf->id) }}">
+                                <a class="dropdown-item" href="{{ route('pages.sanitaires.maladies', $bovin->id) }}">
                                     <i class="bi bi-heart-pulse me-2"></i> Maladies
                                 </a>
                             </li>

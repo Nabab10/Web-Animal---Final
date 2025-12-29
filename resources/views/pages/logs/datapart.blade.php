@@ -28,7 +28,7 @@
                                 <i class="bi bi-plus-circle me-1"></i> A ajouté une ferme
                             </span>
                             @break
-                        @case('Ajouter un boeuf')
+                        @case('Ajouter un bovin')
                             <span class="badge badge-light-warning">
                                 <i class="bi bi-plus-square me-1"></i> A ajouté un bœuf
                             </span>

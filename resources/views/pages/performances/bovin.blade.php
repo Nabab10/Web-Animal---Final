@@ -51,12 +51,12 @@
                 </tr>
             </thead>
             <tbody id="bovin_tbody" class="text-gray-600 fw-semibold">
-                @include('pages.performances.databovin', ['boeufs' => $boeufs, 'ferme' => $ferme])
+                @include('pages.performances.databovin', ['bovins' => $bovins, 'ferme' => $ferme])
             </tbody>
         </table>
 
         <div class="mt-5">
-            {{ $boeufs->links('pagination.custom') }}
+            {{ $bovins->links('pagination.custom') }}
         </div>
     </div>
 </div>

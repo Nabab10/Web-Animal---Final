@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Sanitaire;
 
-class Boeuf extends Model
+class Bovin extends Model
 {
     use HasFactory;
 
@@ -17,8 +17,6 @@ class Boeuf extends Model
         'sexe',
         'numero_identification',
         'date_naissance',
-        'date_fin_vie',
-        'date_debut_vie',
     ];
 
 
@@ -28,7 +26,7 @@ class Boeuf extends Model
     }
 
     /**
-     * Un boeuf appartient à une seule ferme.
+     * Un bovin appartient à une seule ferme.
      */
     public function ferme(): BelongsTo
     {
@@ -37,14 +35,14 @@ class Boeuf extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Boeuf::class, 'parent_id');
+        return $this->belongsTo(Bovin::class, 'parent_id');
     }
     public function enfants()
     {
-        return $this->hasMany(Boeuf::class, 'parent_id');
+        return $this->hasMany(Bovin::class, 'parent_id');
     }
 
-    // app/Models/Boeuf.php
+    // app/Models/bovin.php
     public function sanitaires()
     {
         return $this->hasMany(Sanitaire::class);
