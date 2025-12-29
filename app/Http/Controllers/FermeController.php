@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\bovin;
 use App\Models\Ferme;
-use App\Models\UserLog; // <--- Ajouter ce use
+use App\Models\UserLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -12,12 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class FermeController extends Controller
 {
-    /**
-     * Afficher la liste des fermes avec recherche par nom
-     */
-            
-
-
+   
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
@@ -36,10 +31,10 @@ class FermeController extends Controller
         $ferme->load(['user']);
 
 
-        $totalbovins = bovin::query()->where('ferme_id', $ferme->id)->count();
+        $totalbovins = Bovin::query()->where('ferme_id', $ferme->id)->count();
 
         // Répartition par sexe (M/F/Autre)
-        $sexeCounts = bovin::query()
+        $sexeCounts = Bovin::query()
             ->where('ferme_id', $ferme->id)
             ->select('sexe', DB::raw('count(*) as total'))
             ->groupBy('sexe')
@@ -63,18 +58,18 @@ class FermeController extends Controller
         $sains = 0;
 
         if (Schema::hasColumn('bovins', 'malade')) {
-            $malades = bovin::query()->where('ferme_id', $ferme->id)->where('malade', 1)->count();
+            $malades = Bovin::query()->where('ferme_id', $ferme->id)->where('malade', 1)->count();
             $sains = max(0, $totalbovins - $malades);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
         } elseif (Schema::hasColumn('bovins', 'est_malade')) {
-            $malades = bovin::query()->where('ferme_id', $ferme->id)->where('est_malade', 1)->count();
+            $malades = Bovin::query()->where('ferme_id', $ferme->id)->where('est_malade', 1)->count();
             $sains = max(0, $totalbovins - $malades);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
         } elseif (Schema::hasColumn('bovins', 'etat_sante')) {
-            $malades = bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['malade', 'MALADE'])->count();
-            $sains = bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['sain', 'SAIN', 'ok', 'OK'])->count();
+            $malades = Bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['malade', 'MALADE'])->count();
+            $sains = Bovin::query()->where('ferme_id', $ferme->id)->whereIn('etat_sante', ['sain', 'SAIN', 'ok', 'OK'])->count();
             $nonRenseigne = max(0, $totalbovins - $malades - $sains);
             $pieSanteLabels = ['Sains', 'Malades'];
             $pieSanteSeries = [$sains, $malades];
@@ -86,7 +81,7 @@ class FermeController extends Controller
 
         // En vie vs fin de vie
         $today = now()->toDateString();
-        $enVie = bovin::query()
+        $enVie = Bovin::query()
             ->where('ferme_id', $ferme->id)
             
             ->count();
@@ -96,7 +91,7 @@ class FermeController extends Controller
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
         // Recherche des bovins
-        $query = bovin::with('parent')
+        $query = Bovin::with('parent')
     ->where('ferme_id', $ferme->id);
 
         
@@ -112,7 +107,7 @@ class FermeController extends Controller
         
         $bovins = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
-        $bovinsAll = bovin::query()
+        $bovinsAll = Bovin::query()
             ->where('ferme_id', $ferme->id)
             ->orderBy('created_at')
             ->get(['created_at']);
@@ -227,8 +222,7 @@ class FermeController extends Controller
                 'nom' => $request->nom,
                 'localisation' => $request->localisation,
             ]);
-
-            // --- Enregistrer dans les logs ---
+          
             UserLog::create([
                 'user_id' => $request->user()->id,
                 'action' => 'Ferme mise à jour',

@@ -84,7 +84,7 @@ class PerformancesController extends Controller
 
     $bovins = $query->paginate(10)->withQueryString();
 
-    // ✅ AJAX
+
     if ($request->ajax()) {
         return response()->json([
             'datapart' => view(
