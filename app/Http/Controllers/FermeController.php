@@ -20,7 +20,6 @@ class FermeController extends Controller
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
-        
         // Vérifier les permissions
         if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
             abort(403, 'Vous n\'avez pas la permission de voir les fermes.');
