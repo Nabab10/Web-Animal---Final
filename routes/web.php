@@ -8,7 +8,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\BovinController;
-use App\Http\Controllers\BovinController;
 use App\Http\Controllers\BovinExportController;
 use App\Http\Controllers\FermeController;
 use App\Http\Controllers\FermeExportController;
