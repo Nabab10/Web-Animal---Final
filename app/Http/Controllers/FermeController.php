@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\BovinsExport;
+
 use App\Models\Bovin;
 use App\Models\Ferme;
 use App\Models\UserLog;
@@ -236,4 +240,25 @@ class FermeController extends Controller
             return back()->with('error', 'Impossible de mettre à jour la ferme. Veuillez réessayer.');
         }
     }
+
+    public function exportBovins(Request $request, Ferme $ferme)
+{
+    $request->validate([
+        'format' => 'required|in:excel,pdf'
+    ]);
+
+    $bovins = Bovin::where('ferme_id', $ferme->id)->get();
+
+    if ($request->format === 'excel') {
+        return Excel::download(new BovinsExport($bovins), 'bovins_ferme_'.$ferme->id.'.xlsx');
+    }
+
+    if ($request->format === 'pdf') {
+        $pdf = Pdf::loadView('pages.fermes.export_pdf', compact('bovins', 'ferme'));
+        return $pdf->download('bovins_ferme_'.$ferme->id.'.pdf');
+    }
+
+    return back()->with('error', 'Format non supporté.');
+}
+
 }

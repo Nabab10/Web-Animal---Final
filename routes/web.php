@@ -7,8 +7,10 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\bovinController;
+use App\Http\Controllers\BovinController;
+use App\Http\Controllers\BovinExportController;
 use App\Http\Controllers\FermeController;
+use App\Http\Controllers\FermeExportController;
 use App\Http\Controllers\UserControlleur;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserExportController;
@@ -76,7 +78,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
 
     // Bœufs
-    Route::get('/bovins/{bovin}', [bovinController::class, 'show'])->name('bovins.show');
+    Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
 
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
@@ -120,7 +122,7 @@ Route::post('/sanitaires', [SanitaireController::class, 'store'])->name('sanitai
 Route::post('/vaccinations', [VaccinationController::class, 'store'])->name('vaccinations.store');
 Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
 
-Route::get('/bovins/{id}/details', [bovinController::class, 'details'])->name('pages.bovins.details');
+Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
 
 // Vaccinations
 
@@ -140,6 +142,18 @@ Route::get('/performances/fermes/{ferme}/bovins', [PerformancesController::class
 Route::get('/performances/bovins/{bovin}', [PerformancesController::class, 'showPerformances'])
     ->name('performances.show');
 
+Route::post('/users/export', [UserControlleur::class, 'export'])
+    ->name('users.export')
+    ->middleware('auth');
+
+    Route::post('/fermes/export', [FermeExportController::class, 'export'])
+    ->name('fermes.export')
+    ->middleware('auth');
+
+    
+Route::post('/bovins/export', [BovinExportController::class, 'export'])
+    ->name('bovins.export')
+    ->middleware('auth');
 
 
 
