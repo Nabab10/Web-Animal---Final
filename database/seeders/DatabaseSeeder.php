@@ -25,6 +25,12 @@ class DatabaseSeeder extends Seeder
             VaccinationSeeder::class,
             TraitementSeeder::class,
             PerformancesSeeder::class,
+            EtatCorporelSeeder::class,
+            PoidsAnimalSeeder::class,
+            ProductionLaitSeeder::class,
+            ReproductionSeeder::class,
+             GestationSeeder::class,
+             VelageSeeder::class,
         ]);
     }
 }

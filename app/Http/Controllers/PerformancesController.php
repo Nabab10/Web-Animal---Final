@@ -43,7 +43,9 @@ class PerformancesController extends Controller
         });
     }
 
-    $fermes = $query->get()->sortByDesc('created_at')->values();
+    $fermes = $query->orderBy('created_at', 'asc')->get();
+
+
 
         // Pagination manuelle (identique à HomeController)
          $perPage = 10;
@@ -91,7 +93,8 @@ class PerformancesController extends Controller
                 'pages.performances.databovin',
                 compact('bovins', 'ferme')
             )->render(),
-            'pagination' => $boeufs->links('pagination.custom')->render(),
+            'pagination' => $bovins->links('pagination.custom')->render(),
+
         ]);
     }
 

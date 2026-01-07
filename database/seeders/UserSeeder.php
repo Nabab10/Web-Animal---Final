@@ -118,8 +118,8 @@ class UserSeeder extends Seeder
 
          // Fermier (stagiaires)
          $user12 = User::updateOrCreate(['email' => 'stagiaires@delcomgroup-tech.com'], [
-            'nom' => 'Gille',
-            'prenom' => 'ZINZOU',
+            'nom' => 'Gilles',
+            'prenom' => 'ZINSOU',
             'telephone' => '0700000021',
             'password' => Hash::make('Delcom@123'),
         ]);
