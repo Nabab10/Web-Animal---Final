@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail; 
 
+use App\Exports\UsersExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -197,7 +200,56 @@ return redirect()
     // Mélanger pour éviter un pattern fixe
     return str_shuffle($password);
 }
- public function export(Request $request){
-    
- }
+ 
+
+ public function export(Request $request)
+{
+    $user = $request->user();
+
+    if (!$user || !$user->can('users.export')) {
+        abort(403);
+    }
+
+    $request->validate([
+        'format' => 'required|in:excel,pdf'
+    ]);
+
+    // 🔁 Reprendre la même logique que index
+    $query = User::where('is_active', 1);
+
+    if ($request->filled('search') && strlen($request->search) >= 2) {
+        $search = strtolower($request->search);
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
+        });
+    }
+
+    if ($request->filled('role')) {
+        $query->whereHas('roles', function ($q) use ($request) {
+            $q->where('name', $request->role);
+        });
+    }
+
+    $users = $query->latest()->get();
+
+    // 📊 Excel
+    if ($request->format === 'excel') {
+        return Excel::download(
+            new UsersExport($users),
+            'utilisateurs.xlsx'
+        );
+    }
+
+    // 📄 PDF
+    if ($request->format === 'pdf') {
+        $pdf = Pdf::loadView('exports.users_pdf', [
+            'users' => $users
+        ]);
+
+        return $pdf->download('utilisateurs.pdf');
+    }
+}
+
 }

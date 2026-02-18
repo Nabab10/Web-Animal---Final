@@ -30,9 +30,20 @@
                             @break
                         @case('Ajouter un bovin')
                             <span class="badge badge-light-warning">
-                                <i class="bi bi-plus-square me-1"></i> A ajouté un bœuf
+                                <i class="bi bi-plus-square me-1"></i> A ajouté un bovin
                             </span>
                             @break
+                            @case('Modifier une ferme')
+                            <span class="badge badge-light-primary">
+                                <i class="bi bi-pencil-square me-1"></i> A modifié une ferme
+                            </span>
+                            @break
+                        @case('Modifier un bovin')
+                            <span class="badge badge-light-warning">
+                                <i class="bi bi-pencil-square me-1"></i> A modifié un bovin
+                            </span>
+                            @break
+
                     @endswitch
                 </td>
                 <td>

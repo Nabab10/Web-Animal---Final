@@ -16,6 +16,6 @@ class Vaccination extends Model
 
     public function bovin()
     {
-        return $this->belongsTo(bovin::class);
+        return $this->belongsTo(Bovin::class);
     }
 }

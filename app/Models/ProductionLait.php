@@ -18,6 +18,6 @@ class ProductionLait extends Model
     // Relation avec le bovin
     public function bovin()
     {
-        return $this->belongsTo(bovin::class);
+        return $this->belongsTo(Bovin::class);
     }
 }

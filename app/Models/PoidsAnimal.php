@@ -17,6 +17,6 @@ class PoidsAnimal extends Model
 
     // Relation vers le bovin
     public function bovin() {
-        return $this->belongsTo(bovin::class);
+        return $this->belongsTo(Bovin::class);
     }
 }

@@ -85,7 +85,6 @@ class AuthController extends Controller
             ], now()->addMinutes(10));
 
             if ($loginType === 'email') {
-                // Envoyer OTP par email
                 try {
                     $userName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
                     Mail::to($user->email)->send(new VerificationCodeMail($verificationCode, $userName));

@@ -17,7 +17,7 @@ class UserLog extends Model
         'created_at',
     ];
 
-    public $timestamps = false; // On utilise seulement created_at
+    public $timestamps = false; 
 
     public function user()
     {

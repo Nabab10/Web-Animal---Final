@@ -31,6 +31,7 @@ class FermeSeeder extends Seeder
                 'latitude' => 6.3667,
                 'longitude' => 2.4333,
             ],
+           
             [
                 'nom' => 'Ferme du Soleil Levant',
                 'ville' => 'Abomey-Calavi',
