@@ -17,6 +17,7 @@ use App\Http\Controllers\SanitaireController;
 use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\VaccinationController;
 use App\Http\Controllers\PerformancesController;
+use App\Http\Controllers\DonneesController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
@@ -156,7 +157,12 @@ Route::post('/bovins/export', [BovinExportController::class, 'export'])
     ->name('bovins.export')
     ->middleware('auth');
 
+Route::get('/donnees', [DonneesController::class, 'index'])
+    ->name('donnees.index');
 
+
+Route::get('/donnees/{id}', [DonneesController::class, 'show'])
+    ->name('donnees.show');
 
 });
 
