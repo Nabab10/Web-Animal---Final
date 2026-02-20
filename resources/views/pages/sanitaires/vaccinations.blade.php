@@ -6,9 +6,18 @@
 <div data-kt-swapper="true" data-kt-swapper-mode="prepend"
     data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_toolbar_container'}"
     class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
-    <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">Vaccinations pour : {{ $bovin->nom }}</h1>
+    
+    <!-- Bouton Retour -->
+    <a href="{{ url()->previous() }}" class="btn btn-light-primary me-3">
+            <i class="bi bi-arrow-left me-2"></i> Retour
+        </a>
+
+    <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
+        Vaccinations pour : {{ $bovin->nom }}
+    </h1>
 </div>
 @endsection
+
 
 @section('content')
 <div class="card">
