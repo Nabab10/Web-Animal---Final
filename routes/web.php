@@ -70,24 +70,17 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
-
     Route::get('/acceuil', [HomeController::class, 'index'])->name('home');
-
     // Fermes
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
-
     // Bœufs
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
-
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
-
     // Profil de l'utilisateur
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-
-
     //Gestion des users
     Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
     Route::get('/users/{users}', [UserControlleur::class, 'show'])->name('users.show');
@@ -104,71 +97,65 @@ Route::middleware('auth')->group(function () {
     Route::delete('/roles/{roles}', [RoleController::class, 'destroy'])->name('roles.destroy');
 
 
-    //Gestion des users
-    Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
     Route::post('/users', [UserControlleur::class, 'store'])->name('users.store');
     Route::get('/users/{id}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
     Route::put('/users/{id}', [UserControlleur::class, 'update'])->name('users.update');
+    Route::post('/users/{id}/reset-password', [UserControlleur::class, 'resetPassword'])->name('users.reset-password');
     Route::post('/users/export', [UserControlleur::class, 'export'])
-    ->name('users.export');
+        ->name('users.export');
 
     // Déconnexion
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
 
-    //Sanitaires
     Route::get('/sanitaires', [SanitaireController::class, 'index'])
-    ->name('pages.sanitaires.index');
-    
-Route::post('/sanitaires', [SanitaireController::class, 'store'])->name('sanitaires.store');
-Route::post('/vaccinations', [VaccinationController::class, 'store'])->name('vaccinations.store');
-Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
+        ->name('pages.sanitaires.index');
 
-Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
-Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
+    Route::post('/sanitaires', [SanitaireController::class, 'store'])->name('sanitaires.store');
+    Route::post('/vaccinations', [VaccinationController::class, 'store'])->name('vaccinations.store');
+    Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
 
-// Vaccinations
+    Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
+    Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
 
-Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
-Route::get('/bovins/{id}/traitements', [SanitaireController::class, 'traitements'])->name('pages.sanitaires.traitements');
-Route::get('/bovins/{id}/maladies', [SanitaireController::class, 'maladies'])->name('pages.sanitaires.maladies');
-
+    // Vaccinations
+    Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
+    Route::get('/bovins/{id}/traitements', [SanitaireController::class, 'traitements'])->name('pages.sanitaires.traitements');
+    Route::get('/bovins/{id}/maladies', [SanitaireController::class, 'maladies'])->name('pages.sanitaires.maladies');
 
 
-// Performances zootechniques
-Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])
-    ->name('pages.performances.index');
 
-Route::get('/performances/fermes/{ferme}/bovins', [PerformancesController::class, 'showbovins'])
-    ->name('pages.performances.bovin');
+    // Performances zootechniques
+    Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])
+        ->name('pages.performances.index');
 
-Route::get('/performances/bovins/{bovin}', [PerformancesController::class, 'showPerformances'])
-    ->name('performances.show');
+    Route::get('/performances/fermes/{ferme}/bovins', [PerformancesController::class, 'showbovins'])
+        ->name('pages.performances.bovin');
 
-Route::post('/users/export', [UserControlleur::class, 'export'])
-    ->name('users.export')
-    ->middleware('auth');
+    Route::get('/performances/bovins/{bovin}', [PerformancesController::class, 'showPerformances'])
+        ->name('performances.show');
+
+    Route::post('/users/export', [UserControlleur::class, 'export'])
+        ->name('users.export')
+        ->middleware('auth');
 
     Route::post('/fermes/export', [FermeExportController::class, 'export'])
-    ->name('fermes.export')
-    ->middleware('auth');
-
-    
-Route::post('/bovins/export', [BovinExportController::class, 'export'])
-    ->name('bovins.export')
-    ->middleware('auth');
-
-Route::get('/donnees', [DonneesController::class, 'index'])
-    ->name('donnees.index');
+        ->name('fermes.export')
+        ->middleware('auth');
 
 
-Route::get('/donnees/{id}', [DonneesController::class, 'show'])
-    ->name('donnees.show');
+    Route::post('/bovins/export', [BovinExportController::class, 'export'])
+        ->name('bovins.export')
+        ->middleware('auth');
+
+    Route::get('/donnees', [DonneesController::class, 'index'])
+        ->name('donnees.index');
+
+
+    Route::get('/donnees/{id}', [DonneesController::class, 'show'])
+        ->name('donnees.show');
 
 });
 
-// Route::redirect('/home', '/acceuil');
-// Route::redirect('/dashboard', '/acceuil');
 
-// Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
 
 

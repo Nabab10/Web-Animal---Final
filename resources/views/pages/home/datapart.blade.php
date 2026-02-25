@@ -1,14 +1,11 @@
-<div class="row g-5 mb-5">
+<div class="row g-5 mb-5 ">
     @forelse ($fermes as $ferme)
-
         @php
             $c = (int) ($ferme->bovins_count ?? 0);
             $color = $c < 25 ? 'danger' : ($c < 40 ? 'warning' : 'success');
         @endphp
-
         <div class="col-xl-3 col-lg-4 col-md-6">
             <div class="card card-flush h-100 border-start border-4 border-{{ $color }} shadow-sm card-hover">
-
                 <!-- Header -->
                 <div class="card-header pt-4 pb-2 bg-light-{{ $color }}">
                     <div class="card-title d-flex align-items-center">
@@ -18,7 +15,6 @@
                                 <i class="bi bi-house-door-fill fs-5"></i>
                             </span>
                         </div>
-
                         <span class="fs-5 fw-bold text-dark">
                             {{ $ferme->nom }}
                         </span>

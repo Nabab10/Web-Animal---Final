@@ -5,7 +5,7 @@
     <div data-kt-swapper="true" data-kt-swapper-mode="prepend"
         data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_toolbar_container'}"
         class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
-        
+
         <!-- Bouton Retour -->
         <a href="{{ route('home') }}" class="btn btn-light-primary me-3">
             <i class="bi bi-arrow-left me-2"></i> Retour
@@ -37,22 +37,17 @@
                         <span class="position-absolute ms-3">
                             <i class="ki-outline ki-magnifier fs-3"></i>
                         </span>
-                        <input
-                            type="text"
-                            id="bovinsearchInput"
-                            name="search"
-                            class="form-control form-control-solid ps-5 w-250px"
-                            placeholder="Rechercher un bovin"
-                            value="{{ request('search') }}"
-                        >
+                        <input type="text" id="bovinsearchInput" name="search"
+                            class="form-control form-control-solid ps-5 w-250px" placeholder="Rechercher un bovin"
+                            value="{{ request('search') }}">
                     </form>
-                    
+
                     <!-- Bouton Export -->
                     @can('bovins.export')
-                    <button type="button" class="btn btn-light-primary me-3"
-                            data-bs-toggle="modal" data-bs-target="#export_bovins">
-                        <i class="bi bi-download me-2"></i> Exporter
-                    </button>
+                        <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
+                            data-bs-target="#export_bovins">
+                            <i class="bi bi-download me-2"></i> Exporter
+                        </button>
                     @endcan
                 </div>
             </div>
@@ -65,7 +60,7 @@
         </div>
     </div>
 
-    <div class="card mb-6">
+    {{-- <div class="card mb-6">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
                 <h3 class="m-0">Statistiques de la ferme</h3>
@@ -84,7 +79,8 @@
                         </div>
                         <div class="card-body d-flex flex-column">
                             <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="primary" style="height: 200px;">
+                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="primary"
+                                    style="height: 200px;">
                                     <div id="kt_ferme_radial_sexe" class="w-100 h-100"></div>
                                 </div>
                             </div>
@@ -109,7 +105,8 @@
                         </div>
                         <div class="card-body d-flex flex-column">
                             <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="success" style="height: 200px;">
+                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="success"
+                                    style="height: 200px;">
                                     <div id="kt_ferme_radial_sante" class="w-100 h-100"></div>
                                 </div>
                             </div>
@@ -117,9 +114,9 @@
                                 <p class="text-center fs-6 mb-0">
                                     <span class="badge badge-light-success fs-8">Note:</span>&nbsp;
                                     @if($malades > 0 || $sains > 0)
-                                        Suivi de l'état de santé des bovins
+                                    Suivi de l'état de santé des bovins
                                     @else
-                                        Colonne santé non disponible
+                                    Colonne santé non disponible
                                     @endif
                                 </p>
                             </div>
@@ -138,7 +135,8 @@
                         </div>
                         <div class="card-body d-flex flex-column">
                             <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="warning" style="height: 200px;">
+                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="warning"
+                                    style="height: 200px;">
                                     <div id="kt_ferme_radial_vie" class="w-100 h-100"></div>
                                 </div>
                             </div>
@@ -153,7 +151,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -163,9 +161,9 @@
             const makeRadial = (selector, value, total, color, label) => {
                 const target = document.querySelector(selector);
                 if (!target) return;
-                
+
                 const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
-                
+
                 new ApexCharts(target, {
                     series: [percentage],
                     chart: {
@@ -188,7 +186,7 @@
                                     fontSize: '30px',
                                     fontWeight: 700,
                                     offsetY: 12,
-                                    formatter: function(val) {
+                                    formatter: function (val) {
                                         return val + '%';
                                     }
                                 }
@@ -235,46 +233,46 @@
 
     <!-- Modal Export Bovins -->
     @can('bovins.export')
-    <div class="modal fade" id="export_bovins" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered mw-500px">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="fw-bold">Exporter les bovins</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                </div>
-                <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
-                    <form id="kt_modal_export_bovins_form" action="{{ route('bovins.export') }}" method="POST">
-    @csrf
-    <input type="hidden" name="ferme_id" value="{{ $ferme->id }}">
-    <div class="fv-row mb-10">
-        <label class="required fs-6 fw-semibold form-label mb-2">Sélectionner le format d'exportation</label>
-        <select name="format" class="form-select form-select-solid fw-bold" required>
-            <option value="">Sélectionner un format</option>
-            <option value="excel">Excel</option>
-            <option value="pdf">PDF</option>
-        </select>
-    </div>
-    <div class="text-center">
-        <button type="submit" class="btn btn-primary">Exporter</button>
-    </div>
-</form>
+        <div class="modal fade" id="export_bovins" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
+            data-bs-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered mw-500px">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="fw-bold">Exporter les bovins</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
+                        <form id="kt_modal_export_bovins_form" action="{{ route('bovins.export') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="ferme_id" value="{{ $ferme->id }}">
+                            <div class="fv-row mb-10">
+                                <label class="required fs-6 fw-semibold form-label mb-2">Sélectionner le format
+                                    d'exportation</label>
+                                <select name="format" class="form-select form-select-solid fw-bold" required>
+                                    <option value="">Sélectionner un format</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="pdf">PDF</option>
+                                </select>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">Exporter</button>
+                            </div>
+                        </form>
 
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
     @endcan
 @endsection
 
 <script>
-document.getElementById('kt_modal_export_bovins_form').addEventListener('submit', function(e){
-    e.preventDefault();
-    this.submit();
-});
+    document.getElementById('kt_modal_export_bovins_form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        this.submit();
+    });
 </script>
 
 @section('scripts')
-    @include('pages.fermes.script')
+@include('pages.fermes.script')
 @endsection
-
-
