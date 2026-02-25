@@ -154,6 +154,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/donnees/{id}', [DonneesController::class, 'show'])
         ->name('donnees.show');
 
+        
+ Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
+});
 });
 
 
