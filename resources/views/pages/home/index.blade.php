@@ -44,7 +44,6 @@
                         </button>
                         @endcan
                     </div>
-
                     {{-- MODAL EXPORT --}}
                     @can('fermes.export')
                     @include('pages.fermes.export')
