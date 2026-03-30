@@ -2,10 +2,11 @@
     @forelse ($fermes as $ferme)
         @php
             $c = (int) ($ferme->bovins_count ?? 0);
-            $color = $c < 25 ? 'danger' : ($c < 40 ? 'warning' : 'success');
+            // Remplace le rouge par du bleu pour les faibles volumes
+            $color = $c < 25 ? 'primary' : ($c < 40 ? 'warning' : 'success');
         @endphp
         <div class="col-xl-3 col-lg-4 col-md-6">
-            <div class="card card-flush h-100 border-start border-4 border-{{ $color }} shadow-sm card-hover">
+            <div class="card card-flush h-100 border-start border-4 border-{{ $color }}  card-hover">
                 <!-- Header -->
                 <div class="card-header pt-4 pb-2 bg-light-{{ $color }}">
                     <div class="card-title d-flex align-items-center">

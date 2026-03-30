@@ -246,13 +246,14 @@ class FermeController extends Controller
         'format' => 'required|in:excel,pdf'
     ]);
 
+    $format = $request->input('format');
     $bovins = Bovin::where('ferme_id', $ferme->id)->get();
 
-    if ($request->format === 'excel') {
+    if ($format === 'excel') {
         return Excel::download(new BovinsExport($bovins), 'bovins_ferme_'.$ferme->id.'.xlsx');
     }
 
-    if ($request->format === 'pdf') {
+    if ($format === 'pdf') {
         $pdf = Pdf::loadView('pages.fermes.export_pdf', compact('bovins', 'ferme'));
         return $pdf->download('bovins_ferme_'.$ferme->id.'.pdf');
     }

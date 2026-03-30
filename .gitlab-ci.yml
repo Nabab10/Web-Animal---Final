@@ -56,7 +56,7 @@ deploy:
         composer install --no-dev --optimize-autoloader
 
         echo '--- Optimisation Laravel ---'
-        php artisan migrate:fresh --seed 
+        php artisan migrate:fresh --seed --force
         php artisan config:clear
         php artisan cache:clear
         php artisan view:clear

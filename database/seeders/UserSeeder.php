@@ -21,6 +21,14 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ],
             [
+                'nom' => 'DOHOUIN',
+                'prenom' => 'Thierry',
+                'telephone' => '0197895657',
+                'email' => 'dohouint@gmail.com',
+                'password' => 'password123',
+                'role' => 'admin',
+            ],
+            [
                 'nom' => 'SEYI',
                 'prenom' => 'VANVANHOSSOU',
                 'telephone' => '0100000001',

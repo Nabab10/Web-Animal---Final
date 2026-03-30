@@ -118,19 +118,12 @@
                     </div>
                 </div>
             </div>
-
-            <div class="col-md-6 text-end">
-                <button class="btn btn-outline-secondary me-2">Follow</button>
-                <button class="btn btn-primary">Hire Me</button>
-            </div>
         </div>
-
         {{-- STATS --}}
         <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-3">
             
         </div>
     </div>
-
     {{-- NAV --}}
     <ul class="nav nav-profile mt-4">
         <li class="nav-item"><a class=" active">Gestion des bovins </a></li>
