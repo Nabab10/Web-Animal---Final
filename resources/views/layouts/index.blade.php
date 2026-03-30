@@ -8,7 +8,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta charset="utf-8">
 
-	
+
 	<link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
@@ -17,11 +17,11 @@
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script src="{{ asset('plugins/custom/apexcharts/apexcharts.bundle.js') }}"></script>
 	<!-- Bootstrap Icons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
 
 
-@yield('scripts')
+	@yield('scripts')
 
 </head>
 
@@ -137,62 +137,64 @@
 											<span class="menu-title">Données environnementales</span>
 										</a>
 									</div>
-									<div class="menu-item">
-										<a class="menu-link" href="#">
-											<span class="menu-bullet">
-												<span class="bullet bullet-dot"></span>
-											</span>
-											<span class="menu-title">Qualité & Validation des données</span>
-										</a>
-									</div>
+									@unless(Auth::user()?->hasRole(['fermier', 'technicien']))
+										<div class="menu-item">
+											<a class="menu-link" href="#">
+												<span class="menu-bullet">
+													<span class="bullet bullet-dot"></span>
+												</span>
+												<span class="menu-title">Qualité & Validation des données</span>
+											</a>
+										</div>
+									@endunless
 								</div>
 							</div>
-							
+
 							@can('admin.access')
-							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
-								<span class="menu-link">
-									<span class="menu-icon">
-										<i class="bi bi-person fs-2"></i>
+								<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+									<span class="menu-link">
+										<span class="menu-icon">
+											<i class="bi bi-person fs-2"></i>
+										</span>
+										<span class="menu-title">Administration</span>
+										<span class="menu-arrow"></span>
 									</span>
-									<span class="menu-title">Administration</span>
-									<span class="menu-arrow"></span>
-								</span>
-								<div class="menu-sub menu-sub-accordion menu-active-bg">
-									@can('roles.view')
-									<div class="menu-item">
-										<a class="menu-link" href="{{ route('roles.index') }}">
-											<span class="menu-bullet">
-												<span class="bullet bullet-dot"></span>
-											</span>
-											<span class="menu-title">Gestion des roles</span>
-										</a>
+									<div class="menu-sub menu-sub-accordion menu-active-bg">
+										@can('roles.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('roles.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Gestion des roles</span>
+												</a>
+											</div>
+										@endcan
+										@can('users.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('users.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Gestion des utilisateurs</span>
+												</a>
+											</div>
+										@endcan
+										@can('logs.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('pages.logs.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Logs</span>
+												</a>
+											</div>
+										@endcan
 									</div>
-									@endcan
-									@can('users.view')
-									<div class="menu-item">
-										<a class="menu-link" href="{{ route('users.index') }}">
-											<span class="menu-bullet">
-												<span class="bullet bullet-dot"></span>
-											</span>
-											<span class="menu-title">Gestion des utilisateurs</span>
-										</a>
-									</div>
-									@endcan
-									@can('logs.view')
-									<div class="menu-item">
-										<a class="menu-link" href="{{ route('pages.logs.index') }}">
-											<span class="menu-bullet">
-												<span class="bullet bullet-dot"></span>
-											</span>
-											<span class="menu-title">Logs</span>
-										</a>
-									</div>
-									@endcan
 								</div>
-							</div>
 							@endcan
 
-							
+
 						</div>
 						<!--end::Menu-->
 					</div>
@@ -231,7 +233,7 @@
 					<!--end::Toolbar-->
 
 					<div class="container-xxl" id="kt_content_container">
-					
+
 						@yield('content')
 					</div>
 					<!--end::Container-->
@@ -262,7 +264,7 @@
 
 	<!-- jQuery - DOIT ÊTRE CHARGÉ EN PREMIER -->
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	
+
 	<script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
 	<script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
 

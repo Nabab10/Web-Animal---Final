@@ -40,7 +40,7 @@ class HomeController extends Controller
 
         // Tri et pagination manuelle
         $fermes = $fermes->sortByDesc('created_at')->values();
-        $perPage = 10;
+        $perPage = 8;
         $page = LengthAwarePaginator::resolveCurrentPage();
 
         $paginatedFermes = new LengthAwarePaginator(

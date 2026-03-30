@@ -44,8 +44,6 @@
                         </button>
                         @endcan
                     </div>
-
-                    {{-- MODAL EXPORT --}}
                     @can('fermes.export')
                     @include('pages.fermes.export')
                     @endcan
@@ -55,12 +53,9 @@
             <!-- BODY -->
             <div class="card-body py-4">
                 <div id="kt_table_users_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
-
-                    <!-- TABLE -->
                     <div id="datapart-container" class="table-responsive">
                         @include('pages.home.datapart')
                     </div>
-
                     <!-- PAGINATION -->
                     <div id="pagination-container" class="row">
                         <div class="col-sm-12 col-md-5"></div>

@@ -20,7 +20,30 @@ class UserSeeder extends Seeder
                 'password' => 'password123',
                 'role' => 'admin',
             ],
-
+            [
+                'nom' => 'SEYI',
+                'prenom' => 'VANVANHOSSOU',
+                'telephone' => '0100000001',
+                'email' => 'seyi.vanvanhossou@uni-giessen.de',
+                'password' => 'password123',
+                'role' => 'admin',
+            ],
+            [
+                'nom' => 'DOSSA',
+                'prenom' => 'Hyppolyte',
+                'telephone' => '0167173511',
+                'email' => 'dolhip@yahoo.com',
+                'password' => 'password123',
+                'role' => 'admin',
+            ],
+            [
+                'nom' => 'DOSSOU',
+                'prenom' => 'Michel',
+                'telephone' => '0197542744',
+                'email' => 'dossoumichel@gmail.com',
+                'password' => 'password123',
+                'role' => 'admin',
+            ],
             // 6 fermiers
             [
                 'nom' => 'Akpo',
