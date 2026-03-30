@@ -104,7 +104,7 @@
 								</div>
 							</div>
 
-							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+							{{-- <div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
 										<i class="bi bi-person fs-2"></i>
@@ -148,7 +148,7 @@
 										</div>
 									@endunless
 								</div>
-							</div>
+							</div> --}}
 
 							@can('admin.access')
 								<div data-kt-menu-trigger="click" class="menu-item menu-accordion">

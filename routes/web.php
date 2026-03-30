@@ -76,17 +76,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
     // Bœufs
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
-    Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
     // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
     // Profil de l'utilisateur
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     //Gestion des users
     Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
-    Route::get('/users/{users}', [UserControlleur::class, 'show'])->name('users.show');
-    Route::get('/users/{users}/edit', [UserControlleur::class, 'edit'])->name('users.edit');
-    Route::put('/users/{users}', [UserControlleur::class, 'update'])->name('users.update');
-    Route::delete('/users/{users}', [UserControlleur::class, 'destroy'])->name('users.destroy');
+    Route::get('/users/{id}', [UserControlleur::class, 'show'])->name('users.show');
+    Route::delete('/users/{id}', [UserControlleur::class, 'destroy'])->name('users.destroy');
 
     //Gestion des roles et permissions
     Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
@@ -115,7 +112,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/traitements', [TraitementController::class, 'store'])->name('traitements.store');
 
     Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
-    Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
 
     // Vaccinations
     Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
@@ -133,10 +129,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/performances/bovins/{bovin}', [PerformancesController::class, 'showPerformances'])
         ->name('performances.show');
-
-    Route::post('/users/export', [UserControlleur::class, 'export'])
-        ->name('users.export')
-        ->middleware('auth');
 
     Route::post('/fermes/export', [FermeExportController::class, 'export'])
         ->name('fermes.export')
