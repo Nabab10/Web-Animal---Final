@@ -46,18 +46,30 @@ class FermeController extends Controller
 
     public function index(Request $request)
     {
-        $user = $request->user();
-        $canViewAll = !$user->hasRole('fermier');
+        try {
+            $user = $request->user();
+            $canViewAll = !$user->hasRole('fermier');
 
-        $query = Ferme::query()->withCount('bovins')->orderByDesc('created_at');
-        if ($canViewAll) {
-            $query->with('user:id,nom,prenom,email,telephone');
-        } else {
-            $query->where('user_id', $user->id);
+            $query = Ferme::query()->withCount('bovins')->orderByDesc('created_at');
+            if ($canViewAll) {
+                $query->with('user:id,nom,prenom,email,telephone');
+            } else {
+                $query->where('user_id', $user->id);
+            }
+
+            $fermes = $query->get();
+            return response()->json(['success' => true, 'data' => $fermes, 'count' => $fermes->count()], 200);
+        } catch (Exception $e) {
+            Log::error('Erreur récupération fermes API: ' . $e->getMessage(), [
+                'user_id' => optional($request->user())->id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la récupération des fermes.',
+            ], 500);
         }
-
-        $fermes = $query->get();
-        return response()->json(['success' => true, 'data' => $fermes, 'count' => $fermes->count()], 200);
     }
 
     public function update(Request $request, $id)
