@@ -15,7 +15,7 @@ class FermeSeeder extends Seeder
         $fermes = [
             [
                 'user_id' => 1,
-                'numero_identification' => Str::uuid(),
+                'numero_identification' => Str::random(20),
                 'nom' => 'Ferme du Soleil',
                 'commune' => 'Abomey-Calavi',
                 'ville' => 'Cotonou',
