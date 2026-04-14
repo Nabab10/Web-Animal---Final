@@ -10,6 +10,7 @@
         </thead>
         <tbody class="fw-semibold text-gray-700">
             @forelse($logs as $log)
+            {{-- @dump($log) --}}
             @php $action = $log->getActionData(); @endphp
             <tr>
                 <td>{{ $log->user?->nom }} {{ $log->user?->prenom }}</td>

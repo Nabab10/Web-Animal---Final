@@ -119,17 +119,14 @@ class AuthController extends Controller
         if (!$user) {
             return response()->json(['success' => false, 'message' => 'Utilisateur non trouvé.'], 404);
         }
-
-        // LOG CONNEXION MOBILE
             UserLog::create([
                 'user_id' => $user->id,
-                'action' => 'connexion mobile',
+                'action' => 'connexion_mobile',
             ]);
 
         $token = $user->createToken('Bovin API Token')->accessToken;
         $user->load('roles');
         Cache::forget($cacheKey);
-
 
         return response()->json([
             'success' => true,
@@ -176,11 +173,9 @@ class AuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
-
-//Log Deconnexion mobile
             UserLog::create([
             'user_id' => $user->id,
-            'action' => 'deconnexion mobile',
+            'action' => 'deconnexion_mobile',
         ]);
 
             $user->tokens->each(fn ($token) => $token->revoke());
