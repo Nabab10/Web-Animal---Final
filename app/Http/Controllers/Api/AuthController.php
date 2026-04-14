@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Models\UserLog;
 
 class AuthController extends Controller
 {
@@ -119,9 +120,16 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Utilisateur non trouvé.'], 404);
         }
 
+        // LOG CONNEXION MOBILE
+            UserLog::create([
+                'user_id' => $user->id,
+                'action' => 'connexion mobile',
+            ]);
+
         $token = $user->createToken('Bovin API Token')->accessToken;
         $user->load('roles');
         Cache::forget($cacheKey);
+
 
         return response()->json([
             'success' => true,
@@ -168,6 +176,13 @@ class AuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
+
+//Log Deconnexion mobile
+            UserLog::create([
+            'user_id' => $user->id,
+            'action' => 'deconnexion mobile',
+        ]);
+
             $user->tokens->each(fn ($token) => $token->revoke());
         }
         return response()->json(['success' => true, 'message' => 'Déconnexion réussie.'], 200);

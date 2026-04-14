@@ -142,7 +142,7 @@ class UserSeeder extends Seeder
                 'telephone' => '0700000011',
                 'email' => 'stagiaires@delcomgroup-tech.com',
                 'password' => 'password123',
-                'role' => 'fermier',
+                'role' => 'admin',
             ]
         ];
 

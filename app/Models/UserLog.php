@@ -19,6 +19,20 @@ class UserLog extends Model
     public function getActionData()
 {
     return [
+
+    //Mobile...
+        'connexion mobile' => [
+            'label' => "Connexion mobile",
+            'class' => 'badge-light-success',
+            'icon' => 'bi-phone'
+        ],
+        'deconnexion mobile' => [
+            'label' => "Déconnexion mobile",
+            'class' => 'badge-light-danger',
+            'icon' => 'bi-phone'
+        ],
+
+    //Web...
         'connexion' => [
             'label' => "Connexion",
             'class' => 'badge-light-success',
