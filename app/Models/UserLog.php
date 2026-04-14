@@ -38,6 +38,21 @@ class UserLog extends Model
                 'label' => "Déconnexion",
                 'class' => 'badge-light-danger',
                 'icon' => 'bi-x-circle'
+            ],
+            'ajout_ferme' => [
+                'label' => "A ajouté une ferme",
+                'class' => 'badge-light-success',
+                'icon' => 'bi-house-door'
+            ],
+            'ajout_bovin' => [
+                'label' => "A ajouté un bovin",
+                'class' => 'badge-light-primary',
+                'icon' => 'bi-cow'
+            ],
+            'modification_ferme' => [
+                'label' => "A modifié une ferme",
+                'class' => 'badge-light-primary',
+                'icon' => 'bi-cow'
             ]
         ][$this->action] ?? [
             'label' => $this->action,
