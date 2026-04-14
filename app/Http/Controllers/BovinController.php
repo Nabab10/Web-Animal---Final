@@ -10,8 +10,6 @@ class BovinController extends Controller
     public function show(Request $request, bovin $bovin)
     {
         $user = $request->user();
-
-
         if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
             abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
         }

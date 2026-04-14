@@ -27,8 +27,6 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-
-    // Mot de passe oublié
     Route::get('/mot-de-passe-oublie', [AuthController::class, 'showForgotPasswordForm'])
         ->name('forgot.password');
 
@@ -74,13 +72,10 @@ Route::middleware('auth')->group(function () {
     // Fermes
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
-    // Bœufs
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
-    // Logs de connexion
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
-    // Profil de l'utilisateur
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-    //Gestion des users
+
     Route::get('/users', [UserControlleur::class, 'index'])->name('users.index');
     Route::get('/users/{id}', [UserControlleur::class, 'show'])->name('users.show');
     Route::delete('/users/{id}', [UserControlleur::class, 'destroy'])->name('users.destroy');
@@ -103,7 +98,6 @@ Route::middleware('auth')->group(function () {
 
     // Déconnexion
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
-
     Route::get('/sanitaires', [SanitaireController::class, 'index'])
         ->name('pages.sanitaires.index');
 

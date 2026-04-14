@@ -42,7 +42,6 @@ class AuthController extends Controller
 
         try {
             DB::beginTransaction();
-
             $loginType = $request->login_type;
 
             if ($loginType === 'email') {
@@ -96,7 +95,6 @@ class AuthController extends Controller
                         'message' => 'Erreur lors de l\'envoi du code de vérification. Veuillez réessayer plus tard.',
                     ], 500);
                 }
-
                 session([
                     'verification_token' => $verificationToken,
                     'verification_email' => $user->email,
@@ -104,7 +102,6 @@ class AuthController extends Controller
                 ]);
 
                 DB::commit();
-
                 return response()->json([
                     'success' => true,
                     'requires_verification' => true,
@@ -112,7 +109,6 @@ class AuthController extends Controller
                     'message' => 'Un code de vérification a été envoyé à votre adresse email.',
                 ]);
             } else {
-                // Pour téléphone, OTP généré mais non envoyé (selon votre logique)
                 session([
                     'verification_token' => $verificationToken,
                     'verification_phone' => $user->telephone,
@@ -187,7 +183,6 @@ class AuthController extends Controller
                 $remainingAttempts = 5 - $verificationData['attempts'];
 
                 Cache::put($cacheKey, $verificationData, now()->addMinutes(10));
-
                 return response()->json([
                     'success' => false,
                     'message' => $remainingAttempts > 0
@@ -207,10 +202,10 @@ class AuthController extends Controller
 
             Auth::login($user);
 
-            // Enregistrer le log de connexion
+          
             UserLog::create([
                 'user_id' => $user->id,
-                'action' => 'Connecté',
+                'action' => 'connexion',
             ]);
 
             Cache::forget($cacheKey);

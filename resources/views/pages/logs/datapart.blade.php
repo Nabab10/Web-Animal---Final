@@ -1,3 +1,4 @@
+
 <div class="table-responsive">
     <table class="table align-middle table-row-dashed gy-5">
         <thead>
@@ -9,42 +10,14 @@
         </thead>
         <tbody class="fw-semibold text-gray-700">
             @forelse($logs as $log)
+            @php $action = $log->getActionData(); @endphp
             <tr>
                 <td>{{ $log->user?->nom }} {{ $log->user?->prenom }}</td>
                 <td>
-                    @switch($log->action)
-                        @case('Connecté')
-                            <span class="badge badge-light-success">
-                                <i class="bi bi-check-circle me-1"></i> S'est connecté
-                            </span>
-                            @break
-                        @case('Déconnecté')
-                            <span class="badge badge-light-danger">
-                                <i class="bi bi-x-circle me-1"></i> S'est déconnecté
-                            </span>
-                            @break
-                        @case('Ajouter une ferme')
-                            <span class="badge badge-light-primary">
-                                <i class="bi bi-plus-circle me-1"></i> A ajouté une ferme
-                            </span>
-                            @break
-                        @case('Ajouter un bovin')
-                            <span class="badge badge-light-warning">
-                                <i class="bi bi-plus-square me-1"></i> A ajouté un bovin
-                            </span>
-                            @break
-                            @case('Modifier une ferme')
-                            <span class="badge badge-light-primary">
-                                <i class="bi bi-pencil-square me-1"></i> A modifié une ferme
-                            </span>
-                            @break
-                        @case('Modifier un bovin')
-                            <span class="badge badge-light-warning">
-                                <i class="bi bi-pencil-square me-1"></i> A modifié un bovin
-                            </span>
-                            @break
-
-                    @endswitch
+                    <span class="badge {{ $action['class'] }}">
+                        <i class="bi {{ $action['icon'] }} me-1"></i>
+                        {{ $action['label'] }}
+                    </span>
                 </td>
                 <td>
                     <span class="badge badge-light-info">
@@ -59,4 +32,7 @@
             @endforelse
         </tbody>
     </table>
+    <div id="pagination-container" class="d-flex justify-content-end mt-4">
+        {{ $logs->links('pagination.custom')}}
+    </div>
 </div>

@@ -1,82 +1,49 @@
 <script>
+    $(document).ready(function () {
     
-(function ($) {
-    'use strict';
-
-    let timeout = null;
-    let xhr = null;
-
-    function loadLogs(url = "{{ route('pages.logs.index') }}") {
-
-        if (xhr) xhr.abort();
-
-        xhr = $.ajax({
-            url: url,
-            method: 'GET',
-            dataType: 'json', // 🔴 OBLIGATOIRE
-            cache: false,
-            data: {
-                search: $('#logSearchInput').val(),
-                filter: $('#logFilter').val()
-            },
-            beforeSend: function () {
-                $('#datapart-container').html(
-                    '<div class="text-center p-5">Chargement...</div>'
-                );
-            },
-            success: function (response) {
-                $('#datapart-container').html(response.datapart);
-                $('#pagination-container').html(response.pagination);
-            },
-            error: function (err) {
-                if (err.status !== 0) {
+        function fetchLogs(page = 1) {
+            let search = $('#logSearchInput').val();
+            let filter = $('#logFilter').val();
+            $.ajax({
+                url: "{{ route('pages.logs.index') }}",
+                type: "GET",
+                data: {
+                    search: search,
+                    filter: filter,
+                    page: page
+                },
+                beforeSend: function () {
+                    $("#datapart-container").html(
+                        '<div class="col-12 text-center py-10">' +
+                            '<i class="fa fa-spinner fa-spin" style="color: lightgrey; font-size: 4em;"></i>' +
+                        '</div>'
+                    );
+                },
+                success: function (data) {
+                    $('#datapart-container').html(data);
+                },
+                error: function () {
                     $('#datapart-container').html(
-                        '<div class="text-danger text-center p-5">Erreur</div>'
+                        '<div class="text-center text-danger py-5">Erreur de chargement</div>'
                     );
                 }
-            }
+            });
+        }
+        let timeout = null;
+        $('#logSearchInput').on('keyup', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => fetchLogs(), 500);
         });
-    }
-
-    $(document).ready(function () {
-
-        // 🔍 Recherche instantanée
-        $('#logSearchInput').on('input', function () {
-    clearTimeout(timeout);
-
-    const value = $(this).val().trim();
-
-    // ❌ Moins de 2 caractères → on ne recherche pas
-    if (value.length > 0 && value.length < 2) {
-        return;
-    }
-
-    timeout = setTimeout(loadLogs, 30);
-});
-
-
-        // ⛔ Empêche tout submit
-        $('#logSearchForm').on('submit', function (e) {
-            e.preventDefault();
-        });
-
-        $('#logSearchInput').on('keydown', function (e) {
-            if (e.key === 'Enter') e.preventDefault();
-        });
-
-        // 🎯 Filtre
+      
         $('#logFilterForm').on('submit', function (e) {
             e.preventDefault();
-            loadLogs();
+            fetchLogs();
         });
-
-        // 📄 Pagination AJAX
-        $(document).on('click', '#pagination-container a', function (e) {
+        $(document).on('click', '.pagination a', function (e) {
             e.preventDefault();
-            loadLogs($(this).attr('href'));
+            let page = $(this).attr('href').split('page=')[1];
+            fetchLogs(page);
         });
-
+    
     });
-
-})(jQuery);
-</script>
+    </script>

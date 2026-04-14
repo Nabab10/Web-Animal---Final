@@ -1,7 +1,6 @@
 <script>
     (function ($) {
         'use strict';
-
         $(document).ready(function () {
             let xhr = null;
             let searchTimeout = null;
@@ -25,7 +24,6 @@
                     },
                     success: function (res) {
                         $dataContainer.html(res.datapart || '<div class="text-center p-5 text-muted">Aucun bovin trouvé.</div>');
-                        // Réinitialiser les menus Keenthemes après le chargement AJAX
                         if (typeof KTMenu !== 'undefined') {
                             KTMenu.createInstances();
                         }
@@ -86,7 +84,6 @@
                     }
                 });
             });
-
             const urlParams = new URLSearchParams(window.location.search);
             const initialSearch = urlParams.get('search');
             if (initialSearch) {
