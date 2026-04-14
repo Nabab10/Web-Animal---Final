@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('fermes', function (Blueprint $table) {
-             $table->bigIncrements('id');
+            $table->bigIncrements('id');
             $table->string('nom');
             $table->string('numero_identification', 20)->unique();
             $table->string('ville')->nullable();

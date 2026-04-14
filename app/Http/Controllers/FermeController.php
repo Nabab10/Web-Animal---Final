@@ -20,23 +20,19 @@ class FermeController extends Controller
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
-        // Vérifier les permissions
         if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
             abort(403, 'Vous n\'avez pas la permission de voir les fermes.');
         }
 
-        // Fermier : uniquement ses propres fermes
         if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
             if ((int) $ferme->user_id !== (int) $user->id) {
                 abort(403, 'Vous ne pouvez voir que vos propres fermes.');
             }
         }
         $ferme->load(['user']);
-
-
         $totalbovins = Bovin::query()->where('ferme_id', $ferme->id)->count();
 
-        // Répartition par sexe (M/F/Autre)
+       
         $sexeCounts = Bovin::query()
             ->where('ferme_id', $ferme->id)
             ->select('sexe', DB::raw('count(*) as total'))
@@ -54,7 +50,6 @@ class FermeController extends Controller
             $pieSexeSeries[] = $otherSexe;
         }
 
-        // Santé
         $pieSanteLabels = ['Non renseigné'];
         $pieSanteSeries = [$totalbovins];
         $malades = 0;
@@ -155,8 +150,6 @@ class FermeController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        
-        // Vérifier les permissions
         if (!$user || (!$user->can('fermes.create'))) {
             abort(403, 'Vous n\'avez pas la permission de créer une ferme.');
         }

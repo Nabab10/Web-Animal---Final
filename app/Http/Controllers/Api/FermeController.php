@@ -22,7 +22,6 @@ class FermeController extends Controller
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
         ]);
-
         try {
             DB::beginTransaction();
             $ferme = Ferme::create([
@@ -49,7 +48,6 @@ class FermeController extends Controller
         try {
             $user = $request->user();
             $canViewAll = !$user->hasRole('fermier');
-
             $query = Ferme::query()->withCount('bovins')->orderByDesc('created_at');
             if ($canViewAll) {
                 $query->with('user:id,nom,prenom,email,telephone');
@@ -97,7 +95,6 @@ class FermeController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Ferme mise à jour avec succès.', 'data' => $ferme], 200);
     }
-
     private function generateNumeroIdentification(): string
     {
         do {
