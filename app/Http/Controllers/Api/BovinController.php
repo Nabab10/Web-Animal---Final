@@ -10,6 +10,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Models\UserLog;
 
 class BovinController extends Controller
 {
@@ -83,6 +84,12 @@ class BovinController extends Controller
                 'date_naissance' => $dateNaissance,
                 'age' => (int) $dateNaissance->diffInDays(Carbon::now()),
             ]);
+//Log d'ajout de bovin
+            UserLog::create([
+            'user_id' => $user->id,
+            'action' => 'ajout_bovin',
+        ]);
+            
 
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Bovin créé avec succès.', 'data' => ['bovin' => $bovin]], 201);
