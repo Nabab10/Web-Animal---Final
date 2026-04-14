@@ -8,9 +8,6 @@ use Spatie\Permission\Models\Role;
 
 class PermissionSeeder extends Seeder
 {
-    /**
-     * Créer les permissions de l'application et les assigner aux rôles
-     */
     public function run(): void
     {
       
@@ -65,10 +62,7 @@ class PermissionSeeder extends Seeder
         }
 
         $this->command->info('Permissions créées avec succès.');
-
-        // Assigner les permissions aux rôles
         $this->assignPermissionsToRoles();
-
         $this->command->info('Permissions assignées aux rôles avec succès.');
     }
 
@@ -83,7 +77,6 @@ class PermissionSeeder extends Seeder
             $admin->givePermissionTo(Permission::all());
             $this->command->info('✓ Admin : Toutes les permissions');
         }
-
         // === TECHNICIEN : Accès complet aux fermes et bovins, pas d'administration ===
         $technicien = Role::where('name', 'technicien')->first();
         if ($technicien) {

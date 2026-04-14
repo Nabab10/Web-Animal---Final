@@ -10,20 +10,20 @@ class PerformancesSeeder extends Seeder
 {
     public function run(): void
     {
-        $bovins = DB::table('bovins')->pluck('id'); // tous les animaux
+        $bovins = DB::table('bovins')->pluck('id'); 
 
         foreach ($bovins as $bovin_id) {
-            // Naissance
+          
             DB::table('performances')->insert([
                 'bovin_id' => $bovin_id,
                 'categorie_age' => 'naissance',
-                'valeur_poids' => rand(25, 45), // poids à la naissance
+                'valeur_poids' => rand(25, 45), 
                 'score' => rand(1, 5),
                 'date_jour' => Carbon::now(),
             ]);
 
             // Sevrage
-            for ($i = 0; $i < 2; $i++) { // deux mesures par catégorie d’âge
+            for ($i = 0; $i < 2; $i++) {
                 DB::table('performances')->insert([
                     'bovin_id' => $bovin_id,
                     'categorie_age' => 'sevrage',

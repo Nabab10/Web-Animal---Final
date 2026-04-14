@@ -35,10 +35,7 @@ class FermeController extends Controller
                 'user_id' => $request->user()->id,
                 'numero_identification' => $this->generateNumeroIdentification(),
             ]);
-
-//Log d'ajout de ferme
             $user = $request->user();
-
             UserLog::create([
                 'user_id' => $user->id,
                 'action' => 'ajout_ferme',

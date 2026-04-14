@@ -51,7 +51,6 @@
                                class="form-select form-select-solid"
                                data-control="select2"
                                data-hide-search="true">
-               
                                <option value="">Tous</option>
                                <option value="connexion">Connecté</option>
                                <option value="deconnexion">Déconnecté</option>

@@ -11,8 +11,6 @@ class RoleController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        
-        // Vérifier les permissions
         if (!$user || !$user->can('roles.view')) {
             abort(403, 'Vous n\'avez pas la permission de voir les rôles.');
         }
@@ -36,8 +34,6 @@ class RoleController extends Controller
     public function updatePermissions(Request $request, Role $role)
     {
         $user = $request->user();
-        
-        // Vérifier les permissions
         if (!$user || !$user->can('roles.manage')) {
             abort(403, 'Vous n\'avez pas la permission de gérer les rôles.');
         }
@@ -56,7 +52,6 @@ class RoleController extends Controller
         ]);
 
         $role->syncPermissions($request->input('permissions', []));
-
         return redirect()->route('roles.index')
             ->with('alert', [
                 'type' => 'success',

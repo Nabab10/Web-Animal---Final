@@ -84,13 +84,11 @@ class BovinController extends Controller
                 'date_naissance' => $dateNaissance,
                 'age' => (int) $dateNaissance->diffInDays(Carbon::now()),
             ]);
-//Log d'ajout de bovin
+
             UserLog::create([
             'user_id' => $user->id,
             'action' => 'ajout_bovin',
         ]);
-            
-
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Bovin créé avec succès.', 'data' => ['bovin' => $bovin]], 201);
         } catch (Exception $e) {
