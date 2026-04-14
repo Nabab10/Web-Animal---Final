@@ -54,7 +54,6 @@ class FermeController extends Controller
             } else {
                 $query->where('user_id', $user->id);
             }
-
             $fermes = $query->get();
             return response()->json(['success' => true, 'data' => $fermes, 'count' => $fermes->count()], 200);
         } catch (Exception $e) {
