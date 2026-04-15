@@ -14,13 +14,11 @@
                     @csrf
                     @method('PUT')
                     <input type="hidden" id="bovin_id" name="id">
-
                     <!-- NUMERO -->
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
                             <span class="required">Numéro d'identification</span>
                         </label>
-
                         <input type="text" 
                         class="form-control form-control-solid"
                         name="numero_identification"
@@ -33,7 +31,6 @@
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
                             <span class="required">Nom</span>
-
                             <span class="ms-1" data-bs-toggle="tooltip">
                                 <i class="ki-outline ki-information-5 text-gray-500 fs-6"></i>
                             </span>
@@ -51,26 +48,19 @@
                         </label>
 
                         <select class="form-control form-control-solid" name="parent_id" id="parent_id">
-
-                            <option value="">-- Aucun --</option>
+                            <option value="">Aucun</option>
                             @foreach($bovins as $parent)
                                 <option value="{{ $parent->id }}">{{ $parent->nom }}</option>
                             @endforeach
-
                         </select>
                     </div>
-
-                    <!-- SEXE -->
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
                             <span class="required">Sexe</span>
                         </label>
-
                         <select class="form-control form-control-solid" name="sexe" id="sexe">
-
                             <option value="M">M</option>
                             <option value="F">F</option>
-
                         </select>
                     </div>
 

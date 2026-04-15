@@ -2,38 +2,39 @@
 
 namespace App\Models;
 
+use App\Models\Sanitaire;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Sanitaire;
 
 class Bovin extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-    'ferme_id',
-    'parent_id',
-    'nom',
-    'sexe',
-    'race',
-    'age',
-    'numero_identification',
-    'date_naissance',
-];
+        'ferme_id',
+        'parent_id',
+        'nom',
+        'sexe',
+        'race',
+        'age',
+        'numero_identification',
+        'date_naissance',
+    ];
 
 
     public function getRouteKeyName()
     {
         return 'numero_identification';
     }
-
-    /**
-     * Un bovin appartient à une seule ferme.
-     */
     public function ferme(): BelongsTo
     {
         return $this->belongsTo(Ferme::class);
+    }
+    public function race()
+    {
+        return $this->belongsTo(Race::class);
     }
 
     public function parent()
@@ -48,13 +49,10 @@ class Bovin extends Model
     {
         return $this->hasMany(Bovin::class, 'parent_id');
     }
-
-    // app/Models/bovin.php
     public function sanitaires()
     {
         return $this->hasMany(Sanitaire::class);
     }
-
     public function vaccinations()
     {
         return $this->hasMany(Vaccination::class);
@@ -101,5 +99,20 @@ class Bovin extends Model
     public function fertilites()
     {
         return $this->hasMany(Fertilite::class);
+    }
+    public function getAgeFormatedAttribute()
+    {
+        if (!$this->date_naissance) return null;
+    
+        $days = Carbon::parse($this->date_naissance)->diffInDays(now());
+    
+        $years = intdiv($days, 365);
+        $remainingDays = $days % 365;
+    
+        if ($years > 0) {
+            return "{$years} an(s) {$remainingDays} jour(s)";
+        }
+    
+        return "{$days} jour(s)";
     }
 }

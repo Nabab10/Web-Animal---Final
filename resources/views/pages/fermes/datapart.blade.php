@@ -22,7 +22,7 @@
                             {{ $bovin->sexe }}
                         </span>
                     </td>
-                    <td class="fw-bold text-gray-800">{{ $bovin->race }}</td>
+                    <td class="fw-bold text-gray-800">{{ $bovin->race->nom }}</td>
                     <td class="fw-bold text-gray-800">{{ $bovin->age }}</td>
                     <td class="align-middle">
                         @if($bovin->numero_identification)
@@ -57,7 +57,6 @@
                                 class="menu-link px-3"
                                 data-bs-toggle="modal"
                                 data-bs-target="#editBovinModal"
-
                                 data-id="{{ $bovin->id }}"
                                 data-nom="{{ $bovin->nom }}"
                                 data-parent_id="{{ $bovin->parent_id }}"
@@ -84,9 +83,8 @@
         </tbody>
     </table>
 </div>
-
 <div class="d-flex justify-content-end">
     {{ $bovins->links('pagination.custom') }}
 </div>
 
-@include('pages.bovins.edit_bovin-modal')
+@include('pages.bovins.edit_bovin')

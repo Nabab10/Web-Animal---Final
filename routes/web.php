@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\BovinController;
 use App\Http\Controllers\BovinExportController;
@@ -33,7 +32,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/mot-de-passe-oublie', [AuthController::class, 'sendResetLinkEmail'])
         ->name('forgot.submit');
 
-    // Vérification OTP
     Route::get('/verification-otp', function (Request $request) {
 
         if ($request->has('email')) {
@@ -68,10 +66,13 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
-    Route::get('/acceuil', [HomeController::class, 'index'])->name('home');
     // Fermes
+    Route::get('/accueil', [FermeController::class, 'index'])->name('home');
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
+    Route::post('/fermes/export', [FermeController::class, 'export'])->name('fermes.export');
+
+
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');
     Route::get('/logs', [LogController::class, 'index'])->name('pages.logs.index');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -112,8 +113,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');
     Route::get('/bovins/{id}/traitements', [SanitaireController::class, 'traitements'])->name('pages.sanitaires.traitements');
     Route::get('/bovins/{id}/maladies', [SanitaireController::class, 'maladies'])->name('pages.sanitaires.maladies');
-
-
 
     // Performances zootechniques
     Route::get('/performances-zootechniques', [PerformancesController::class, 'index'])

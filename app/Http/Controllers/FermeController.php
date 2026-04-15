@@ -2,21 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\BovinsExport;
-
+use App\Exports\FermesExport;
 use App\Models\Bovin;
 use App\Models\Ferme;
 use App\Models\UserLog;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class FermeController extends Controller
 {
-   
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
+            abort(403, "Vous n'avez pas la permission de voir les fermes.");
+        }
+        $search = trim($request->input('search'));
+        if (strlen($search) < 2) {
+            $search = null;
+        }
+        $query = Ferme::with('user')
+            ->withCount('bovins')
+            ->latest();
+    
+        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
+            $query->where('user_id', $user->id);
+        }
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'ILIKE', "%$search%")
+                  ->orWhere('ville', 'ILIKE', "%$search%")
+                  ->orWhere('commune', 'ILIKE', "%$search%")
+                  ->orWhere('departement', 'ILIKE', "%$search%");
+            });
+        }
+        $fermes = $query->paginate(10)->withQueryString();
+        if ($request->ajax()) {
+            return response()->json([
+                'datapart'   => view('pages.home.datapart', compact('fermes'))->render(),
+                'pagination' => $fermes->links('pagination.custom'),
+            ]);
+        }
+        return view('pages.home.index', compact('fermes'));
+    }
+
     public function show(Request $request, Ferme $ferme)
     {
         $user = $request->user();
@@ -32,13 +67,12 @@ class FermeController extends Controller
         $ferme->load(['user']);
         $totalbovins = Bovin::query()->where('ferme_id', $ferme->id)->count();
 
-       
         $sexeCounts = Bovin::query()
             ->where('ferme_id', $ferme->id)
             ->select('sexe', DB::raw('count(*) as total'))
             ->groupBy('sexe')
             ->pluck('total', 'sexe')
-            ->toArray(); 
+            ->toArray();
         $male = (int) ($sexeCounts['M'] ?? 0);
         $female = (int) ($sexeCounts['F'] ?? 0);
         $otherSexe = max(0, $totalbovins - $male - $female);
@@ -77,32 +111,31 @@ class FermeController extends Controller
             }
         }
 
-        // En vie vs fin de vie
         $today = now()->toDateString();
         $enVie = Bovin::query()
             ->where('ferme_id', $ferme->id)
-            
+
             ->count();
         $finVieAtteinte = max(0, $totalbovins - $enVie);
 
         $pieVieLabels = ['En vie', 'Fin de vie atteinte'];
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
-        // Recherche des bovins
-        $query = Bovin::with('parent')
-    ->where('ferme_id', $ferme->id);
 
-        
-        // Filtre de recherche (insensible à la casse)
+        $query = Bovin::with('parent')
+            ->where('ferme_id', $ferme->id);
+
+
+
         if ($request->has('search') && $request->search) {
             $search = strtolower($request->search);
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(numero_identification) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(sexe) LIKE ?', ["%{$search}%"]);
+                    ->orWhereRaw('LOWER(numero_identification) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(sexe) LIKE ?', ["%{$search}%"]);
             });
         }
-        
+
         $bovins = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
         $bovinsAll = Bovin::query()
@@ -111,18 +144,18 @@ class FermeController extends Controller
             ->get(['created_at']);
 
         $months = collect(range(0, 11))
-            ->map(fn ($i) => now()->startOfMonth()->subMonths(11 - $i))
+            ->map(fn($i) => now()->startOfMonth()->subMonths(11 - $i))
             ->values();
 
-        $chartLabels = $months->map(fn ($d) => $d->format('M Y'))->all();
+        $chartLabels = $months->map(fn($d) => $d->format('M Y'))->all();
         $chartData = $months->map(function ($month) use ($bovinsAll) {
             return $bovinsAll->filter(function ($b) use ($month) {
                 return $b->created_at && $b->created_at->format('Y-m') === $month->format('Y-m');
             })->count();
         })->all();
 
-      
-        
+
+
         if ($request->ajax()) {
             return response()->json([
                 'datapart' => view('pages.fermes.datapart', compact('bovins'))->render(),
@@ -145,8 +178,6 @@ class FermeController extends Controller
             'pieVieSeries',
         ));
     }
-
-
     public function store(Request $request)
     {
         $user = $request->user();
@@ -181,77 +212,63 @@ class FermeController extends Controller
         }
     }
 
-    /**
-     * Mettre à jour une ferme
-     */
-    public function update(Request $request, Ferme $ferme)
+    // public function update(Request $request, Ferme $ferme)
+    // {
+    //     $user = $request->user();
+    //     if (!$user) {
+    //         abort(403, 'Vous devez être connecté.');
+    //     }
+    //     $canUpdateAll = $user->can('fermes.update');
+    //     $canUpdateOwn = $user->can('fermes.update-own');
+
+    //     if (!$canUpdateAll && !$canUpdateOwn) {
+    //         abort(403, 'Vous n\'avez pas la permission de modifier une ferme.');
+    //     }
+    //     if (!$canUpdateAll && $canUpdateOwn) {
+    //         if ((int) $ferme->user_id !== (int) $user->id) {
+    //             abort(403, 'Vous ne pouvez modifier que vos propres fermes.');
+    //         }
+    //     }
+    //     $request->validate([
+    //         'nom' => 'required|string|max:255',
+    //         'localisation' => 'nullable|string|max:255',
+    //     ]);
+    //     try {
+    //         $ferme->update([
+    //             'nom' => $request->nom,
+    //             'localisation' => $request->localisation,
+    //         ]);
+
+    //         UserLog::create([
+    //             'user_id' => $request->user()->id,
+    //             'action' => 'Ferme mise à jour',
+    //             'description' => "La ferme '{$ferme->nom}' a été mise à jour le " . $ferme->updated_at->format('d/m/Y à H:i:s'),
+    //         ]);
+
+    //         return redirect()->route('fermes.show', $ferme->id)
+    //             ->with('success', 'Ferme mise à jour le ' . $ferme->updated_at->format('d/m/Y à H:i:s'));
+    //     } catch (\Exception $e) {
+    //         Log::error("Erreur lors de la mise à jour de la ferme : " . $e->getMessage());
+    //         return back()->with('error', 'Impossible de mettre à jour la ferme. Veuillez réessayer.');
+    //     }
+    // }
+
+    public function export(Request $request, Ferme $ferme)
     {
-        $user = $request->user();
-        
-        // Vérifier les permissions
-        if (!$user) {
-            abort(403, 'Vous devez être connecté.');
-        }
-
-        // Vérifier si l'utilisateur peut modifier toutes les fermes ou seulement les siennes
-        $canUpdateAll = $user->can('fermes.update');
-        $canUpdateOwn = $user->can('fermes.update-own');
-        
-        if (!$canUpdateAll && !$canUpdateOwn) {
-            abort(403, 'Vous n\'avez pas la permission de modifier une ferme.');
-        }
-
-        // Si seulement update-own, vérifier que c'est sa ferme
-        if (!$canUpdateAll && $canUpdateOwn) {
-            if ((int) $ferme->user_id !== (int) $user->id) {
-                abort(403, 'Vous ne pouvez modifier que vos propres fermes.');
-            }
-        }
-
         $request->validate([
-            'nom' => 'required|string|max:255',
-            'localisation' => 'nullable|string|max:255',
+            'format' => 'required|in:excel,pdf'
         ]);
 
-        try {
-            $ferme->update([
-                'nom' => $request->nom,
-                'localisation' => $request->localisation,
-            ]);
-          
-            UserLog::create([
-                'user_id' => $request->user()->id,
-                'action' => 'Ferme mise à jour',
-                'description' => "La ferme '{$ferme->nom}' a été mise à jour le " . $ferme->updated_at->format('d/m/Y à H:i:s'),
-            ]);
+        $format = $request->input('format');
+        $bovins = Bovin::where('ferme_id', $ferme->id)->get();
 
-            return redirect()->route('fermes.show', $ferme->id)
-                ->with('success', 'Ferme mise à jour le ' . $ferme->updated_at->format('d/m/Y à H:i:s'));
-        } catch (\Exception $e) {
-            Log::error("Erreur lors de la mise à jour de la ferme : " . $e->getMessage());
-            return back()->with('error', 'Impossible de mettre à jour la ferme. Veuillez réessayer.');
+        if ($format === 'excel') {
+            return Excel::download(new FermesExport($bovins), 'bovins_ferme_'.'.xlsx');
         }
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('pages.home.export_pdf', compact('bovins', 'ferme'));
+            return $pdf->download('ferme_'.'.pdf');
+        }
+        return back()->with('error', 'Format non supporté.');
     }
-
-    public function exportBovins(Request $request, Ferme $ferme)
-{
-    $request->validate([
-        'format' => 'required|in:excel,pdf'
-    ]);
-
-    $format = $request->input('format');
-    $bovins = Bovin::where('ferme_id', $ferme->id)->get();
-
-    if ($format === 'excel') {
-        return Excel::download(new BovinsExport($bovins), 'bovins_ferme_'.$ferme->id.'.xlsx');
-    }
-
-    if ($format === 'pdf') {
-        $pdf = Pdf::loadView('pages.fermes.export_pdf', compact('bovins', 'ferme'));
-        return $pdf->download('bovins_ferme_'.$ferme->id.'.pdf');
-    }
-
-    return back()->with('error', 'Format non supporté.');
-}
-
 }

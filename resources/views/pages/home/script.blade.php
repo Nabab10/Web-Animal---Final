@@ -1,83 +1,115 @@
 <script>
-(function($){
-    'use strict';
-
-    $(document).ready(function(){
+    $(document).ready(function () {
         let xhr = null;
-        let searchTimeout = null;
-
+        let timeout = null;
         const $input = $('#searchInput');
-        const $dataContainer = $('#datapart-container');
-        const $paginationContainer = $('#pagination-container');
-        const $form = $('#searchForm');
+        const $container = $('#datapart-container');
+        const $pagination = $('#pagination-container');
+        const baseUrl = '{{ route("home") }}';
 
-        if (!$input.length || !$dataContainer.length) return;
-
-        // Fonction AJAX pour récupérer les données
-        function fetchData(search = '', url = '{{ route("home") }}') {
+        if (!$input.length || !$container.length) return;
+        function loadData(search = '', url = baseUrl) {
             if (xhr) xhr.abort();
-
             xhr = $.ajax({
                 url: url,
                 method: 'GET',
+                data: { search },
                 dataType: 'json',
-                data: { search: search },
-                beforeSend: function(){
-                    $dataContainer.html('<div class="text-center p-5"><i class="spinner-border spinner-border-sm"></i> Chargement...</div>');
+                beforeSend: function () {
+                    $container.html('<div class="text-center p-4">Chargement...</div>');
                 },
-                success: function(res){
-                    $dataContainer.html(res.datapart || '<div class="text-center p-5 text-muted">Aucune ferme trouvée.</div>');
-                    $paginationContainer.html(res.pagination || '');
+                success: function (res) {
+                    $container.html(res.datapart || 'Aucune donnée');
+                    $pagination.html(res.pagination || '');
                 },
-                error: function(){
-                    $dataContainer.html('<div class="text-center p-5 text-danger">Erreur lors de la recherche. Veuillez réessayer.</div>');
+                error: function () {
+                    $container.html('<div class="text-danger p-4">Erreur de chargement</div>');
                 }
             });
         }
 
-        // Recherche en temps réel
-        $input.on('input', function(){
-            const val = $(this).val().trim();
-            clearTimeout(searchTimeout);
-
-            // Minimum 2 caractères → recherche filtrée
-            if (val.length >= 2) {
-                searchTimeout = setTimeout(() => fetchData(val), 300);
-            }
-            // 0 ou 1 caractère → afficher toutes les fermes
-            else {
-                searchTimeout = setTimeout(() => fetchData(''), 300);
-            }
+        $input.on('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                const value = $(this).val().trim();
+                if (value.length >= 2) {
+                    loadData(value);
+                } else {
+                    loadData('');
+                }
+            }, 300);
         });
-
-        // Empêche le submit et Enter
-        $form.on('submit', function(e){ e.preventDefault(); });
-        $input.on('keydown', function(e){ if(e.key === 'Enter') e.preventDefault(); });
-
-        // Pagination AJAX
-        $(document).on('click', '#pagination-container .pagination a', function(e){
+        $(document).on('click', '#pagination-container a', function (e) {
             e.preventDefault();
             const url = $(this).attr('href');
             if (!url) return;
-
-            const searchVal = $input.val().trim();
-
-            // Si la recherche a 0 ou 1 caractère → envoyer search vide
-            if (searchVal.length < 2) {
-                fetchData('', url);
-            } else {
-                fetchData(searchVal, url);
-            }
+            const value = $input.val().trim();
+            loadData(value.length >= 2 ? value : '', url);
+        });
+        $input.on('keydown', function (e) {
+            if (e.key === 'Enter') e.preventDefault();
         });
 
-        // Recherche initiale si présente dans l'URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const initialSearch = urlParams.get('search');
-        if (initialSearch) {
-            $input.val(initialSearch);
-            if (initialSearch.length >= 2) fetchData(initialSearch);
-            else fetchData('');
-        }
     });
-})(jQuery);
+
+
+    // EXPORT FERME
+    $(document).on('submit', '#exportFermesForm', function (e) {
+        e.preventDefault();
+        const form = $(this);
+        const url = form.attr('action');
+        const searchValue = $('#searchInput').val() ? $('#searchInput').val().trim() : '';
+        $('#exportSearch').val(searchValue);
+        const formData = new FormData(this);
+
+        $.ajax({
+            url: url,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            xhrFields: {
+                responseType: 'blob'
+            },
+            beforeSend: function () {
+                const btn = $('#export_fermes .btn-primary');
+
+                btn.text('Exportation...');
+                btn.prop('disabled', true);
+                btn.addClass('disabled');
+            },
+            success: function (response, status, xhr) {
+                let filename = "export";
+                const disposition = xhr.getResponseHeader('Content-Disposition');
+                if (disposition && disposition.indexOf('filename') !== -1) {
+                    filename = disposition
+                        .split('filename=')[1]
+                        .replace(/"/g, '');
+                }
+
+                const blob = new Blob([response], {
+                    type: xhr.getResponseHeader('Content-Type')
+                });
+
+                const link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                $('#export_fermes').modal('hide');
+            },
+            error: function () {
+                alert('Erreur lors de l’export');
+            },
+            complete: function () {
+                $('#export_fermes .btn-primary').text('Exporter');
+                btn.text('Exporter');
+                btn.prop('disabled', false);
+                btn.removeClass('disabled');
+            }
+        });
+    });
+
 </script>
