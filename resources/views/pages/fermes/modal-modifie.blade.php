@@ -2,31 +2,18 @@
     data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered mw-450px">
         <div class="modal-content">
-            <!--begin::Modal header-->
             <div class="modal-header">
-                <!--begin::Modal title-->
                 <h2>Modifier un bovin</h2>
-                <!--end::Modal title-->
-
-
                 <button type="button" class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
                     <i class="bi bi-x-lg fs-2"></i>
                 </button>
             </div>
-            <!--end::Modal header-->
-
-            <!--begin::Modal body-->
             <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
-
-                <!--begin::Form-->
                 <form id="kt_modal_new_card_form" class="form fv-plugins-bootstrap5 fv-plugins-framework" method="POST"
                     action="{{ route('bovins.update', 0) }}">
-
                     @csrf
                     @method('PUT')
-
                     <input type="hidden" id="bovin_id" name="id">
-
                     <!-- NOM -->
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
