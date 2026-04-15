@@ -41,11 +41,34 @@
                         </a>
                         <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-200px py-4"
                             data-kt-menu="true">
+                            
                             <div class="menu-item px-3">
                                 <a href="{{ route('bovins.show', $bovin->numero_identification) }}" class="menu-link px-3">
+                                    <i class="fas fa-eye me-2"></i>
                                     Voir la fiche technique
                                 </a>
                             </div>
+
+                            <div class="menu-item px-3">
+                                <a href="#"
+                                class="menu-link px-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editBovinModal"
+
+                                data-id="{{ $bovin->id }}"
+                                data-nom="{{ $bovin->nom }}"
+                                data-parent_id="{{ $bovin->parent_id }}"
+                                data-sexe="{{ $bovin->sexe }}"
+                                data-race="{{ $bovin->race }}"
+                                data-age="{{ $bovin->age }}"
+                                data-numero="{{ $bovin->numero_identification }}"
+                                data-date_naissance="{{ $bovin->date_naissance }}"
+                                >
+                                    <i class="fas fa-edit me-2"></i>
+                                    Modifier
+                                </a>
+                            </div>
+
                         </div>
                     </td>
                 </tr>
@@ -61,3 +84,5 @@
 <div class="d-flex justify-content-end">
     {{ $bovins->links('pagination.custom') }}
 </div>
+
+@include('pages.fermes.modal-modifie')

@@ -49,6 +49,11 @@ class UserLog extends Model
                 'class' => 'badge-light-primary',
                 'icon' => 'bi-cow'
             ],
+            'modification_bovin' => [
+                'label' => "A modifié un bovin",
+                'class' => 'badge-light-primary',
+                'icon' => 'bi-cow'
+            ],
             'modification_ferme' => [
                 'label' => "A modifié une ferme",
                 'class' => 'badge-light-primary',

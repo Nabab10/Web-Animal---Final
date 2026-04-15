@@ -93,4 +93,183 @@
             }
         });
     })(jQuery);
+
+    //Modifier
+document.addEventListener('DOMContentLoaded', function () {
+
+    const modalEl = document.getElementById('editBovinModal');
+    const form = document.getElementById('kt_modal_new_card_form');
+
+    let modal = new bootstrap.Modal(modalEl);
+
+    /**
+     * =========================
+     * OUVERTURE + REMPLISSAGE
+     * =========================
+     */
+    modalEl.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        if (!button) return;
+
+        const id = button.getAttribute('data-id');
+
+        document.getElementById('bovin_id').value = id;
+        document.getElementById('nom').value = button.getAttribute('data-nom') || '';
+        document.getElementById('parent_id').value = button.getAttribute('data-parent_id') || '';
+        document.getElementById('sexe').value = button.getAttribute('data-sexe') || '';
+        document.getElementById('race').value = button.getAttribute('data-race') || '';
+        document.getElementById('age').value = button.getAttribute('data-age') || '';
+        document.getElementById('numero').value = button.getAttribute('data-numero') || '';
+        document.getElementById('date_naissance').value = button.getAttribute('data-date_naissance') || '';
+
+        // URL dynamique Laravel
+        form.setAttribute('data-id', id);
+        form.action = `/bovins/${id}`;
+    });
+
+
+    /**
+     * =========================
+     * SUBMIT AJAX UPDATE
+     * =========================
+     */
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const id = document.getElementById('bovin_id').value;
+
+        const submitBtn = document.getElementById('kt_modal_new_card_submit');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Chargement...
+        `;
+
+        const formData = new FormData(form);
+        formData.append('_method', 'PUT');
+
+        fetch(`/bovins/${id}`, {
+    method: 'POST',
+    headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    },
+    body: formData
+})
+
+.then(async (response) => {
+
+    const data = await response.json().catch(() => {
+        throw new Error("Réponse serveur invalide (pas du JSON)");
+    });
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalText;
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Erreur serveur');
+    }
+
+    return data;
+})
+.then(data => {
+    if (data.success) {
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+        showToast('success', data.message);
+        location.reload();
+    } else {
+        showToast('error', data.message);
+    }
+})
+.catch(error => {
+    console.error(error);
+    showToast('error', error.message);
+})
+.finally(() => {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalText;
+});
+
+    });
+
+
+    /**
+     * =========================
+     * TOAST SIMPLE
+     * =========================
+     */
+    function showToast(type, message) {
+
+    const bg = type === 'success' ? '#28a745' : '#dc3545';
+
+    const toast = document.createElement('div');
+
+    toast.style.position = 'fixed';
+    toast.style.top = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '99999';
+    toast.style.background = bg;
+    toast.style.color = '#fff';
+    toast.style.padding = '12px 18px';
+    toast.style.borderRadius = '8px';
+    toast.style.fontSize = '14px';
+    toast.style.minWidth = '260px';
+    toast.style.boxShadow = '0 8px 20px rgba(0,0,0,0.15)';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-10px)';
+    toast.style.transition = 'all 0.3s ease';
+    toast.style.fontWeight = '500';
+    toast.style.display = 'flex';
+    toast.style.alignItems = 'center';
+    toast.style.justifyContent = 'space-between';
+    toast.style.gap = '10px';
+
+    toast.innerHTML = `
+        <span style="
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-left: 10px;
+            opacity: 0.8;
+        ">&times;</span><span style="flex:1;">${message}</span>
+        
+    `;
+
+    document.body.appendChild(toast);
+
+    const closeBtn = toast.querySelector('span:last-child');
+
+    // fermeture manuelle
+    closeBtn.addEventListener('click', () => {
+        clearTimeout(autoRemove);
+
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+
+        setTimeout(() => toast.remove(), 300);
+    });
+
+    // animation entrée
+    setTimeout(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+    }, 10);
+
+    // auto suppression
+    const autoRemove = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }, 3000);
+}
+
+});
 </script>
