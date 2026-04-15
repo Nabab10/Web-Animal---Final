@@ -36,22 +36,14 @@
                     <span class="badge badge-light-success">{{ $role->users_count ?? 0 }}</span>
                 </td>
                 <td class="text-end">
-                    @if($role->name === 'admin')
-                        <button class="btn btn-sm btn-light-secondary" disabled title="Les permissions de l'administrateur ne peuvent pas être modifiées">
-                            <i class="bi bi-gear me-1"></i>Gérer les permissions
-                        </button>
-                    @else
                         <button class="btn btn-sm btn-light-primary" 
                                 data-bs-toggle="modal" 
                                 data-bs-target="#editPermissionsModal{{ $role->id }}">
                             <i class="bi bi-gear me-1"></i>Gérer les permissions
                         </button>
-                    @endif
                 </td>
             </tr>
 
-            <!-- Modal pour gérer les permissions (uniquement si ce n'est pas admin) -->
-            @if($role->name !== 'admin')
             <div class="modal fade" id="editPermissionsModal{{ $role->id }}" tabindex="-1" aria-labelledby="editPermissionsModalLabel{{ $role->id }}" aria-hidden="true">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
@@ -94,7 +86,7 @@
                     </div>
                 </div>
             </div>
-            @endif
+        
         @empty
             <tr>
                 <td colspan="4" class="text-center text-muted">Aucun rôle trouvé.</td>

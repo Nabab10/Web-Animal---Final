@@ -38,15 +38,15 @@ class PermissionSeeder extends Seeder
             'users.export',          // Exporter les utilisateurs
 
             // === RÔLES ET PERMISSIONS ===
-            'roles.view',            // Voir les rôles
-            'roles.manage',          // Gérer les rôles et permissions (créer, modifier, assigner)
+            'roles.view',            
+            'roles.manage',         
 
             // === LOGS ===
-            'logs.view',             // Voir les logs de l'application
+            'logs.view',            
 
             // === ADMINISTRATION ===
-            'admin.access',          // Accéder au menu Administration
-            'admin.settings',        // Gérer les paramètres système
+            'admin.access',          
+            'admin.settings',       
 
             // === STATISTIQUES ===
             'statistics.view',       // Voir les statistiques globales
@@ -77,7 +77,7 @@ class PermissionSeeder extends Seeder
             $admin->givePermissionTo(Permission::all());
             $this->command->info('✓ Admin : Toutes les permissions');
         }
-        // === TECHNICIEN : Accès complet aux fermes et bovins, pas d'administration ===
+       
         $technicien = Role::where('name', 'technicien')->first();
         if ($technicien) {
             $technicien->givePermissionTo([
@@ -94,7 +94,7 @@ class PermissionSeeder extends Seeder
             $this->command->info('✓ Technicien : Accès complet fermes/bovins, statistiques');
         }
 
-        // === FERMIER : Uniquement ses propres fermes et bovins ===
+      
         $fermier = Role::where('name', 'fermier')->first();
         if ($fermier) {
             $fermier->givePermissionTo([
@@ -109,7 +109,7 @@ class PermissionSeeder extends Seeder
             $this->command->info('✓ Fermier : Accès limité à ses propres fermes/bovins');
         }
 
-        // === CHERCHEUR : Lecture seule sur toutes les données, statistiques ===
+      
         $chercheur = Role::where('name', 'chercheur')->first();
         if ($chercheur) {
             $chercheur->givePermissionTo([

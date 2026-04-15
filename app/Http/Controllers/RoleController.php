@@ -48,10 +48,19 @@ class RoleController extends Controller
 
         $request->validate([
             'permissions' => 'nullable|array',
-            'permissions.*' => 'exists:permissions,id',
+            'permissions.*' => 'integer|exists:permissions,id',
         ]);
 
-        $role->syncPermissions($request->input('permissions', []));
+        $permissionIds = collect($request->input('permissions', []))
+            ->map(static fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        $permissions = Permission::query()
+            ->whereIn('id', $permissionIds)
+            ->get();
+
+        $role->syncPermissions($permissions);
         return redirect()->route('roles.index')
             ->with('alert', [
                 'type' => 'success',
