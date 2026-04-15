@@ -13,7 +13,7 @@
     <div class="card">
         <!-- Card Header: Search + Buttons -->
         <div class="card-header border-0 pt-6">
-            <div class="card-title">
+            {{-- <div class="card-title">
                 <form method="GET" action="{{ route('roles.index') }}"
                     class="d-flex align-items-center position-relative my-1">
                     <span class="position-absolute ms-3">
@@ -22,7 +22,7 @@
                     <input type="text" name="search" value="{{ request('search') }}"
                         class="form-control form-control-solid ps-5 w-250px" placeholder="Rechercher un rôle">
                 </form>
-            </div>
+            </div> --}}
             <div class="card-toolbar">
                 <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
                     <!-- Bouton Export -->
