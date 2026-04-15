@@ -132,9 +132,9 @@ class UserSeeder extends Seeder
                 'nom' => 'DAGNIHO',
                 'prenom' => 'Maëlle',
                 'telephone' => '0100000010',
-                'email' => 'maelledagniho@gmail.com',
+                'email' => 'zinsougilles4@gmail.com',
                 'password' => 'password123',
-                'role' => 'admin',
+                'role' => 'chercheur',
             ],
             [
                 'nom' => 'Gille',
@@ -142,7 +142,7 @@ class UserSeeder extends Seeder
                 'telephone' => '0700000011',
                 'email' => 'stagiaires@delcomgroup-tech.com',
                 'password' => 'password123',
-                'role' => 'chercheur',
+                'role' => 'admin',
             ]
         ];
 

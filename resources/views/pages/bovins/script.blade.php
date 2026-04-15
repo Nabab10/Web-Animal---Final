@@ -1,80 +1,146 @@
 <script>
-(function($) {
-    'use strict';
 
-    $(document).ready(function () {
-        let searchTimeout;
-        const $searchInput = $('#searchInput');
-        const $datapartContainer = $('#datapart-container');
-        const $paginationContainer = $('#pagination-container');
-        const $searchForm = $('#searchForm');
+    //Modification bovin
+document.addEventListener('DOMContentLoaded', function () {
 
-        // Recherche initiale depuis l'URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const initialSearch = urlParams.get('search');
-        if (initialSearch) {
-            $searchInput.val(initialSearch);
-            performSearch(initialSearch);
-        }
+    const modalEl = document.getElementById('editBovinModal');
+    const form = document.getElementById('kt_modal_new_card_form');
 
-        $searchInput.on('input', function () {
-            const searchValue = $(this).val().trim();
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(function () {
-                performSearch(searchValue);
-            }, searchValue === '' ? 100 : 500);
-        });
+    let modal = new bootstrap.Modal(modalEl);
 
-        function performSearch(search) {
-            $.ajax({
-                url: '{{ route("bovins.index") }}',
-                method: 'GET',
-                data: { search: search },
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                beforeSend: function () {
-                    $datapartContainer.html('<div class="text-center p-5"><i class="spinner-border spinner-border-sm"></i> Recherche...</div>');
-                },
-                success: function(response) {
-                    if (response.datapart !== undefined) {
-                        $datapartContainer.html(response.datapart);
-                        $paginationContainer.html(response.pagination || '');
-                    }
-                },
-                error: function() {
-                    $datapartContainer.html('<div class="text-center text-danger p-5">Erreur lors de la recherche.</div>');
-                }
-            });
-        }
+    /**
+     * =========================
+     * OUVERTURE + REMPLISSAGE
+     * =========================
+     */
+    modalEl.addEventListener('show.bs.modal', function (event) {
 
-        $searchForm.on('submit', function(e) {
-            e.preventDefault();
-            performSearch($searchInput.val().trim());
-        });
+        const button = event.relatedTarget;
+        if (!button) return;
 
-        $(document).on('click', '#pagination-container .pagination a', function(e) {
-            e.preventDefault();
-            const url = $(this).attr('href');
-            if (!url || url === '#') return false;
+        const id = button.getAttribute('data-id');
 
-            const urlObj = new URL(url, window.location.origin);
-            const searchParam = urlObj.searchParams.get('search') || $searchInput.val().trim();
+        document.getElementById('bovin_id').value = id;
+        document.getElementById('nom').value = button.getAttribute('data-nom') || '';
+        document.getElementById('parent_id').value = button.getAttribute('data-parent_id') || '';
+        document.getElementById('sexe').value = button.getAttribute('data-sexe') || '';
+        document.getElementById('race').value = button.getAttribute('data-race') || '';
+        document.getElementById('age').value = button.getAttribute('data-age') || '';
+        document.getElementById('numero').value = button.getAttribute('data-numero') || '';
+        document.getElementById('date_naissance').value = button.getAttribute('data-date_naissance') || '';
 
-            $.ajax({
-                url: url,
-                method: 'GET',
-                data: { search: searchParam },
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                beforeSend: function () {
-                    $datapartContainer.html('<div class="text-center p-5"><i class="spinner-border spinner-border-sm"></i> Chargement...</div>');
-                },
-                success: function(response) {
-                    if (response.datapart !== undefined) {
-                        $datapartContainer.html(response.datapart);
-                        $paginationContainer.html(response.pagination || '');
-                    }
-                }
-            });
-        });
+        form.setAttribute('data-id', id);
+        form.action = `/bovins/${id}`;
     });
-})(jQuery);
+
+    /**
+     * =========================
+     * SUBMIT AJAX UPDATE
+     * =========================
+     */
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const id = document.getElementById('bovin_id').value;
+
+        const submitBtn = document.getElementById('kt_modal_new_card_submit');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Chargement...
+        `;
+
+        const formData = new FormData(form);
+        formData.append('_method', 'PUT');
+
+        fetch(`/bovins/${id}`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: formData
+        })
+        .then(async (response) => {
+
+            const data = await response.json().catch(() => {
+                throw new Error("Réponse serveur invalide (pas du JSON)");
+            });
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Erreur serveur');
+            }
+
+            return data;
+        })
+
+        .then(data => {
+            if (data.success) {
+
+                bootstrap.Modal.getInstance(modalEl)?.hide();
+
+                let messageText = data.message || "Succès";
+
+                if (data.errors) {
+                    const firstKey = Object.keys(data.errors)[0];
+                    messageText = data.errors[firstKey][0];
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Succès',
+                    text: messageText,
+                    toast: true,
+                    position: 'top-end',
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+
+                setTimeout(() => {
+                    location.reload();
+                }, 800);
+
+            } else {
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur',
+                    text: data.message || "Erreur inconnue",
+                    toast: true,
+                    position: 'top-end',
+                    timer: 4000,
+                    showConfirmButton: false
+                });
+            }
+        })
+
+        .catch(error => {
+
+            console.error(error);
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur',
+                text: error.message,
+                toast: true,
+                position: 'top-end',
+                timer: 4000,
+                showConfirmButton: false
+            });
+        })
+
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+
+    });
+
+});
 </script>

@@ -27,6 +27,20 @@
 
                     <input type="hidden" id="bovin_id" name="id">
 
+                    <!-- NUMERO -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span class="required">Numéro d'identification</span>
+                        </label>
+
+                        <input type="text" 
+                        class="form-control form-control-solid"
+                        name="numero_identification"
+                        id="numero"
+                        readonly 
+                        style="background-color: #e1e0e0; color: #3b3b3b; border-color: #f1f0f0;">
+                    </div>
+
                     <!-- NOM -->
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
@@ -90,15 +104,7 @@
                         <input type="number" class="form-control form-control-solid" name="age" id="age">
                     </div>
 
-                    <!-- NUMERO -->
-                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
-                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
-                            <span class="required">Numéro d'identification</span>
-                        </label>
-
-                        <input type="text" class="form-control form-control-solid" name="numero_identification"
-                            id="numero">
-                    </div>
+                    
 
                     <!-- DATE NAISSANCE -->
                     <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
@@ -138,3 +144,4 @@
         </div>
     </div>
 </div>
+@include('pages.bovins.script')
