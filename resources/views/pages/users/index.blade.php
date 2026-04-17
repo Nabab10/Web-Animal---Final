@@ -85,7 +85,7 @@
                     <!-- Modal Add User -->
                     @can('users.create')
                         <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel"
-                            aria-hidden="true">
+                            aria-hidden="true" data-bs-backdrop="static">
                             <div class="modal-dialog">
                                 <div class="modal-content">
                                     <form method="POST" action="{{ route('users.store') }}">

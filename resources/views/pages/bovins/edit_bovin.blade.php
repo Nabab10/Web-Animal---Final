@@ -70,17 +70,14 @@
                             <span class="required">Race</span>
                         </label>
 
-                        <input type="text" class="form-control form-control-solid" name="race" id="race">
+                        <select name="race_id" id="race_id" class="form-control form-control-solid">
+                            @foreach($races as $race)
+                                <option value="{{ $race->id }}">{{ $race->nom }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <!-- AGE -->
-                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
-                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
-                            <span class="required">Âge</span>
-                        </label>
-
-                        <input type="number" class="form-control form-control-solid" name="age" id="age">
-                    </div>
+                    
 
                     
 

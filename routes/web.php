@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/roles/{roles}/edit', [RoleController::class, 'edit'])->name('roles.edit');
     Route::put('/roles/{roles}', [RoleController::class, 'update'])->name('roles.update');
     Route::delete('/roles/{roles}', [RoleController::class, 'destroy'])->name('roles.destroy');
+    Route::post('/roles/export', [RoleController::class, 'export'])->name('roles.export');
 
 
     Route::post('/users', [UserControlleur::class, 'store'])->name('users.store');

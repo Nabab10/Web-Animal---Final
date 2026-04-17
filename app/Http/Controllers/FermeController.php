@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
-
+use App\Models\Race;
 
 class FermeController extends Controller
 {
@@ -49,6 +49,7 @@ class FermeController extends Controller
                 'pagination' => $fermes->links('pagination.custom'),
             ]);
         }
+        
         return view('pages.home.index', compact('fermes'));
     }
 

@@ -44,7 +44,7 @@
                 </td>
             </tr>
 
-            <div class="modal fade" id="editPermissionsModal{{ $role->id }}" tabindex="-1" aria-labelledby="editPermissionsModalLabel{{ $role->id }}" aria-hidden="true">
+            <div class="modal fade" id="editPermissionsModal{{ $role->id }}" tabindex="-1" aria-labelledby="editPermissionsModalLabel{{ $role->id }}" aria-hidden="true" data-bs-backdrop="static">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <form method="POST" action="{{ route('roles.update-permissions', $role->id) }}">

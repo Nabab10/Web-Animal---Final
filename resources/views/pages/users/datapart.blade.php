@@ -67,11 +67,14 @@
                             @can('users.delete')
                                 @if(!$isSelf)
                                     <li>
-                                        <form method="POST" action="{{ route('users.destroy', $user->id) }}"
-                                            onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        <form id="deleteUserForm{{ $user->id }}" method="POST" action="{{ route('users.destroy', $user->id) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="dropdown-item text-danger">
+
+                                            <button type="button"
+                                                class="dropdown-item text-danger js-delete-user"
+                                                data-id="{{ $user->id }}"
+                                                data-name="{{ $user->prenom . ' ' . $user->nom }}">
                                                 <i class="bi bi-trash me-2"></i> Supprimer
                                             </button>
                                         </form>
@@ -84,7 +87,7 @@
                     @can('users.update')
                         @if(!$isSelf)
                         <div class="modal fade" id="editUserModal{{ $user->id }}" tabindex="-1"
-                            aria-labelledby="editUserModalLabel{{ $user->id }}" aria-hidden="true">
+                            aria-labelledby="editUserModalLabel{{ $user->id }}" aria-hidden="true" data-bs-backdrop="static">
                             <div class="modal-dialog">
                                 <div class="modal-content">
                                     <form method="POST" action="{{ route('users.update', $user->id) }}">

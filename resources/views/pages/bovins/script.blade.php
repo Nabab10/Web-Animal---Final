@@ -1,127 +1,105 @@
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const modalEl = document.getElementById('editBovinModal');
-        const form = document.getElementById('kt_modal_new_card_form');
-        let modal = new bootstrap.Modal(modalEl);
-        modalEl.addEventListener('show.bs.modal', function (event) {
+    $(document).ready(function () {
 
-            const button = event.relatedTarget;
-            if (!button) return;
+    // OUVERTURE MODAL (compatible pagination)
+    $(document).on('click', '[data-bs-target="#editBovinModal"]', function () {
 
-            const id = button.getAttribute('data-id');
+        let button = $(this);
 
-            document.getElementById('bovin_id').value = id;
-            document.getElementById('nom').value = button.getAttribute('data-nom') || '';
-            document.getElementById('parent_id').value = button.getAttribute('data-parent_id') || '';
-            document.getElementById('sexe').value = button.getAttribute('data-sexe') || '';
-            document.getElementById('race').value = button.getAttribute('data-race') || '';
-            document.getElementById('age').value = button.getAttribute('data-age') || '';
-            document.getElementById('numero').value = button.getAttribute('data-numero') || '';
-            document.getElementById('date_naissance').value = button.getAttribute('data-date_naissance') || '';
+        let id = button.data('id');
 
-            form.setAttribute('data-id', id);
-            form.action = `/bovins/${id}`;
-        });
+        $('#bovin_id').val(id);
+        $('#nom').val(button.data('nom') || '');
+        $('#parent_id').val(button.data('parent_id') || '');
+        $('#sexe').val(button.data('sexe') || '');
+        $('#race_id').val(button.data('race-id')).trigger('change');
+        
+        $('#numero').val(button.data('numero') || '');
+        $('#date_naissance').val(button.data('date_naissance') || '');
 
-     
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+        // update action dynamique
+        $('#kt_modal_new_card_form').attr('action', `/bovins/${id}`);
 
-            const id = document.getElementById('bovin_id').value;
+    });
 
-            const submitBtn = document.getElementById('kt_modal_new_card_submit');
-            const originalText = submitBtn.innerHTML;
 
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `
+    // SUBMIT AJAX
+    $('#kt_modal_new_card_form').on('submit', function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let id = $('#bovin_id').val();
+
+        let submitBtn = $('#kt_modal_new_card_submit');
+        let originalText = submitBtn.html();
+
+        submitBtn.prop('disabled', true).html(`
             <span class="spinner-border spinner-border-sm me-2"></span>
             Chargement...
-        `;
+        `);
 
-            const formData = new FormData(form);
-            formData.append('_method', 'PUT');
+        let formData = new FormData(this);
+        formData.append('_method', 'PUT');
 
-            fetch(`/bovins/${id}`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: formData
-            })
-                .then(async (response) => {
+        $.ajax({
+            url: `/bovins/${id}`,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function (data) {
 
-                    const data = await response.json().catch(() => {
-                        throw new Error("Réponse serveur invalide (pas du JSON)");
+                if (data.success) {
+
+                    $('#editBovinModal').modal('hide');
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Succès',
+                        text: data.message || "Succès",
+                        toast: true,
+                        position: 'top-end',
+                        timer: 2500,
+                        showConfirmButton: false
                     });
 
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalText;
+                    setTimeout(() => location.reload(), 800);
 
-                    if (!response.ok) {
-                        throw new Error(data.message || 'Erreur serveur');
-                    }
-                    return data;
-                })
-                .then(data => {
-                    if (data.success) {
-                        bootstrap.Modal.getInstance(modalEl)?.hide();
-                        let messageText = data.message || "Succès";
-                        if (data.errors) {
-                            const firstKey = Object.keys(data.errors)[0];
-                            messageText = data.errors[firstKey][0];
-                        }
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Succès',
-                            text: messageText,
-                            toast: true,
-                            position: 'top-end',
-                            timer: 2500,
-                            showConfirmButton: false
-                        });
-
-                        setTimeout(() => {
-                            location.reload();
-                        }, 800);
-
-                    } else {
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erreur',
-                            text: data.message || "Erreur inconnue",
-                            toast: true,
-                            position: 'top-end',
-                            timer: 4000,
-                            showConfirmButton: false
-                        });
-                    }
-                })
-
-                .catch(error => {
-
-                    console.error(error);
-
+                } else {
                     Swal.fire({
                         icon: 'error',
                         title: 'Erreur',
-                        text: error.message,
-                        toast: true,
-                        position: 'top-end',
-                        timer: 4000,
-                        showConfirmButton: false
+                        text: data.message || "Erreur inconnue"
                     });
-                })
+                }
+            },
+            error: function (xhr) {
 
-                .finally(() => {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalText;
+                let message = "Erreur serveur";
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    message = xhr.responseJSON.message;
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    timer: 4000,
+                    showConfirmButton: false
                 });
-
+            },
+            complete: function () {
+                submitBtn.prop('disabled', false).html(originalText);
+            }
         });
-
     });
+
+});
 </script>

@@ -61,7 +61,7 @@
                                 data-nom="{{ $bovin->nom }}"
                                 data-parent_id="{{ $bovin->parent_id }}"
                                 data-sexe="{{ $bovin->sexe }}"
-                                data-race="{{ $bovin->race }}"
+                                data-race-id="{{ $bovin->race_id }}"
                                 data-age="{{ $bovin->age }}"
                                 data-numero="{{ $bovin->numero_identification }}"
                                 data-date_naissance="{{ $bovin->date_naissance }}"
@@ -88,3 +88,4 @@
 </div>
 
 @include('pages.bovins.edit_bovin')
+

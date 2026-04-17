@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Race;
 use App\Models\Bovin;
 use App\Models\UserLog;
 use Exception;
@@ -26,7 +26,8 @@ class BovinController extends Controller
                 abort(403, 'Vous ne pouvez voir que les bovins de vos fermes.');
             }
         }
-        return view('pages.bovins.show', compact('bovin'));
+        $races = Race::all();
+        return view('pages.bovins.show', compact('bovin', 'races'));
     }
     public function details($id)
     {
@@ -52,9 +53,7 @@ class BovinController extends Controller
                 ],
                 'parent_id' => 'nullable|exists:bovins,id',
                 'sexe' => 'required|in:M,F',
-                'race' => 'required|string|max:255',
-                'age' => 'required|integer|min:0',
-                'numero_identification' => 'required|string|max:20|unique:bovins,numero_identification,' . $bovin->id,
+                'race_id' => 'required|exists:races,id',
                 'date_naissance' => 'nullable|date',
             ], [
                 'nom.string' => 'Le nom doit être une chaîne de caractères.',
@@ -69,15 +68,6 @@ class BovinController extends Controller
                 'race.required' => 'La race est requise.',
                 'race.string' => 'La race doit être une chaîne de caractères.',
                 'race.max' => 'La race ne doit pas dépasser 255 caractères.',
-
-                'age.required' => "L'âge est requis.",
-                'age.integer' => "L'âge doit être un nombre.",
-                'age.min' => "L'âge ne peut pas être négatif.",
-
-                'numero_identification.required' => "Le numéro d'identification est requis.",
-                'numero_identification.string' => 'Le numéro doit être une chaîne.',
-                'numero_identification.max' => 'Le numéro ne doit pas dépasser 20 caractères.',
-                'numero_identification.unique' => "Ce numéro d'identification est déjà utilisé.",
 
                 'date_naissance.date' => 'La date de naissance est invalide.',
             ]);

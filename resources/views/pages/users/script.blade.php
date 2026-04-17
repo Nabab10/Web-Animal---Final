@@ -52,4 +52,29 @@
     });
 
 })(jQuery);
+
+//Supprimer un user
+
+$(document).on('click', '.js-delete-user', function () {
+
+    let userId = $(this).data('id');
+    let userName = $(this).data('name');
+
+    Swal.fire({
+        title: 'Supprimer cet utilisateur ?',
+        html: `Cette action est irréversible.<br><strong>${userName}</strong> sera supprimé définitivement.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="bi bi-trash me-1"></i> Oui, supprimer',
+        cancelButtonText: 'Annuler',
+        reverseButtons: true
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            $('#deleteUserForm' + userId).submit();
+        }
+    });
+
+});
 </script>

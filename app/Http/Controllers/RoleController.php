@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\RolesExport;
 
 class RoleController extends Controller
 {
@@ -67,4 +70,42 @@ class RoleController extends Controller
                 'message' => 'Permissions mises à jour avec succès pour le rôle ' . $role->name
             ]);
     }
+
+    public function export(Request $request)
+{
+    $roles = Role::with('permissions', 'users')->get();
+    $format = $request->input('format');
+
+    if ($format === 'pdf') {
+        return $this->exportPdf($roles);
+    }
+
+    if ($format === 'excel') {
+        return $this->exportExcel($roles);
+    }
+
+    return back()->with('alert', [
+        'type' => 'error',
+        'message' => 'Format invalide sélectionné'
+    ]);
+}
+
+// Méthode PDF
+protected function exportPdf($roles)
+{
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('exports.roles', [
+        'roles' => $roles
+    ]);
+
+    return $pdf->download('roles_export_' . now()->format('Y_m_d_His') . '.pdf');
+}
+
+// Méthode Excel
+protected function exportExcel($roles)
+{
+    return \Maatwebsite\Excel\Facades\Excel::download(
+        new \App\Exports\RolesExport($roles),
+        'roles_export_' . now()->format('Y_m_d_His') . '.xlsx'
+    );
+}
 }
