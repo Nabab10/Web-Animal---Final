@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->string('departement')->nullable();
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
+            $table->boolean('statut')->default(1)->after('user_id');
             $table->bigInteger('user_id');
             $table->foreign('user_id')
                   ->references('id')
@@ -33,6 +34,8 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('fermes');
+        Schema::table('fermes', function (Blueprint $table) {
+            $table->dropColumn('statut');
+        });
     }
 };

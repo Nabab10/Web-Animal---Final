@@ -44,6 +44,11 @@ class UserLog extends Model
                 'class' => 'badge-light-success',
                 'icon' => 'bi-house-door'
             ],
+            'suppression_ferme' => [
+                'label' => "A supprimé une ferme",
+                'class' => 'badge-light-danger',
+                'icon' => 'bi-house-door'
+            ],
             'ajout_bovin' => [
                 'label' => "A ajouté un bovin",
                 'class' => 'badge-light-primary',

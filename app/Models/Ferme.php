@@ -23,6 +23,7 @@ class Ferme extends Model
         'departement',
         'latitude',
         'longitude',
+        'statut',
         'user_id',
     ];
 
@@ -61,4 +62,11 @@ class Ferme extends Model
     {
         return $this->hasMany(Bovin::class);
     }
+
+    protected static function booted()
+{
+    static::addGlobalScope('actif', function ($query) {
+        $query->where('statut', 1);
+    });
+}
 }

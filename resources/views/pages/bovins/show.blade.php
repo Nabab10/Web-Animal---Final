@@ -52,8 +52,9 @@
                             </span>
                         </div>
                         <div class="text-gray-700 mt-2">Date de naissance : <span class="fw-semibold">{{ $bovin->date_naissance }}</span></div>
-                        <div class="text-gray-700 mt-2">Date début vie : <span class="fw-semibold">{{ $bovin->date_debut_vie }}</span></div>
-                        <div class="text-gray-700 mt-2">Date fin vie : <span class="fw-semibold">{{ $bovin->date_fin_vie }}</span></div>
+                        <div class="text-gray-700 mt-2">Age : <span class="fw-semibold">{{ $bovin->age_formated }} jours</span></div>
+                        <div class="text-gray-700 mt-2">Race : <span class="fw-semibold">{{ optional($bovin->race)->nom ?? '-' }}</span></div>
+                        <div class="text-gray-700 mt-2">Nom du parent : <span class="fw-semibold">{{ $bovin->parent?->nom ?? '—' }}</span></div>
                     </div>
                 </div>
 

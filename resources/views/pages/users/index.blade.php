@@ -36,20 +36,35 @@
                             {{-- garder la recherche si elle existe --}}
                             <input type="hidden" name="search" value="{{ request('search') }}">
 
-                            <div class="mb-5">
-                                <label class="form-label fw-semibold">Rôle :</label>
-                                <select name="role" class="form-select form-select-solid">
-                                    <option value="">Tous</option>
-                                    <option value="technicien" {{ request('role') == 'technicien' ? 'selected' : '' }}>
-                                        Technicien</option>
-                                    <option value="chercheur" {{ request('role') == 'chercheur' ? 'selected' : '' }}>Chercheur
-                                    </option>
-                                    <option value="fermier" {{ request('role') == 'fermier' ? 'selected' : '' }}>Fermier
-                                    </option>
-                                    <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>Administrateur
-                                    </option>
-                                </select>
-                            </div>
+                                                            <div class="mb-6">
+                                    <label class="required fw-semibold mb-2">Rôle</label>
+
+                                    <select 
+                                        name="role" 
+                                        class="form-select form-select-solid"
+                                        data-control="select2"
+                                       
+                                        data-hide-search="false"
+                                    >
+                                        <option value="">Tous</option>
+
+                                        <option value="technicien" {{ request('role') == 'technicien' ? 'selected' : '' }}>
+                                            Technicien
+                                        </option>
+
+                                        <option value="chercheur" {{ request('role') == 'chercheur' ? 'selected' : '' }}>
+                                            Chercheur
+                                        </option>
+
+                                        <option value="fermier" {{ request('role') == 'fermier' ? 'selected' : '' }}>
+                                            Fermier
+                                        </option>
+
+                                        <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>
+                                            Administrateur
+                                        </option>
+                                    </select>
+                                </div>
 
                             <div class="d-flex justify-content-end">
                                 {{-- ANNULER : enlève les filtres --}}
@@ -104,9 +119,20 @@
                                                 <label for="prenom" class="form-label">Prénom</label>
                                                 <input type="text" class="form-control" name="prenom" required>
                                             </div>
-                                            <div class="mb-3">
-                                                <label for="role" class="form-label">Role</label>
-                                                <select name="role" class="form-select" required>
+                                           
+                                            <div class="mb-6">
+                                                <label class="required fw-semibold mb-2">Rôle</label>
+
+                                                <select 
+                                                    name="role" 
+                                                    class="form-select"
+                                                    data-control="select2"
+                                                    data-placeholder="Choisir un rôle"
+                                                    data-hide-search="false"
+                                                    required
+                                                >
+                                                    <option></option>
+
                                                     <option value="admin">Administrateur</option>
                                                     <option value="technicien">Technicien</option>
                                                     <option value="chercheur">Chercheur</option>
@@ -158,11 +184,18 @@
                                         <form id="kt_modal_export_users_form" action="{{ route('users.export') }}"
                                             method="POST">
                                             @csrf
-                                            <div class="fv-row mb-10">
-                                                <label class="required fs-6 fw-semibold form-label mb-2">Sélectionner le format
-                                                    d'exportation</label>
-                                                <select name="format" class="form-select form-select-solid fw-bold" required>
-                                                    <option value="">Sélectionner un format</option>
+                                            <div class="mb-6">
+                                                <label class="required fw-semibold mb-2">Format d’export</label>
+                                                
+                                                <select 
+                                                    name="format" 
+                                                    class="form-select form-select-solid"
+                                                    data-control="select2"
+                                                    data-placeholder="Choisir"
+                                                    data-hide-search="true"
+                                                    required
+                                                >
+                                                    <option></option>
                                                     <option value="excel">Excel</option>
                                                     <option value="pdf">PDF</option>
                                                 </select>

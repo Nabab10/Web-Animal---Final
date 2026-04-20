@@ -11,7 +11,9 @@
         $('#bovin_id').val(id);
         $('#nom').val(button.data('nom') || '');
         $('#parent_id').val(button.data('parent_id') || '');
-        $('#sexe').val(button.data('sexe') || '');
+        $('#sexe')
+    .val(button.data('sexe') || '')
+    .trigger('change');
         $('#race_id').val(button.data('race-id')).trigger('change');
         
         $('#numero').val(button.data('numero') || '');

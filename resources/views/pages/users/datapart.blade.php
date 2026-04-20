@@ -110,9 +110,27 @@
                                                 <input type="text" name="prenom" class="form-control"
                                                     value="{{ $user->prenom }}" required>
                                             </div>
-                                            <div class="mb-3">
+                                            {{-- <div class="mb-3">
                                                 <label class="form-label">Rôle</label>
                                                 <select name="role" class="form-select" required>
+                                                    @foreach(['admin', 'technicien', 'chercheur', 'fermier'] as $role)
+                                                        <option value="{{ $role }}" {{ $user->getRoleNames()->first() == $role ? 'selected' : '' }}>
+                                                            {{ ucfirst($role) }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div> --}}
+                                            <div class="mb-6">
+                                                <label class="required fw-semibold mb-2">Rôle</label>
+
+                                                <select 
+                                                    name="role"
+                                                    class="form-select"
+                                                    data-control="select2"
+                                                    data-placeholder="Choisir un rôle"
+                                                    data-hide-search="true"
+                                                    required
+                                                >
                                                     @foreach(['admin', 'technicien', 'chercheur', 'fermier'] as $role)
                                                         <option value="{{ $role }}" {{ $user->getRoleNames()->first() == $role ? 'selected' : '' }}>
                                                             {{ ucfirst($role) }}

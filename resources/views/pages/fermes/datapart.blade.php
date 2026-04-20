@@ -6,7 +6,7 @@
                 <th>Nom du parent</th>
                 <th>Sexe</th>
                 <th>Race</th>
-                <th>Age</th>
+                <th>Age (en jours)</th>
                 <th>Numéro d'identification</th>
                 <th class="text-end">Enregistré le</th>
                 <th class="text-end">Actions</th>
@@ -22,8 +22,8 @@
                             {{ $bovin->sexe }}
                         </span>
                     </td>
-                    <td class="fw-bold text-gray-800">{{ $bovin->race->nom }}</td>
-                    <td class="fw-bold text-gray-800">{{ $bovin->age }}</td>
+                    <td class="fw-bold text-gray-800">{{ optional($bovin->race)->nom ?? '-' }}</td>
+                    <td class="fw-bold text-gray-800">{{ $bovin->age_formated }}</td>
                     <td class="align-middle">
                         @if($bovin->numero_identification)
                             <span class="badge badge-light-info fw-bold">{{ $bovin->numero_identification }}</span>
@@ -88,4 +88,6 @@
 </div>
 
 @include('pages.bovins.edit_bovin')
+
+
 

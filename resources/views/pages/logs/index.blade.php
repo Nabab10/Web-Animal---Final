@@ -58,6 +58,7 @@
                                <option value="deconnexion_mobile">Déconnecté mobile</option>
                                <option value="ajout_ferme">Ajouté une ferme</option>
                                <option value="modification_ferme">Modifié une ferme</option>
+                               <option value="suppression_ferme">Supprimé une ferme</option>
                                <option value="ajout_bovin">Ajouté un bovin</option>
                                <option value="modification_bovin">Modifié un bovin</option>
                

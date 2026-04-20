@@ -48,8 +48,8 @@ class BovinController extends Controller
         $request->validate([
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
-            'race' => 'required|string|max:255',
-            'sexe' => 'required|in:male,femelle,Mâle,Femelle',
+            'race' => 'nullable|string|max:255',
+            'sexe' => 'required|in:Mâle,Femelle,male,femelle,M,F',
             'date_naissance' => 'required|date|before_or_equal:today',
             'ferme_id' => 'required|exists:fermes,id',
             'parent_id' => 'nullable|exists:bovins,id',
@@ -69,9 +69,16 @@ class BovinController extends Controller
                 DB::rollBack();
                 return response()->json(['success' => false, 'message' => 'Vous n\'avez pas la permission.'], 403);
             }
+            // Récupérer l'ID de la race à partir du nom
+        $race = DB::table('races')->where('nom', $request->input('race'))->first();
+        if (!$race) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Race non trouvée.'], 404);
+        }
 
+             // 2. Normaliser le sexe : Mâle/Femelle → M/F
             $sexe = strtolower($request->input('sexe'));
-            $sexeFormatted = ($sexe === 'male' || $sexe === 'mâle') ? 'Mâle' : 'Femelle';
+            $sexeFormatted = ($sexe === 'mâle' || $sexe === 'male' || $sexe === 'm') ? 'M' : 'F';
             $dateNaissance = Carbon::parse($request->input('date_naissance'));
 
             $bovin = Bovin::create([
@@ -79,7 +86,7 @@ class BovinController extends Controller
                 'parent_id' => $request->input('parent_id'),
                 'nom' => $request->input('nom'),
                 'numero_identification' => $request->input('numero_identification'),
-                'race' => $request->input('race'),
+                'race_id' => $race->id, 
                 'sexe' => $sexeFormatted,
                 'date_naissance' => $dateNaissance,
                 'age' => (int) $dateNaissance->diffInDays(Carbon::now()),

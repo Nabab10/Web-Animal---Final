@@ -54,7 +54,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                    {{-- <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
                         <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
                             <span class="required">Sexe</span>
                         </label>
@@ -62,15 +62,31 @@
                             <option value="M">M</option>
                             <option value="F">F</option>
                         </select>
-                    </div>
+                    </div> --}}
+                    <div class="mb-6">
+    <label class="required fw-semibold mb-2">Sexe</label>
+
+    <select 
+        name="sexe" id="sexe"
+        class="form-select form-select-solid"
+        data-control="select2"
+        data-hide-search="true"
+    >
+        <option value="M">M</option>
+        <option value="F">F</option>
+    </select>
+</div>
 
                     <!-- RACE -->
-                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
-                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
-                            <span class="required">Race</span>
-                        </label>
+                    <div class="mb-6">
+                        <label class="required fw-semibold mb-2">Race</label>
 
-                        <select name="race_id" id="race_id" class="form-control form-control-solid">
+                        <select 
+                            name="race_id" id="race_id"
+                            class="form-select form-select-solid"
+                            data-control="select2"
+                            data-hide-search="true"
+                        >
                             @foreach($races as $race)
                                 <option value="{{ $race->id }}">{{ $race->nom }}</option>
                             @endforeach

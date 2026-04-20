@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
     Route::post('/fermes/export', [FermeController::class, 'export'])->name('fermes.export');
+    Route::delete('/fermes/{ferme}', [FermeController::class, 'destroy'])->name('fermes.destroy');
 
 
     Route::get('/bovins/{bovin}', [BovinController::class, 'show'])->name('bovins.show');

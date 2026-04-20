@@ -98,7 +98,8 @@ class AuthController extends Controller
 
     public function verifyCode(Request $request)
     {
-        $request->validate([
+        try {
+             $request->validate([
             'verification_token' => 'required|string',
             'code' => 'required|string|size:5',
         ]);
@@ -142,6 +143,10 @@ class AuthController extends Controller
                 'roles' => $user->roles->pluck('name')->toArray(),
             ],
         ], 200);
+        } catch (\Throwable $th) {
+            Log::error($th);
+        }
+       
     }
 
     public function resendCode(Request $request)

@@ -24,13 +24,23 @@
                             <i class="bi bi-three-dots fs-4"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <a href="{{ route('fermes.show', $ferme) }}" class="dropdown-item">
-                                    <i class="bi bi-eye me-2"></i>
-                                    Détails
-                                </a>
-                            </li>
-                        </ul>
+    <li>
+        <a href="{{ route('fermes.show', $ferme) }}" class="dropdown-item">
+            <i class="bi bi-eye me-2"></i>
+            Détails
+        </a>
+
+        <a href="#" class="dropdown-item text-danger"
+           data-bs-toggle="modal"
+           data-bs-target="#deleteFermeModal{{ $ferme->id }}">
+            <i class="bi bi-trash me-2"></i>
+            Supprimer
+        </a>
+    </li>
+</ul>
+
+
+@include('pages.fermes.delete_ferme', ['ferme' => $ferme])
                     </div>
                 </div>
 
@@ -108,3 +118,17 @@
         </div>
     @endforelse
 </div>
+@if(session('alert'))
+<script>
+$(function () {
+    const alert = @json(session('alert'));
+
+    Swal.fire({
+        icon: alert.type,
+        title: alert.type === 'success' ? 'Succès' : 'Erreur',
+        text: alert.message,
+        confirmButtonText: 'OK'
+    });
+});
+</script>
+@endif

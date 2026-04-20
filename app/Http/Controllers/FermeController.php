@@ -28,8 +28,9 @@ class FermeController extends Controller
             $search = null;
         }
         $query = Ferme::with('user')
-            ->withCount('bovins')
-            ->latest();
+    ->withCount('bovins')
+    ->where('statut', 1)
+    ->latest();
     
         if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
             $query->where('user_id', $user->id);
@@ -179,6 +180,54 @@ class FermeController extends Controller
             'pieVieSeries',
         ));
     }
+
+    
+
+public function destroy(Request $request, Ferme $ferme)
+{
+    try {
+        $user = $request->user();
+
+        if (!$user || !$user->can('fermes.delete')) {
+            abort(403, "Vous n'avez pas la permission.");
+        }
+
+        DB::beginTransaction();
+
+        // Désactivation de la ferme
+        $ferme->update([
+            'statut' => 0
+        ]);
+
+        // Log de suppression
+        UserLog::create([
+            'user_id' => $user->id,
+            'action' => 'suppression_ferme',
+        ]);
+
+        DB::commit();
+
+        return redirect()->route('fermes.index')
+            ->with('alert', [
+                'type' => 'success',
+                'message' => 'Ferme supprimée avec succès.'
+            ]);
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+
+        Log::error('Erreur suppression ferme: ' . $e->getMessage(), [
+            'user_id' => $request->user()?->id,
+            'ferme_id' => $ferme->id ?? null,
+        ]);
+
+        return redirect()->back()
+            ->with('alert', [
+                'type' => 'error',
+                'message' => 'Une erreur est survenue lors de la suppression de la ferme.'
+            ]);
+    }
+}
     public function store(Request $request)
     {
         $user = $request->user();

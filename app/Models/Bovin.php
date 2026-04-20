@@ -17,8 +17,7 @@ class Bovin extends Model
         'parent_id',
         'nom',
         'sexe',
-        'race',
-        'age',
+        'race_id',
         'numero_identification',
         'date_naissance',
     ];
@@ -100,19 +99,13 @@ class Bovin extends Model
     {
         return $this->hasMany(Fertilite::class);
     }
-    public function getAgeFormatedAttribute()
+    public function getAgeFormatedAttribute(): ?int
     {
-        if (!$this->date_naissance) return null;
-    
-        $days = Carbon::parse($this->date_naissance)->diffInDays(now());
-    
-        $years = intdiv($days, 365);
-        $remainingDays = $days % 365;
-    
-        if ($years > 0) {
-            return "{$years} an(s) {$remainingDays} jour(s)";
-        }
-    
-        return "{$days} jour(s)";
-    }
+    if (!$this->date_naissance) return null;
+
+    return (int) Carbon::parse($this->date_naissance)
+        ->diffInDays(now());
+}
+
+
 }
