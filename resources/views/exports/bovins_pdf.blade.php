@@ -30,7 +30,7 @@
             <td>{{ $bovin->nom }}</td>
             <td>{{ $bovin->parent?->nom ?? '-' }}</td>
             <td>{{ $bovin->sexe }}</td>
-            <td>{{ $bovin->race }}</td>
+            <td>{{ optional($bovin->race)->nom ?? '-' }}</td>
             <td>{{ $bovin->age }}</td>
             <td>{{ $bovin->numero_identification ?? '-' }}</td>
             <td>{{ optional($bovin->created_at)->format('d/m/Y H:i') }}</td>

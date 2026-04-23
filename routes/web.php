@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/bovins/{id}/details', [BovinController::class, 'details'])->name('pages.bovins.details');
     Route::put('/bovins/{id}', [BovinController::class, 'update'])->name('bovins.update');
+    Route::get('/bovins/{id}/download', [BovinController::class, 'download'])->name('bovins.download');
 
     // Vaccinations
     Route::get('/bovins/{id}/vaccinations', [SanitaireController::class, 'vaccinations'])->name('pages.sanitaires.vaccinations');

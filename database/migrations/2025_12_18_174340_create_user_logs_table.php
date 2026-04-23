@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('action'); // login ou logout
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestampTz('created_at')->useCurrent();
         });
     }
 

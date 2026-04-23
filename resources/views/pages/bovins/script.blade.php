@@ -104,4 +104,35 @@
     });
 
 });
+
+// //Chargement bouton Telecharger la fiche
+$(document).ready(function () {
+
+    $('#btn-download').on('click', function (e) {
+        e.preventDefault();
+
+        let $btn = $(this);
+        let url = $btn.attr('href');
+
+        // Loading ON
+        $btn.addClass('disabled');
+        $btn.find('.indicator-label').hide();
+        $btn.find('.indicator-progress').show();
+
+        // Télécharger via iframe
+        let iframe = $('<iframe>', {
+            src: url,
+            style: 'display:none;'
+        }).appendTo('body');
+
+        // Reset après délai
+        setTimeout(function () {
+            $btn.removeClass('disabled');
+            $btn.find('.indicator-label').show();
+            $btn.find('.indicator-progress').hide();
+        }, 3000);
+
+    });
+
+});
 </script>

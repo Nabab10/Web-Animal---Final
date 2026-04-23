@@ -51,8 +51,8 @@ class UserLog extends Model
             ],
             'ajout_bovin' => [
                 'label' => "A ajouté un bovin",
-                'class' => 'badge-light-primary',
-                'icon' => 'bi-cow'
+                'class' => 'badge-light-success',
+                'icon' => 'bi-phone'
             ],
             'modification_bovin' => [
                 'label' => "A modifié un bovin",
@@ -62,7 +62,7 @@ class UserLog extends Model
             'modification_ferme' => [
                 'label' => "A modifié une ferme",
                 'class' => 'badge-light-primary',
-                'icon' => 'bi-cow'
+                'icon' => 'bi-phone'
             ]
         ][$this->action] ?? [
             'label' => $this->action,

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class BovinController extends Controller
@@ -121,4 +122,13 @@ class BovinController extends Controller
                 ->with('error', 'Une erreur est survenue.');
         }
     }
+
+    public function download($id)
+{
+    $bovin = Bovin::with(['ferme.user', 'race', 'parent'])->findOrFail($id);
+
+    $pdf = Pdf::loadView('pages.bovins.fiches', compact('bovin'));
+
+    return $pdf->download('fiche-bovin-'.$bovin->nom.'.pdf');
+}
 }

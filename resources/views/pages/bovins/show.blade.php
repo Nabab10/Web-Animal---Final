@@ -2,19 +2,38 @@
 @section('title', 'Fiche technique - Bovin')
 
 @section('toolbar')
-    <div data-kt-swapper="true" data-kt-swapper-mode="prepend"
-        data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_toolbar_container'}"
-        class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
-        
-        <!-- Bouton Retour -->
+<div id="kt_toolbar_container" class="container-fluid d-flex align-items-center justify-content-between">
+
+    <!-- Gauche -->
+    <div class="d-flex align-items-center">
         <a href="{{ route('fermes.show', $bovin->ferme) }}" class="btn btn-light-primary me-3">
             <i class="bi bi-arrow-left me-2"></i> Retour
         </a>
 
-        <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
+        <h1 class="text-dark fw-bolder fs-3 my-1 mb-0">
             Fiche technique - {{ $bovin->nom }}
         </h1>
     </div>
+
+    <!-- Droite (collé au bord) -->
+    <div>
+        <a href="{{ route('bovins.download', $bovin->id) }}"
+        id="btn-download"
+        class="btn btn-primary">
+
+            <span class="indicator-label">
+                <i class="bi bi-download me-2"></i> Télécharger la fiche
+            </span>
+
+            <span class="indicator-progress" style="display:none;">
+                Chargement...
+                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+            </span>
+
+        </a>
+    </div>
+
+</div>
 @endsection
 
 
@@ -77,5 +96,8 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+@include('pages.bovins.script')
+@endpush
 
 

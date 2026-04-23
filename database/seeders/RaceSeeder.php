@@ -18,6 +18,8 @@ class RaceSeeder extends Seeder
             ['nom' => 'Borgou'],
             ['nom' => 'Pabli'],
             ['nom' => 'Goudali'],
+            ['nom' => 'White Fulani'],
+            ['nom' => 'Azawak'],
         ]);
     }
 }

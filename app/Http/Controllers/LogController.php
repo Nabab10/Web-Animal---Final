@@ -20,7 +20,17 @@ class LogController extends Controller
     
             $query = UserLog::with('user');
             if ($request->filled('search')) {
-                $query->where('action', 'like', '%' . $request->search . '%');
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('action', 'like', '%' . $search . '%')
+
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('nom', 'like', "%{$search}%")
+                                    ->orWhere('prenom', 'like', "%{$search}%")
+                                    ->orWhereRaw("CONCAT(nom, ' ', prenom) LIKE ?", ["%{$search}%"]);
+                    });
+                });
             }
 
            
