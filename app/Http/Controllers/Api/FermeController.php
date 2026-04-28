@@ -108,9 +108,7 @@ class FermeController extends Controller
                 'user_id' => $user->id,
                 'action' => 'modification_ferme',
             ]);
-
             DB::commit();
-
             return response()->json([
                 'success' => true,
                 'message' => 'Ferme mise à jour avec succès.',
