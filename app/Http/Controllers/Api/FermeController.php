@@ -38,9 +38,8 @@ class FermeController extends Controller
             $user = $request->user();
             UserLog::create([
                 'user_id' => $user->id,
-                'action' => 'ajout_ferme',
+                'action' => 'ajout_ferme: ' . $ferme->nom,
             ]);
-
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Ferme créée avec succès.', 'data' => $ferme], 201);
         } catch (Exception $e) {
@@ -77,70 +76,61 @@ class FermeController extends Controller
     }
 
     public function update(Request $request, $id)
-{
-    $request->validate([
-        'nom' => 'nullable|string|max:255',
-        'commune' => 'nullable|string|max:255',
-        'ville' => 'nullable|string|max:255',
-        'departement' => 'nullable|string|max:255',
-        'latitude' => 'nullable|numeric|between:-90,90',
-        'longitude' => 'nullable|numeric|between:-180,180',
-    ]);
+    {
+        $request->validate([
+            'nom' => 'nullable|string|max:255',
+            'commune' => 'nullable|string|max:255',
+            'ville' => 'nullable|string|max:255',
+            'departement' => 'nullable|string|max:255',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
 
-    try {
-        DB::beginTransaction();
+        try {
+            DB::beginTransaction();
+            $user = $request->user();
 
-        $user = $request->user();
+            $ferme = Ferme::find($id);
+            if (!$ferme) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Ferme non trouvée.'
+                ], 404);
+            }
+            $ferme->fill($request->only(['nom', 'commune', 'ville', 'departement']));
+            if ($request->has('latitude') && $request->has('longitude')) {
+                $ferme->latitude = (float) $request->input('latitude');
+                $ferme->longitude = (float) $request->input('longitude');
+            }
 
-        $ferme = Ferme::find($id);
-        if (!$ferme) {
+            $ferme->save();
+            UserLog::create([
+                'user_id' => $user->id,
+                'action' => 'modification_ferme',
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Ferme mise à jour avec succès.',
+                'data' => $ferme
+            ], 200);
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            Log::error('Erreur modification ferme API: ' . $e->getMessage(), [
+                'user_id' => optional($request->user())->id,
+                'ferme_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Ferme non trouvée.'
-            ], 404);
+                'message' => 'Erreur lors de la mise à jour.'
+            ], 500);
         }
-
-        // Sauvegarde des anciennes données (optionnel mais très utile)
-        $oldData = $ferme->getOriginal();
-
-        $ferme->fill($request->only(['nom', 'commune', 'ville', 'departement']));
-
-        if ($request->has('latitude') && $request->has('longitude')) {
-            $ferme->latitude = (float) $request->input('latitude');
-            $ferme->longitude = (float) $request->input('longitude');
-        }
-
-        $ferme->save();
-
-        // Log modification ferme
-        UserLog::create([
-            'user_id' => $user->id,
-            'action' => 'modification_ferme',
-        ]);
-        
-        DB::commit();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Ferme mise à jour avec succès.',
-            'data' => $ferme
-        ], 200);
-
-    } catch (Exception $e) {
-        DB::rollBack();
-
-        Log::error('Erreur modification ferme API: ' . $e->getMessage(), [
-            'user_id' => optional($request->user())->id,
-            'ferme_id' => $id,
-            'trace' => $e->getTraceAsString(),
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Erreur lors de la mise à jour.'
-        ], 500);
     }
-}
     private function generateNumeroIdentification(): string
     {
         do {
@@ -150,4 +140,3 @@ class FermeController extends Controller
         return $value;
     }
 }
-

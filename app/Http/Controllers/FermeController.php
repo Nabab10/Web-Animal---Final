@@ -6,14 +6,15 @@ use App\Exports\BovinsExport;
 use App\Exports\FermesExport;
 use App\Models\Bovin;
 use App\Models\Ferme;
+use App\Models\Race;
 use App\Models\UserLog;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Race;
 
 class FermeController extends Controller
 {
@@ -28,19 +29,19 @@ class FermeController extends Controller
             $search = null;
         }
         $query = Ferme::with('user')
-    ->withCount('bovins')
-    ->where('statut', 1)
-    ->latest();
-    
+            ->withCount('bovins')
+            ->where('statut', 1)
+            ->latest();
+
         if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
             $query->where('user_id', $user->id);
         }
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nom', 'ILIKE', "%$search%")
-                  ->orWhere('ville', 'ILIKE', "%$search%")
-                  ->orWhere('commune', 'ILIKE', "%$search%")
-                  ->orWhere('departement', 'ILIKE', "%$search%");
+                    ->orWhere('ville', 'ILIKE', "%$search%")
+                    ->orWhere('commune', 'ILIKE', "%$search%")
+                    ->orWhere('departement', 'ILIKE', "%$search%");
             });
         }
         $fermes = $query->paginate(10)->withQueryString();
@@ -50,7 +51,7 @@ class FermeController extends Controller
                 'pagination' => $fermes->links('pagination.custom'),
             ]);
         }
-        
+
         return view('pages.home.index', compact('fermes'));
     }
 
@@ -181,53 +182,43 @@ class FermeController extends Controller
         ));
     }
 
-    
 
-public function destroy(Request $request, Ferme $ferme)
-{
-    try {
-        $user = $request->user();
 
-        if (!$user || !$user->can('fermes.delete')) {
-            abort(403, "Vous n'avez pas la permission.");
+    public function destroy(Request $request, Ferme $ferme)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user || !$user->can('fermes.delete')) {
+                abort(403, "Vous n'avez pas la permission.");
+            }
+            DB::beginTransaction();
+            $ferme->update([
+                'statut' => 0
+            ]);
+            UserLog::create([
+                'user_id' => $user->id,
+                'action' => 'suppression_ferme',
+            ]);
+            DB::commit();
+            return redirect()->route('fermes.index')
+                ->with('alert', [
+                    'type' => 'success',
+                    'message' => 'Ferme supprimée avec succès.'
+                ]);
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur suppression ferme: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'ferme_id' => $ferme->id ?? null,
+            ]);
+            return redirect()->back()
+                ->with('alert', [
+                    'type' => 'error',
+                    'message' => 'Une erreur est survenue lors de la suppression de la ferme.'
+                ]);
         }
-
-        DB::beginTransaction();
-
-        // Désactivation de la ferme
-        $ferme->update([
-            'statut' => 0
-        ]);
-
-        // Log de suppression
-        UserLog::create([
-            'user_id' => $user->id,
-            'action' => 'suppression_ferme',
-        ]);
-
-        DB::commit();
-
-        return redirect()->route('fermes.index')
-            ->with('alert', [
-                'type' => 'success',
-                'message' => 'Ferme supprimée avec succès.'
-            ]);
-
-    } catch (\Throwable $e) {
-        DB::rollBack();
-
-        Log::error('Erreur suppression ferme: ' . $e->getMessage(), [
-            'user_id' => $request->user()?->id,
-            'ferme_id' => $ferme->id ?? null,
-        ]);
-
-        return redirect()->back()
-            ->with('alert', [
-                'type' => 'error',
-                'message' => 'Une erreur est survenue lors de la suppression de la ferme.'
-            ]);
     }
-}
     public function store(Request $request)
     {
         $user = $request->user();
@@ -256,7 +247,7 @@ public function destroy(Request $request, Ferme $ferme)
 
             return redirect()->route('fermes.show', $ferme->id)
                 ->with('success', 'Ferme créée avec succès le ' . $ferme->created_at->format('d/m/Y à H:i:s'));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error("Erreur lors de l'enregistrement de la ferme : " . $e->getMessage());
             return back()->with('error', 'Impossible de créer la ferme. Veuillez réessayer.');
         }
@@ -313,11 +304,11 @@ public function destroy(Request $request, Ferme $ferme)
         $bovins = Bovin::where('ferme_id', $ferme->id)->get();
 
         if ($format === 'excel') {
-            return Excel::download(new FermesExport($bovins), 'bovins_ferme_'.'.xlsx');
+            return Excel::download(new FermesExport($bovins), 'bovins_ferme_' . '.xlsx');
         }
         if ($format === 'pdf') {
             $pdf = Pdf::loadView('pages.home.export_pdf', compact('bovins', 'ferme'));
-            return $pdf->download('ferme_'.'.pdf');
+            return $pdf->download('ferme_' . '.pdf');
         }
         return back()->with('error', 'Format non supporté.');
     }

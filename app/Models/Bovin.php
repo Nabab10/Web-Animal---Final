@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Bovin extends Model
 {
     use HasFactory;
-
     protected $fillable = [
         'ferme_id',
         'parent_id',
@@ -21,8 +20,6 @@ class Bovin extends Model
         'numero_identification',
         'date_naissance',
     ];
-
-
     public function getRouteKeyName()
     {
         return 'numero_identification';

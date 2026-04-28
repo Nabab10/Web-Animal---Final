@@ -87,7 +87,6 @@ class BovinController extends Controller
                     'message' => 'Bovin mis à jour avec succès'
                 ]);
             }
-
             return redirect()->back()->with('success', 'Bovin mis à jour avec succès.');
         } catch (ValidationException $e) {
             if ($request->ajax()) {
@@ -99,12 +98,10 @@ class BovinController extends Controller
                     'errors' => $e->errors()
                 ], 422);
             }
-
             return redirect()->back()
                 ->withErrors($e->errors())
                 ->withInput();
         } catch (Exception $e) {
-
             Log::error('Erreur update bovin', [
                 'user_id' => $request->user()?->id,
                 'bovin_id' => $id,

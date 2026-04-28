@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('sexe');
             $table->string('numero_identification', 20)->unique();
             $table->date('date_naissance')->nullable();
+            
             $table->foreign('parent_id')
                 ->references('id')
                 ->on('bovins')
