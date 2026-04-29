@@ -74,7 +74,7 @@ class BovinController extends Controller
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
             'race' => 'nullable|string|max:255',
-            'sexe' => 'required|in:Mâle,Femelle,male,femelle,M,F',
+            'sexe' => 'required|in:Mâle,Femelle,male,femelle,female,M,F',
             'date_naissance' => 'required|date|before_or_equal:today',
             'ferme_id' => 'required|exists:fermes,id',
             'parent_id' => 'nullable|exists:bovins,id',
