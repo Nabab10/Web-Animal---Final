@@ -12,30 +12,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $users = [
-            [
-                'nom' => 'Support',
-                'prenom' => 'IT',
-                'telephone' => '0100000001',
-                'email' => 'supportit@delcomgroup-tech.com',
-                'password' => 'password123',
-                'role' => 'admin',
-            ],
-            [
-                'nom' => 'AGUESSY',
-                'prenom' => 'Fréjus',
-                'telephone' => '0100000001',
-                'email' => 'nortonfrejus77@gmail.com',
-                'password' => 'password123',
-                'role' => 'fermier',
-            ],
-            [
-                'nom' => 'DOHOUIN',
-                'prenom' => 'Thierry',
-                'telephone' => '0197895657',
-                'email' => 'dohouint@gmail.com',
-                'password' => 'password123',
-                'role' => 'fermier',
-            ],
+
             [
                 'nom' => 'SEYI',
                 'prenom' => 'VANVANHOSSOU',
@@ -133,7 +110,31 @@ class UserSeeder extends Seeder
                 'email' => 'stagiaires@delcomgroup-tech.com',
                 'password' => 'password123',
                 'role' => 'admin',
-            ]
+            ],
+            [
+                'nom' => 'Support',
+                'prenom' => 'IT',
+                'telephone' => '0100000001',
+                'email' => 'supportit@delcomgroup-tech.com',
+                'password' => 'password123',
+                'role' => 'admin',
+            ],
+            [
+                'nom' => 'AGUESSY',
+                'prenom' => 'Fréjus',
+                'telephone' => '0100000001',
+                'email' => 'nortonfrejus77@gmail.com',
+                'password' => 'password123',
+                'role' => 'fermier',
+            ],
+            [
+                'nom' => 'DOHOUIN',
+                'prenom' => 'Thierry',
+                'telephone' => '0197895657',
+                'email' => 'dohouint@gmail.com',
+                'password' => 'password123',
+                'role' => 'fermier',
+            ],
         ];
         foreach ($users as $userData) {
             $user = User::create([
