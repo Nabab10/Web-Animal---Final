@@ -69,7 +69,7 @@ class BovinController extends Controller
 
     public function store(Request $request)
     {
-      
+       Log::info($request->all());
         $request->validate([
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
