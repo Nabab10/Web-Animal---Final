@@ -19,6 +19,7 @@ class Bovin extends Model
         'race_id',
         'numero_identification',
         'date_naissance',
+        'image'
     ];
     public function getRouteKeyName()
     {
@@ -37,10 +38,7 @@ class Bovin extends Model
     {
         return $this->belongsTo(Bovin::class, 'parent_id');
     }
-    public function mouvements()
-    {
-        return $this->hasMany(Mouvement::class);
-    }
+
     public function enfants()
     {
         return $this->hasMany(Bovin::class, 'parent_id');

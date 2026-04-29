@@ -21,12 +21,20 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ],
             [
+                'nom' => 'AGUESSY',
+                'prenom' => 'Fréjus',
+                'telephone' => '0100000001',
+                'email' => 'nortonfrejus77@gmail.com',
+                'password' => 'password123',
+                'role' => 'fermier',
+            ],
+            [
                 'nom' => 'DOHOUIN',
                 'prenom' => 'Thierry',
                 'telephone' => '0197895657',
                 'email' => 'dohouint@gmail.com',
                 'password' => 'password123',
-                'role' => 'admin',
+                'role' => 'fermier',
             ],
             [
                 'nom' => 'SEYI',
@@ -34,7 +42,7 @@ class UserSeeder extends Seeder
                 'telephone' => '0100000001',
                 'email' => 'seyi.vanvanhossou@uni-giessen.de',
                 'password' => 'password123',
-                'role' => 'admin',
+                'role' => 'fermier',
             ],
             [
                 'nom' => 'DOSSA',
@@ -42,7 +50,7 @@ class UserSeeder extends Seeder
                 'telephone' => '0167173511',
                 'email' => 'dolhip@yahoo.com',
                 'password' => 'password123',
-                'role' => 'admin',
+                'role' => 'fermier',
             ],
             [
                 'nom' => 'DOSSOU',
@@ -50,7 +58,7 @@ class UserSeeder extends Seeder
                 'telephone' => '0197542744',
                 'email' => 'dossoumichel@gmail.com',
                 'password' => 'password123',
-                'role' => 'admin',
+                'role' => 'fermier',
             ],
             // 6 fermiers
             [
@@ -118,24 +126,6 @@ class UserSeeder extends Seeder
                 'password' => 'password123',
                 'role' => 'technicien',
             ],
-            // 1 chercheur
-            [
-                'nom' => 'Amoussa',
-                'prenom' => 'Leila',
-                'telephone' => '0100000010',
-                'email' => 'leila.chercheur@example.com',
-                'password' => 'password123',
-                'role' => 'chercheur',
-            ],
-            // 1 chercheur
-            [
-                'nom' => 'DAGNIHO',
-                'prenom' => 'Maëlle',
-                'telephone' => '0100000010',
-                'email' => 'zinsougilles4@gmail.com',
-                'password' => 'password123',
-                'role' => 'chercheur',
-            ],
             [
                 'nom' => 'Gille',
                 'prenom' => 'ZINZOU',
@@ -145,7 +135,6 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ]
         ];
-
         foreach ($users as $userData) {
             $user = User::create([
                 'nom' => $userData['nom'],

@@ -28,7 +28,7 @@ class BovinController extends Controller
                 });
             }
 
-            $bovins = $query->with(['mouvements', 'parent', 'race'])
+            $bovins = $query->with(['parent', 'race'])
                 ->orderByDesc('created_at')
                 ->paginate($request->input('per_page', 10));
 
@@ -42,6 +42,9 @@ class BovinController extends Controller
                     'age' => $bovin->age,
                     'race' => $bovin->race?->nom,
                     'parent' => $bovin->parent,
+                    'image' => $bovin->image
+                    ? asset('storage/' . $bovin->image)
+                    : null,
 
                 ];
             });
@@ -66,6 +69,7 @@ class BovinController extends Controller
 
     public function store(Request $request)
     {
+      
         $request->validate([
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
@@ -74,10 +78,36 @@ class BovinController extends Controller
             'date_naissance' => 'required|date|before_or_equal:today',
             'ferme_id' => 'required|exists:fermes,id',
             'parent_id' => 'nullable|exists:bovins,id',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+        ],[
+            'numero_identification.required' => 'Le numéro d’identification est obligatoire.',
+            'numero_identification.string' => 'Le numéro d’identification doit être une chaîne de caractères.',
+            'numero_identification.max' => 'Le numéro d’identification ne doit pas dépasser 255 caractères.',
+            'numero_identification.unique' => 'Ce numéro d’identification existe déjà.',
+            'nom.string' => 'Le nom doit être une chaîne de caractères.',
+            'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
+            'race.string' => 'La race doit être une chaîne de caractères.',
+            'race.max' => 'La race ne doit pas dépasser 255 caractères.',
+            'sexe.required' => 'Le sexe est obligatoire.',
+            'sexe.in' => 'Le sexe doit être Mâle ou Femelle.',
+            'date_naissance.required' => 'La date de naissance est obligatoire.',
+            'date_naissance.date' => 'La date de naissance doit être une date valide.',
+            'date_naissance.before_or_equal' => 'La date de naissance ne peut pas être dans le futur.',
+            'ferme_id.required' => 'La ferme est obligatoire.',
+            'ferme_id.exists' => 'La ferme sélectionnée est invalide.',
+            'parent_id.exists' => 'Le parent sélectionné est invalide.',
+            'image.image' => 'Le fichier doit être une image.',
+            'image.mimes' => 'L’image doit être au format JPG, JPEG ou PNG.',
+            'image.max' => 'L’image ne doit pas dépasser 5 Mo.',
         ]);
 
         try {
             DB::beginTransaction();
+            $imagePath = null;
+            if ($request->hasFile('image')) {
+                $file = $request->file('image');
+                $imagePath = $file->store('bovins', 'public');
+            }
             $user = $request->user();
             $ferme = Ferme::find($request->input('ferme_id'));
 
@@ -108,6 +138,7 @@ class BovinController extends Controller
                 'sexe' => $sexeFormatted,
                 'date_naissance' => $dateNaissance,
                 'age' => (int) $dateNaissance->diffInDays(Carbon::now()),
+                'image' => $imagePath,
             ]);
             UserLog::create([
                 'user_id' => $user->id,

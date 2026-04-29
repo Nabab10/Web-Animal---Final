@@ -19,6 +19,7 @@ class Ferme extends Model
         'nom',
         'numero_identification',
         'ville',
+        'image',
         'commune',
         'departement',
         'latitude',

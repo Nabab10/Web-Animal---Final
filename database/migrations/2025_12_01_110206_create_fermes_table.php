@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->string('numero_identification', 20)->unique();
             $table->string('ville')->nullable();
             $table->string('commune')->nullable();
+            $table->string('image')->nullable();
             $table->string('departement')->nullable();
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);

@@ -4,10 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FermeController;
 use App\Http\Controllers\Api\BovinController;
-use App\Http\Controllers\Api\MouvementController;
-use App\Http\Controllers\Api\VaccinationController;
-use App\Http\Controllers\Api\TraitementController;
-use App\Http\Controllers\Api\SanitaireController;
+
 
 // Auth publiques
 Route::post('/login', [AuthController::class, 'login'])->name('api.auth.login');
@@ -32,16 +29,16 @@ Route::middleware('auth:api')->prefix('fermes')->group(function () {
 // Bovins protégés
 Route::middleware('auth:api')->prefix('bovins')->group(function () {
     Route::post('/', [BovinController::class, 'store'])->name('api.bovins.store');
-    Route::get('/{bovinId}/vaccinations', [VaccinationController::class, 'index'])->name('api.bovins.vaccinations.index');
-    Route::post('/{bovinId}/vaccinations', [VaccinationController::class, 'store'])->name('api.bovins.vaccinations.store');
-    Route::get('/{bovinId}/traitements', [TraitementController::class, 'index'])->name('api.bovins.traitements.index');
-    Route::post('/{bovinId}/traitements', [TraitementController::class, 'store'])->name('api.bovins.traitements.store');
-    Route::get('/{bovinId}/sanitaires', [SanitaireController::class, 'index'])->name('api.bovins.sanitaires.index');
-    Route::post('/{bovinId}/sanitaires', [SanitaireController::class, 'store'])->name('api.bovins.sanitaires.store');
-    Route::get('/{bovinId}/mouvements', [MouvementController::class, 'index'])->name('api.mouvements.index');
+    // Route::get('/{bovinId}/vaccinations', [VaccinationController::class, 'index'])->name('api.bovins.vaccinations.index');
+    // Route::post('/{bovinId}/vaccinations', [VaccinationController::class, 'store'])->name('api.bovins.vaccinations.store');
+    // Route::get('/{bovinId}/traitements', [TraitementController::class, 'index'])->name('api.bovins.traitements.index');
+    // Route::post('/{bovinId}/traitements', [TraitementController::class, 'store'])->name('api.bovins.traitements.store');
+    // Route::get('/{bovinId}/sanitaires', [SanitaireController::class, 'index'])->name('api.bovins.sanitaires.index');
+    // Route::post('/{bovinId}/sanitaires', [SanitaireController::class, 'store'])->name('api.bovins.sanitaires.store');
+    // Route::get('/{bovinId}/mouvements', [MouvementController::class, 'index'])->name('api.mouvements.index');
 });
 
-Route::middleware('auth:api')->post('/mouvements', [MouvementController::class, 'store'])->name('api.mouvements.store');
+// Route::middleware('auth:api')->post('/mouvements', [MouvementController::class, 'store'])->name('api.mouvements.store');
 
 Route::get('/test', function () {
     return response()->json(['message' => 'API OK']);
