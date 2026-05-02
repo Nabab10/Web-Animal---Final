@@ -63,16 +63,16 @@ class BovinController extends Controller
             'nom.string' => 'Le nom doit être une chaîne de caractères.',
             'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
             'nom.unique' => 'Ce bovin existe déjà dans cette ferme.',
-
             'parent_id.exists' => 'Le parent sélectionné est invalide.',
-
             'sexe.required' => 'Le sexe est requis.',
             'sexe.in' => 'Le sexe doit être M ou F.',
-
             'race_id.required' => 'La race est requise.',
             'race_id.exists' => 'La race sélectionnée est invalide.',
-
             'date_naissance.date' => 'La date de naissance est invalide.',
+            'image.image' => 'Le fichier doit être une image.',
+            'image.mimes' => 'L’image doit être au format jpg, jpeg, png ou webp.',
+            'image.max' => 'L’image ne doit pas dépasser 2 Mo.',
+            'remove_image.in' => 'La valeur de suppression d’image est invalide.',
         ]);
 
         /* =========================
