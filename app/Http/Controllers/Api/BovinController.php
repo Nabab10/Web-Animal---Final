@@ -19,7 +19,6 @@ class BovinController extends Controller
         try {
             $user = $request->user();
             $canViewAll = !$user->hasRole('fermier');
-
             $query = Bovin::where('ferme_id', $fermeId);
 
             if (!$canViewAll) {
@@ -43,8 +42,8 @@ class BovinController extends Controller
                     'race' => $bovin->race?->nom,
                     'parent' => $bovin->parent,
                     'image' => $bovin->image
-                    ? asset('storage/' . $bovin->image)
-                    : null,
+                        ? asset('storage/' . $bovin->image)
+                        : null,
 
                 ];
             });
@@ -69,7 +68,7 @@ class BovinController extends Controller
 
     public function store(Request $request)
     {
-       Log::info($request->all());
+
         $request->validate([
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
@@ -79,7 +78,7 @@ class BovinController extends Controller
             'ferme_id' => 'required|exists:fermes,id',
             'parent_id' => 'nullable|exists:bovins,id',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-        ],[
+        ], [
             'numero_identification.required' => 'Le numéro d’identification est obligatoire.',
             'numero_identification.string' => 'Le numéro d’identification doit être une chaîne de caractères.',
             'numero_identification.max' => 'Le numéro d’identification ne doit pas dépasser 255 caractères.',
@@ -150,6 +149,67 @@ class BovinController extends Controller
             DB::rollBack();
             Log::error('Erreur création bovin API: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur lors de la création du bovin.'], 500);
+        }
+    }
+
+    public function search(Request $request, $fermeId)
+    {
+        Log::info( $request->all());
+        try {
+            $user = $request->user();
+            $canViewAll = !$user->hasRole('fermier');
+            $search = $request->input('search');
+
+            $query = Bovin::where('ferme_id', $fermeId)
+                ->with(['parent', 'race']);
+
+            if (!$canViewAll) {
+                $query->whereHas('ferme', function ($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                });
+            }
+            // Recherche
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nom', 'ILIKE', "%{$search}%")
+                        ->orWhere('numero_identification', 'ILIKE', "%{$search}%")
+                        ->orWhereHas('race', function ($raceQuery) use ($search) {
+                            $raceQuery->where('nom', 'ILIKE', "%{$search}%");
+                        });
+                });
+            }
+            $bovins = $query
+                ->orderByDesc('created_at')
+                ->paginate($request->input('per_page', 10));
+            $data = $bovins->getCollection()->transform(function ($bovin) {
+                return [
+                    'id' => $bovin->id,
+                    'nom' => $bovin->nom,
+                    'numero_identification' => $bovin->numero_identification,
+                    'sexe' => $bovin->sexe,
+                    'date_naissance' => $bovin->date_naissance,
+                    'age' => $bovin->age,
+                    'race' => $bovin->race?->nom,
+                    'parent' => $bovin->parent,
+                    'image' => $bovin->image
+                        ? asset('storage/' . $bovin->image)
+                        : null,
+                ];
+            });
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'current_page' => $bovins->currentPage(),
+                'last_page' => $bovins->lastPage(),
+                'per_page' => $bovins->perPage(),
+                'total' => $bovins->total(),
+            ], 200);
+        } catch (Exception $e) {
+            Log::error('Erreur recherche bovins API: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la recherche des bovins.'
+            ], 500);
         }
     }
 }

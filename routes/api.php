@@ -29,6 +29,7 @@ Route::middleware('auth:api')->prefix('fermes')->group(function () {
 // Bovins protégés
 Route::middleware('auth:api')->prefix('bovins')->group(function () {
     Route::post('/', [BovinController::class, 'store'])->name('api.bovins.store');
+    Route::get('fermes/{fermeId}/bovins/search', [BovinController::class, 'search']);
     // Route::get('/{bovinId}/vaccinations', [VaccinationController::class, 'index'])->name('api.bovins.vaccinations.index');
     // Route::post('/{bovinId}/vaccinations', [VaccinationController::class, 'store'])->name('api.bovins.vaccinations.store');
     // Route::get('/{bovinId}/traitements', [TraitementController::class, 'index'])->name('api.bovins.traitements.index');

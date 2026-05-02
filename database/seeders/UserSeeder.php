@@ -12,7 +12,6 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $users = [
-
             [
                 'nom' => 'SEYI',
                 'prenom' => 'VANVANHOSSOU',
