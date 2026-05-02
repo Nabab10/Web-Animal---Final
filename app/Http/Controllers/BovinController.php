@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
 
 
 class BovinController extends Controller
@@ -37,88 +38,103 @@ class BovinController extends Controller
     }
 
 
-    public function update(Request $request, $id)
-    {
-        try {
-            $bovin = Bovin::findOrFail($id);
-            $user = $request->user();
+   public function update(Request $request, $id)
+{
+    try {
+        $bovin = Bovin::findOrFail($id);
+        $user = $request->user();
 
-            $validated = $request->validate([
-                'nom' => [
-                    'nullable',
-                    'string',
-                    'max:255',
-                    Rule::unique('bovins')
-                        ->where(fn($query) => $query->where('ferme_id', $bovin->ferme_id))
-                        ->ignore($bovin->id),
-                ],
-                'parent_id' => 'nullable|exists:bovins,id',
-                'sexe' => 'required|in:M,F',
-                'race_id' => 'required|exists:races,id',
-                'date_naissance' => 'nullable|date',
-            ], [
-                'nom.string' => 'Le nom doit être une chaîne de caractères.',
-                'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
-                'nom.unique' => 'Ce bovin existe déjà dans cette ferme.',
+        $validated = $request->validate([
+            'nom' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('bovins')
+                    ->where(fn($query) => $query->where('ferme_id', $bovin->ferme_id))
+                    ->ignore($bovin->id),
+            ],
+            'parent_id' => 'nullable|exists:bovins,id',
+            'sexe' => 'required|in:M,F',
+            'race_id' => 'required|exists:races,id',
+            'date_naissance' => 'nullable|date',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'remove_image' => 'nullable|in:0,1',
+        ], [
+            'nom.string' => 'Le nom doit être une chaîne de caractères.',
+            'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
+            'nom.unique' => 'Ce bovin existe déjà dans cette ferme.',
 
-                'parent_id.exists' => 'Le parent sélectionné est invalide.',
+            'parent_id.exists' => 'Le parent sélectionné est invalide.',
 
-                'sexe.required' => 'Le sexe est requis.',
-                'sexe.in' => 'Le sexe doit être M ou F.',
+            'sexe.required' => 'Le sexe est requis.',
+            'sexe.in' => 'Le sexe doit être M ou F.',
 
-                'race.required' => 'La race est requise.',
-                'race.string' => 'La race doit être une chaîne de caractères.',
-                'race.max' => 'La race ne doit pas dépasser 255 caractères.',
+            'race_id.required' => 'La race est requise.',
+            'race_id.exists' => 'La race sélectionnée est invalide.',
 
-                'date_naissance.date' => 'La date de naissance est invalide.',
-            ]);
+            'date_naissance.date' => 'La date de naissance est invalide.',
+        ]);
 
-            $bovin->update($validated);
+        /* =========================
+        || SUPPRESSION IMAGE
+        ========================= */
+        if ($request->remove_image == 1) {
 
-            UserLog::create([
-                'user_id' => $user->id,
-                'action' => 'modification_bovin',
-                'created_at' => now()
-            ]);
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Bovin mis à jour avec succès'
-                ]);
-            }
-            return redirect()->back()->with('success', 'Bovin mis à jour avec succès.');
-        } catch (ValidationException $e) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => collect($e->errors())
-                        ->flatten()
-                        ->first(),
-                    'errors' => $e->errors()
-                ], 422);
-            }
-            return redirect()->back()
-                ->withErrors($e->errors())
-                ->withInput();
-        } catch (Exception $e) {
-            Log::error('Erreur update bovin', [
-                'user_id' => $request->user()?->id,
-                'bovin_id' => $id,
-                'message' => $e->getMessage(),
-            ]);
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Une erreur est survenue lors de la mise à jour'
-                ], 500);
+            if ($bovin->image && Storage::disk('public')->exists($bovin->image)) {
+                Storage::disk('public')->delete($bovin->image);
             }
 
-            return redirect()->back()
-                ->with('error', 'Une erreur est survenue.');
+            $validated['image'] = null;
         }
+
+        /* =========================
+        || UPLOAD IMAGE
+        ========================= */
+        if ($request->hasFile('image')) {
+
+            if ($bovin->image && Storage::disk('public')->exists($bovin->image)) {
+                Storage::disk('public')->delete($bovin->image);
+            }
+
+            $path = $request->file('image')->store('bovins', 'public');
+            $validated['image'] = $path;
+        }
+
+        $bovin->update($validated);
+
+        UserLog::create([
+            'user_id' => $user->id,
+            'action' => 'modification_bovin',
+            'created_at' => now()
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Bovin mis à jour avec succès'
+        ]);
+
+    } catch (ValidationException $e) {
+
+        return response()->json([
+            'success' => false,
+            'message' => collect($e->errors())->flatten()->first(),
+            'errors' => $e->errors()
+        ], 422);
+
+    } catch (Exception $e) {
+
+        Log::error('Erreur update bovin', [
+            'user_id' => $request->user()?->id,
+            'bovin_id' => $id,
+            'message' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Une erreur est survenue lors de la mise à jour'
+        ], 500);
     }
+}
 
     public function download($id)
 {

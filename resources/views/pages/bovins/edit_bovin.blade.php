@@ -107,6 +107,38 @@
                             id="date_naissance">
                     </div>
 
+                    <!-- IMAGE -->
+                <div class="d-flex flex-column mb-7 fv-row">
+                    <label class="form-label fw-semibold">Image du bovin</label>
+
+                    <div class="position-relative d-inline-block mb-3">
+
+                        <!-- IMAGE -->
+                        <img id="preview_image"
+                            src=""
+                            class="rounded-circle"
+                            style="width:80px; height:80px; object-fit:cover; display:none;">
+
+                        <!-- BOUTON SUPPRIMER -->
+                        <button type="button"
+                                id="remove_image_btn"
+                                class="btn btn-sm btn-icon btn-danger position-absolute top-0 start-100 translate-middle"
+                                style="display:none;">
+                            ✕
+                        </button>
+
+                    </div>
+
+                    <input type="file"
+                        class="form-control form-control-solid"
+                        name="image"
+                        accept="image/*"
+                        id="image_input">
+
+                    <!-- FLAG SUPPRESSION -->
+                    <input type="hidden" name="remove_image" id="remove_image" value="0">
+                </div>
+
                     <!-- ACTIONS -->
                     <div class="text-center pt-15">
 

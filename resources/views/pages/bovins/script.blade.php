@@ -1,35 +1,86 @@
 <script>
-    $(document).ready(function () {
+   $(document).ready(function () {
 
-    // OUVERTURE MODAL (compatible pagination)
+    /* =========================
+    || OUVERTURE MODAL
+    ========================= */
     $(document).on('click', '[data-bs-target="#editBovinModal"]', function () {
 
         let button = $(this);
-
         let id = button.data('id');
 
         $('#bovin_id').val(id);
         $('#nom').val(button.data('nom') || '');
         $('#parent_id').val(button.data('parent_id') || '');
-        $('#sexe')
-    .val(button.data('sexe') || '')
-    .trigger('change');
+        $('#sexe').val(button.data('sexe') || '').trigger('change');
         $('#race_id').val(button.data('race-id')).trigger('change');
-        
         $('#numero').val(button.data('numero') || '');
         $('#date_naissance').val(button.data('date_naissance') || '');
 
-        // update action dynamique
-        $('#kt_modal_new_card_form').attr('action', `/bovins/${id}`);
+        /* RESET FLAG SUPPRESSION */
+        $('#remove_image').val(0);
 
+        /* IMAGE PREVIEW */
+        let image = button.data('image');
+
+        if (image) {
+            $('#preview_image')
+                .attr('src', '/storage/' + image)
+                .show();
+
+            $('#remove_image_btn').show();
+        } else {
+            $('#preview_image').hide();
+            $('#remove_image_btn').hide();
+        }
+
+        /* ACTION FORM */
+        $('#kt_modal_new_card_form').attr('action', `/bovins/${id}`);
     });
 
 
-    // SUBMIT AJAX
+    /* =========================
+    || PREVIEW IMAGE NOUVELLE
+    ========================= */
+    $(document).on('change', '#image_input', function (e) {
+
+        let file = e.target.files[0];
+
+        if (file) {
+            let reader = new FileReader();
+
+            reader.onload = function (e) {
+                $('#preview_image')
+                    .attr('src', e.target.result)
+                    .show();
+
+                $('#remove_image_btn').show();
+                $('#remove_image').val(0);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    });
+
+
+    /* =========================
+    || SUPPRESSION IMAGE (X)
+    ========================= */
+    $(document).on('click', '#remove_image_btn', function () {
+
+        $('#preview_image').hide();
+        $('#image_input').val('');
+        $('#remove_image').val(1);
+        $(this).hide();
+    });
+
+
+    /* =========================
+    || SUBMIT AJAX
+    ========================= */
     $('#kt_modal_new_card_form').on('submit', function (e) {
         e.preventDefault();
 
-        let form = $(this);
         let id = $('#bovin_id').val();
 
         let submitBtn = $('#kt_modal_new_card_submit');
@@ -53,6 +104,7 @@
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                 'X-Requested-With': 'XMLHttpRequest'
             },
+
             success: function (data) {
 
                 if (data.success) {
@@ -62,7 +114,7 @@
                     Swal.fire({
                         icon: 'success',
                         title: 'Succès',
-                        text: data.message || "Succès",
+                        text: data.message,
                         toast: true,
                         position: 'top-end',
                         timer: 2500,
@@ -70,22 +122,18 @@
                     });
 
                     setTimeout(() => location.reload(), 800);
-
                 } else {
                     Swal.fire({
                         icon: 'error',
                         title: 'Erreur',
-                        text: data.message || "Erreur inconnue"
+                        text: data.message
                     });
                 }
             },
+
             error: function (xhr) {
 
-                let message = "Erreur serveur";
-
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    message = xhr.responseJSON.message;
-                }
+                let message = xhr.responseJSON?.message || "Erreur serveur";
 
                 Swal.fire({
                     icon: 'error',
@@ -97,6 +145,7 @@
                     showConfirmButton: false
                 });
             },
+
             complete: function () {
                 submitBtn.prop('disabled', false).html(originalText);
             }

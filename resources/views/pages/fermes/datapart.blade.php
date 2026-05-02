@@ -2,6 +2,7 @@
     <table class="table align-middle table-row-dashed fs-6 gy-5">
         <thead>
             <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                <th>Image</th>
                 <th>Nom</th>
                 <th>Nom du parent</th>
                 <th>Sexe</th>
@@ -15,7 +16,24 @@
         <tbody class="text-gray-600 fw-semibold">
             @forelse ($bovins as $bovin)
                 <tr>
-                    <td class="fw-bold text-gray-800">{{ $bovin->nom }}</td>
+                    <td>
+    <div class="symbol symbol-45px">
+        @if($bovin->image)
+            <img src="{{ asset('storage/' . $bovin->image) }}"
+                 class="rounded-circle"
+                 style="object-fit: cover;">
+        @else
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-secondary text-dark fw-bold"
+                 style="width:45px; height:45px;">
+                {{ strtoupper(substr($bovin->nom, 0, 1)) }}
+            </div>
+        @endif
+    </div>
+</td>
+
+<td class="fw-bold text-gray-800">
+    {{ $bovin->nom }}
+</td>
                     <td class="fw-bold text-gray-800">{{ $bovin->parent?->nom ?? '—' }}</td>
                     <td>
                         <span class="badge {{ $bovin->sexe === 'M' ? 'badge-light-primary' : 'badge-light-danger' }}">
@@ -58,6 +76,7 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#editBovinModal"
                                 data-id="{{ $bovin->id }}"
+                                data-image="{{ $bovin->image }}"
                                 data-nom="{{ $bovin->nom }}"
                                 data-parent_id="{{ $bovin->parent_id }}"
                                 data-sexe="{{ $bovin->sexe }}"
