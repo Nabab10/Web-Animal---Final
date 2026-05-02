@@ -45,11 +45,11 @@
                                                 @csrf
                                                 <!--begin::Heading-->
                                                 <div class="text-center mb-10">
-                                                    <!--begin::Title-->
+                                                    {{-- <!--begin::Title-->
                                                     <h1 class="text-gray-900 fw-bolder mb-3">
                                                         Mot de passe oublié ?
                                                     </h1>
-                                                    <!--end::Title-->
+                                                    <!--end::Title--> --}}
 
                                                     <!--begin::Link-->
                                                     <div class="text-gray-500 fw-semibold fs-6">

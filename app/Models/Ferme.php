@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ferme extends Model
 {
@@ -16,10 +17,22 @@ class Ferme extends Model
      */
     protected $fillable = [
         'nom',
+        'numero_identification',
+        'ville',
+        'image',
+        'commune',
+        'departement',
         'latitude',
         'longitude',
+        'statut',
         'user_id',
     ];
+
+ 
+    public function getRouteKeyName()
+    {
+        return 'numero_identification';
+    }
 
     /**
      * The "type" of the primary key ID.
@@ -42,4 +55,19 @@ class Ferme extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /**
+     * Une ferme possède plusieurs bovins.
+     */
+    public function bovins(): HasMany
+    {
+        return $this->hasMany(Bovin::class);
+    }
+
+    protected static function booted()
+{
+    static::addGlobalScope('actif', function ($query) {
+        $query->where('statut', 1);
+    });
+}
 }

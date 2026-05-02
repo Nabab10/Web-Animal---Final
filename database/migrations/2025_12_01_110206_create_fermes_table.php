@@ -11,10 +11,16 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('fermes', function (Blueprint $table) {
-             $table->bigIncrements('id');
+            $table->bigIncrements('id');
             $table->string('nom');
+            $table->string('numero_identification', 20)->unique();
+            $table->string('ville')->nullable();
+            $table->string('commune')->nullable();
+            $table->string('image')->nullable();
+            $table->string('departement')->nullable();
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
+            $table->boolean('statut')->default(1)->after('user_id');
             $table->bigInteger('user_id');
             $table->foreign('user_id')
                   ->references('id')
@@ -29,6 +35,8 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('fermes');
+        Schema::table('fermes', function (Blueprint $table) {
+            $table->dropColumn('statut');
+        });
     }
 };

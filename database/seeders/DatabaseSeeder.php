@@ -17,8 +17,21 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
+            PermissionSeeder::class,
             UserSeeder::class,
-            FermeSeeder::class
+            // FermeSeeder::class,
+            RaceSeeder::class,
+            // BovinSeeder::class
+            // SanitaireSeeder::class,
+            // VaccinationSeeder::class,
+            // TraitementSeeder::class,
+            // PerformancesSeeder::class,
+            // EtatCorporelSeeder::class,
+            // PoidsAnimalSeeder::class,
+            // ProductionLaitSeeder::class,
+            // ReproductionSeeder::class,
+            //  GestationSeeder::class,
+            //  VelageSeeder::class,
         ]);
     }
 }

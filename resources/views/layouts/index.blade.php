@@ -7,10 +7,23 @@
 	<meta name="keywords" content="NFC, Plateforme de suivi des bovins" />
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta charset="utf-8">
+
+
 	<link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
 	<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css">
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="{{ asset('plugins/custom/apexcharts/apexcharts.bundle.js') }}"></script>
+	
+	<!-- Bootstrap Icons -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+ <meta name="csrf-token" content="{{ csrf_token() }}">
+
+	@yield('scripts')
+
 </head>
 
 <body id="kt_body"
@@ -74,56 +87,115 @@
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
 								<span class="menu-link">
 									<span class="menu-icon">
-										<i class="bi bi-archive fs-3"></i>
-									</span>
-									<span class="menu-title">Accès Rapide</span>
-									<span class="menu-arrow"></span>
-								</span>
-								<div class="menu-sub menu-sub-accordion menu-active-bg">
-									<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
-										<span class="menu-link">
-											<span class="menu-bullet">
-												<span class="bullet bullet-dot"></span>
-											</span>
-											<span class="menu-title">Profile</span>
-											<span class="menu-arrow"></span>
-										</span>
-										<div class="menu-sub menu-sub-accordion menu-active-bg">
-											<div class="menu-item">
-												<a class="menu-link"
-													href="../../demo13/dist/pages/profile/overview.html">
-													<span class="menu-bullet">
-														<span class="bullet bullet-dot"></span>
-													</span>
-													<span class="menu-title">Overview</span>
-												</a>
-											</div>
-
-										</div>
-									</div>
-
-								</div>
-							</div>
-							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
-								<span class="menu-link">
-									<span class="menu-icon">
 										<i class="bi bi-person fs-2"></i>
 									</span>
-									<span class="menu-title">Account</span>
+									<span class="menu-title">Accueil</span>
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
 									<div class="menu-item">
-										<a class="menu-link" href="../../demo13/dist/account/overview.html">
+										<a class="menu-link" href="{{ route('home') }}">
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
-											<span class="menu-title">Overview</span>
+											<span class="menu-title">Gestion des fermes</span>
 										</a>
 									</div>
 
 								</div>
 							</div>
+
+							{{-- <div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+								<span class="menu-link">
+									<span class="menu-icon">
+										<i class="bi bi-person fs-2"></i>
+									</span>
+									<span class="menu-title">Accès Rapide</span>
+									<span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('pages.sanitaires.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Suivi sanitaire</span>
+										</a>
+									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('pages.performances.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Performances zootechniques</span>
+										</a>
+									</div>
+									<div class="menu-item">
+										<a class="menu-link" href="{{ route('donnees.index') }}">
+											<span class="menu-bullet">
+												<span class="bullet bullet-dot"></span>
+											</span>
+											<span class="menu-title">Données environnementales</span>
+										</a>
+									</div>
+									@unless(Auth::user()?->hasRole(['fermier', 'technicien']))
+										<div class="menu-item">
+											<a class="menu-link" href="#">
+												<span class="menu-bullet">
+													<span class="bullet bullet-dot"></span>
+												</span>
+												<span class="menu-title">Qualité & Validation des données</span>
+											</a>
+										</div>
+									@endunless
+								</div>
+							</div> --}}
+
+							@can('admin.access')
+								<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+									<span class="menu-link">
+										<span class="menu-icon">
+											<i class="bi bi-person fs-2"></i>
+										</span>
+										<span class="menu-title">Administration</span>
+										<span class="menu-arrow"></span>
+									</span>
+									<div class="menu-sub menu-sub-accordion menu-active-bg">
+										@can('roles.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('roles.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Gestion des roles</span>
+												</a>
+											</div>
+										@endcan
+										@can('users.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('users.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Gestion des utilisateurs</span>
+												</a>
+											</div>
+										@endcan
+										@can('logs.view')
+											<div class="menu-item">
+												<a class="menu-link" href="{{ route('pages.logs.index') }}">
+													<span class="menu-bullet">
+														<span class="bullet bullet-dot"></span>
+													</span>
+													<span class="menu-title">Logs</span>
+												</a>
+											</div>
+										@endcan
+									</div>
+								</div>
+							@endcan
+
+
 						</div>
 						<!--end::Menu-->
 					</div>
@@ -144,13 +216,6 @@
 							</div>
 						</div>
 						<!--end::Aside mobile toggle-->
-						<!--begin::Mobile logo-->
-						{{-- <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
-							<a href="../../demo13/dist/index.html" class="d-lg-none">
-								<img alt="Logo" src="assets/media/logos/logo-demo13-compact.svg" class="h-25px" />
-							</a>
-						</div> --}}
-						<!--end::Mobile logo-->
 						@include('components.header')
 					</div>
 					<!--end::Container-->
@@ -167,6 +232,14 @@
 						<!--end::Container-->
 					</div>
 					<!--end::Toolbar-->
+
+					<div class="container-xxl" id="kt_content_container">
+
+						@yield('content')
+					</div>
+					<!--end::Container-->
+
+
 
 				</div>
 				<!--end::Content-->
@@ -190,6 +263,9 @@
 		<!--end::Svg Icon-->
 	</div>
 
+	<!-- jQuery - DOIT ÊTRE CHARGÉ EN PREMIER -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 	<script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
 	<script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
 
@@ -205,8 +281,6 @@
 	<script src="{{ asset('assets/js/custom/modals/upgrade-plan.js') }}"></script>
 	<!--end::Page Custom Javascript-->
 
-	<!-- jQuery -->
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<!-- SweetAlert2 -->
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 

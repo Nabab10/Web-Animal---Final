@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Mouvement extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'bovin_id',
+        'nom',
+        'date',
+        'description',
+    ];
+
+    protected $casts = [
+        'date' => 'date',
+    ];
+
+    public function bovin()
+    {
+        return $this->belongsTo(Bovin::class);
+    }
+}
+

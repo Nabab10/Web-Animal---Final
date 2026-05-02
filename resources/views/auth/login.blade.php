@@ -77,8 +77,8 @@
                                     <!--begin::Label-->
                                     <label class="form-label fw-bolder text-dark fs-6 mb-0">Mot de passe</label>
                                     <!--end::Label-->
-                                    <a href="{{ route('forgot.password') }}"
-                                        class="link-primary fs-6 fw-bolder">Mot de passe oublié ?</a>
+                                    {{-- <a href="{{ route('forgot.password') }}"
+                                        class="link-primary fs-6 fw-bolder">Mot de passe oublié ?</a> --}}
                                 </div>
                                 <!--end::Wrapper-->
                                 <!--begin::Input wrapper-->
