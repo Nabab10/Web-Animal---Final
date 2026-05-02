@@ -112,6 +112,7 @@
         </div>
     </div>
 </div>
+@include('pages.fermes.delete_ferme', ['ferme' => $ferme])
 
     @empty
         <div class="col-12">

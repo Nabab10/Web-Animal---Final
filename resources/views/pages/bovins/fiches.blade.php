@@ -71,8 +71,20 @@
     </tr>
 </table>
 
+<div class="section-title">1. IMAGE DU BOVIN</div>
+<table class="table">
+    <tr>
+        
+       <td class="value" style="text-align:center;">
+    <img src="{{ public_path('storage/' . $bovin->image) }}"
+         style="width:350px; height:auto; border:1px solid #000;">
+</td>
+    </tr>
+    
+</table>
+
 <!-- SECTION 1 -->
-<div class="section-title">1. IDENTIFICATION DU BOVIN</div>
+<div class="section-title">2. IDENTIFICATION DU BOVIN</div>
 
 <table class="table">
     <tr>
@@ -106,7 +118,7 @@
 </table>
 
 <!-- SECTION 2 -->
-<div class="section-title">2. INFORMATIONS FERME</div>
+<div class="section-title">3. INFORMATIONS FERME</div>
 
 <table class="table">
     <tr>

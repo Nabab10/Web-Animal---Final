@@ -22,8 +22,18 @@
                     @csrf
                     @method('DELETE')
 
-                    <button class="btn btn-danger">
-                        Oui, supprimer
+                    <button type="submit"
+                            class="btn btn-danger indicator" 
+                            id="confirmDeleteFerme">
+                        
+                        <span class="indicator-label">
+                            Oui, supprimer
+                        </span>
+
+                        <span class="indicator-progress">
+                            Suppression...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
                     </button>
                 </form>
             </div>
