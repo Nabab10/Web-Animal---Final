@@ -75,15 +75,12 @@ class BovinController extends Controller
             'remove_image.in' => 'La valeur de suppression d’image est invalide.',
         ]);
 
-        /* =========================
-        || SUPPRESSION IMAGE
-        ========================= */
+
         if ($request->remove_image == 1) {
 
             if ($bovin->image && Storage::disk('public')->exists($bovin->image)) {
                 Storage::disk('public')->delete($bovin->image);
             }
-
             $validated['image'] = null;
         }
 

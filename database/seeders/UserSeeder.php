@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
                 'password' => 'password123',
                 'role' => 'fermier',
             ],
-            // 6 fermiers
+          
             [
                 'nom' => 'Akpo',
                 'prenom' => 'Jean',

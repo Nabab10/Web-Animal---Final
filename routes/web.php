@@ -17,12 +17,17 @@ use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\VaccinationController;
 use App\Http\Controllers\PerformancesController;
 use App\Http\Controllers\DonneesController;
+use App\Http\Controllers\PrivacyController;
 /*
 |--------------------------------------------------------------------------
 | Routes NON AUTHENTIFIÉES
 |--------------------------------------------------------------------------
 */
+
+
+
 Route::middleware('guest')->group(function () {
+
 
     Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
@@ -66,6 +71,9 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
+    // Routes de confidentialité (accessibles sans authentification)
+    Route::get('/privacy', [PrivacyController::class, 'index'])->name('privacy.index');
+    Route::get('/privacy/children', [PrivacyController::class, 'children'])->name('privacy.children');
     // Fermes
     Route::get('/accueil', [FermeController::class, 'index'])->name('home');
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
@@ -143,12 +151,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/donnees/{id}', [DonneesController::class, 'show'])
         ->name('donnees.show');
 
-        
- Route::fallback(function () {
-    return response()->view('errors.404', [], 404);
+
+    Route::fallback(function () {
+        return response()->view('errors.404', [], 404);
+    });
 });
-});
-
-
-
-
