@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
+    "content-hash": "1d14cb0942d8007c970510d10167ca01",
+=======
     "content-hash": "92cd80b26aafce88e87c682837defe06",
+>>>>>>> f19d81be528381d274f2fd624459d145707d81cd
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",
@@ -5095,6 +5099,8 @@
             "time": "2025-09-04T20:59:21+00:00"
         },
         {
+<<<<<<< HEAD
+=======
             "name": "sabberworm/php-css-parser",
             "version": "v8.9.0",
             "source": {
@@ -5161,6 +5167,7 @@
             "time": "2025-07-11T13:20:48+00:00"
         },
         {
+>>>>>>> f19d81be528381d274f2fd624459d145707d81cd
             "name": "spatie/laravel-permission",
             "version": "6.24.0",
             "source": {

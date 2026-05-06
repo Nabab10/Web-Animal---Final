@@ -90,6 +90,20 @@
                                 {{ number_format((float) ($bovin->ferme?->longitude ?? 0), 4) }}
                             </span>
                         </div>
+                        <div class="text-gray-700 mt-2">
+    @if($bovin->image)
+        <img 
+            src="{{ asset('storage/' . $bovin->image) }}"
+            alt="Image du bovin"
+            class="img-fluid rounded shadow-sm"
+            style="max-height: 220px; object-fit: cover; width: 100%;"
+        >
+    @else
+        <div class="text-muted text-center py-3 ">
+            Aucune image disponible
+        </div>
+    @endif
+</div>
                     </div>
                 </div>
             </div>

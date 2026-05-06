@@ -95,5 +95,41 @@
     })(jQuery);
 
    //Suppression
-   
+   $(document).on('submit', 'form[action*="fermes.destroy"]', function (e) {
+    e.preventDefault();
+
+    const form = $(this);
+    const url = form.attr('action');
+    const modal = form.closest('.modal');
+    const $btn = form.find('button[type="submit"]');
+
+    $.ajax({
+        url: url,
+        method: 'POST',
+        data: form.serialize(),
+
+        beforeSend: function () {
+            $btn.attr('data-kt-indicator', 'on');
+            $btn.prop('disabled', true);
+        },
+
+        success: function () {
+            modal.modal('hide');
+
+            const searchVal = $('#bovinsearchInput').val().trim();
+            if (typeof fetchData === 'function') {
+                fetchData(searchVal.length >= 2 ? searchVal : '');
+            }
+        },
+
+        error: function () {
+            alert("Erreur lors de la suppression");
+        },
+
+        complete: function () {
+            $btn.removeAttr('data-kt-indicator');
+            $btn.prop('disabled', false);
+        }
+    });
+});
 </script>
