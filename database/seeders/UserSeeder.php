@@ -99,7 +99,7 @@ aizoscholastique@gmail.com',
                 'nom' => 'DOSSA',
                 'prenom' => 'Hyppolyte',
                 'telephone' => '0167173511',
-                'email' => 'dolhip@yahoo.com',
+                'email' => 'lhdossa@gmail.com',
                 'password' => 'dossa#2024Safe',
                 'role' => 'fermier',
             ],
@@ -128,12 +128,12 @@ aizoscholastique@gmail.com',
                 'role' => 'fermier',
             ],
             [
-                
+
                 'nom' => 'SEYI',
                 'prenom' => 'VANVANHOSSOU',
                 'telephone' => '0100000001',
-                'email' => 'seyi.vanvanhossou@uni-giessen.de',
-                'password' => 'Bovin@2024!Secure',
+                'email' => 'vansedric@gmail.com',
+                'password' => 'van@2024!Secure',
                 'role' => 'fermier',
             ]
         ];
