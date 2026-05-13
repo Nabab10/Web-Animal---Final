@@ -98,7 +98,7 @@
 											<span class="menu-bullet">
 												<span class="bullet bullet-dot"></span>
 											</span>
-											<span class="menu-title">Gestion des fermes</span>
+											<span class="menu-title">Gestion des troupeaux</span>
 										</a>
 									</div>
 

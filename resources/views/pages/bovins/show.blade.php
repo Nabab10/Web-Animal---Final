@@ -91,18 +91,18 @@
                             </span>
                         </div>
                         <div class="text-gray-700 mt-2">
-    @if($bovin->image)
-        <img 
-            src="{{ asset('storage/' . $bovin->image) }}"
+    @forelse($bovin->images as $img)
+        <img
+            src="{{ asset('storage/' . $img->chemin) }}"
             alt="Image du bovin"
-            class="img-fluid rounded shadow-sm"
+            class="img-fluid rounded shadow-sm mb-2"
             style="max-height: 220px; object-fit: cover; width: 100%;"
         >
-    @else
+    @empty
         <div class="text-muted text-center py-3 ">
             Aucune image disponible
         </div>
-    @endif
+    @endforelse
 </div>
                     </div>
                 </div>

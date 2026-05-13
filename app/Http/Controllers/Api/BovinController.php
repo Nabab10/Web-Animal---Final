@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bovin;
+use App\Models\BovinImage;
 use App\Models\Ferme;
 use Carbon\Carbon;
 use Exception;
@@ -27,11 +28,13 @@ class BovinController extends Controller
                 });
             }
 
-            $bovins = $query->with(['parent', 'race'])
+            $bovins = $query->with(['parent', 'race', 'images'])
                 ->orderByDesc('created_at')
                 ->paginate($request->input('per_page', 10));
 
             $data = $bovins->getCollection()->transform(function ($bovin) {
+                $urls = $bovin->images->map(fn ($img) => asset('storage/' . $img->chemin))->values()->all();
+
                 return [
                     'id' => $bovin->id,
                     'nom' => $bovin->nom,
@@ -41,9 +44,8 @@ class BovinController extends Controller
                     'age' => $bovin->age,
                     'race' => $bovin->race?->nom,
                     'parent' => $bovin->parent,
-                    'image' => $bovin->image
-                        ? asset('storage/' . $bovin->image)
-                        : null,
+                    'images' => $urls,
+                    'image' => $urls[0] ?? null,
 
                 ];
             });
@@ -68,7 +70,7 @@ class BovinController extends Controller
 
     public function store(Request $request)
     {
-
+ 
         $request->validate([
             'numero_identification' => 'required|string|max:255|unique:bovins,numero_identification',
             'nom' => 'nullable|string|max:255',
@@ -77,7 +79,8 @@ class BovinController extends Controller
             'date_naissance' => 'required|date|before_or_equal:today',
             'ferme_id' => 'required|exists:fermes,id',
             'parent_id' => 'nullable|exists:bovins,id',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'images' => 'nullable|array|max:' . BovinImage::MAX_PAR_BOVIN,
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:' . BovinImage::MAX_TAILLE_KO,
         ], [
             'numero_identification.required' => 'Le numéro d’identification est obligatoire.',
             'numero_identification.string' => 'Le numéro d’identification doit être une chaîne de caractères.',
@@ -95,18 +98,15 @@ class BovinController extends Controller
             'ferme_id.required' => 'La ferme est obligatoire.',
             'ferme_id.exists' => 'La ferme sélectionnée est invalide.',
             'parent_id.exists' => 'Le parent sélectionné est invalide.',
-            'image.image' => 'Le fichier doit être une image.',
-            'image.mimes' => 'L’image doit être au format JPG, JPEG ou PNG.',
-            'image.max' => 'L’image ne doit pas dépasser 5 Mo.',
+            'images.array' => 'Les images doivent être une liste.',
+            'images.max' => 'Vous ne pouvez pas envoyer plus de ' . BovinImage::MAX_PAR_BOVIN . ' images.',
+            'images.*.image' => 'Chaque fichier doit être une image.',
+            'images.*.mimes' => 'Chaque image doit être au format JPG, JPEG, PNG ou WEBP.',
+            'images.*.max' => 'Chaque image ne doit pas dépasser 5 Mo.',
         ]);
 
         try {
             DB::beginTransaction();
-            $imagePath = null;
-            if ($request->hasFile('image')) {
-                $file = $request->file('image');
-                $imagePath = $file->store('bovins', 'public');
-            }
             $user = $request->user();
             $ferme = Ferme::find($request->input('ferme_id'));
 
@@ -137,8 +137,18 @@ class BovinController extends Controller
                 'sexe' => $sexeFormatted,
                 'date_naissance' => $dateNaissance,
                 'age' => (int) $dateNaissance->diffInDays(Carbon::now()),
-                'image' => $imagePath,
             ]);
+
+            $uploadFiles = array_values(array_filter($request->file('images', []) ?: []));
+            $order = 0;
+            foreach ($uploadFiles as $file) {
+                $path = $file->store('bovins', 'public');
+                BovinImage::create([
+                    'bovin_id' => $bovin->id,
+                    'chemin' => $path,
+                    'sort_order' => $order++,
+                ]);
+            }
             UserLog::create([
                 'user_id' => $user->id,
                 'action' => 'ajout_bovin',
@@ -161,7 +171,7 @@ class BovinController extends Controller
             $search = $request->input('search');
 
             $query = Bovin::where('ferme_id', $fermeId)
-                ->with(['parent', 'race']);
+                ->with(['parent', 'race', 'images']);
 
             if (!$canViewAll) {
                 $query->whereHas('ferme', function ($q) use ($user) {
@@ -182,6 +192,8 @@ class BovinController extends Controller
                 ->orderByDesc('created_at')
                 ->paginate($request->input('per_page', 10));
             $data = $bovins->getCollection()->transform(function ($bovin) {
+                $urls = $bovin->images->map(fn ($img) => asset('storage/' . $img->chemin))->values()->all();
+
                 return [
                     'id' => $bovin->id,
                     'nom' => $bovin->nom,
@@ -191,9 +203,8 @@ class BovinController extends Controller
                     'age' => $bovin->age,
                     'race' => $bovin->race?->nom,
                     'parent' => $bovin->parent,
-                    'image' => $bovin->image
-                        ? asset('storage/' . $bovin->image)
-                        : null,
+                    'images' => $urls,
+                    'image' => $urls[0] ?? null,
                 ];
             });
             return response()->json([

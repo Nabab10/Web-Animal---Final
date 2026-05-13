@@ -125,7 +125,7 @@ class FermeController extends Controller
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
 
-        $query = Bovin::with('parent')
+        $query = Bovin::with(['parent', 'images'])
             ->where('ferme_id', $ferme->id);
 
 
@@ -181,8 +181,6 @@ class FermeController extends Controller
             'pieVieSeries',
         ));
     }
-
-
 
     public function destroy(Request $request, Ferme $ferme)
     {

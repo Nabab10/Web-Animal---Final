@@ -1,6 +1,38 @@
 <script>
    $(document).ready(function () {
 
+    const MAX_IMAGES = 5;
+
+    function parseImagesAttr(button) {
+        let raw = button.attr('data-images');
+        if (!raw) {
+            return [];
+        }
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function renderExistingImages(images) {
+        let $c = $('#existing_images_container');
+        $c.empty();
+        images.forEach(function (item) {
+            let id = item.id;
+            let url = item.url;
+            let block = $(
+                '<div class="border rounded p-2 text-center" style="width:100px;">' +
+                '<img src="' + url + '" class="rounded mb-2" style="width:72px;height:72px;object-fit:cover;">' +
+                '<div class="form-check form-check-custom form-check-solid d-flex justify-content-center">' +
+                '<input class="form-check-input" type="checkbox" name="remove_image_ids[]" value="' + id + '" id="rm_img_' + id + '">' +
+                '<label class="form-check-label ms-1 fs-9" for="rm_img_' + id + '">Suppr.</label>' +
+                '</div></div>'
+            );
+            $c.append(block);
+        });
+    }
+
     /* =========================
     || OUVERTURE MODAL
     ========================= */
@@ -17,61 +49,13 @@
         $('#numero').val(button.data('numero') || '');
         $('#date_naissance').val(button.data('date_naissance') || '');
 
-        /* RESET FLAG SUPPRESSION */
-        $('#remove_image').val(0);
+        $('#images_input').val('');
 
-        /* IMAGE PREVIEW */
-        let image = button.data('image');
-
-        if (image) {
-            $('#preview_image')
-                .attr('src', '/storage/' + image)
-                .show();
-
-            $('#remove_image_btn').show();
-        } else {
-            $('#preview_image').hide();
-            $('#remove_image_btn').hide();
-        }
+        let images = parseImagesAttr(button);
+        renderExistingImages(images);
 
         /* ACTION FORM */
         $('#kt_modal_new_card_form').attr('action', `/bovins/${id}`);
-    });
-
-
-    /* =========================
-    || PREVIEW IMAGE NOUVELLE
-    ========================= */
-    $(document).on('change', '#image_input', function (e) {
-
-        let file = e.target.files[0];
-
-        if (file) {
-            let reader = new FileReader();
-
-            reader.onload = function (e) {
-                $('#preview_image')
-                    .attr('src', e.target.result)
-                    .show();
-
-                $('#remove_image_btn').show();
-                $('#remove_image').val(0);
-            };
-
-            reader.readAsDataURL(file);
-        }
-    });
-
-
-    /* =========================
-    || SUPPRESSION IMAGE (X)
-    ========================= */
-    $(document).on('click', '#remove_image_btn', function () {
-
-        $('#preview_image').hide();
-        $('#image_input').val('');
-        $('#remove_image').val(1);
-        $(this).hide();
     });
 
 
@@ -85,6 +69,22 @@
 
         let submitBtn = $('#kt_modal_new_card_submit');
         let originalText = submitBtn.html();
+
+        let kept = $('#existing_images_container input[name="remove_image_ids[]"]:not(:checked)').length;
+        let files = $('#images_input')[0].files ? $('#images_input')[0].files.length : 0;
+
+        if (kept + files > MAX_IMAGES) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Limite d’images',
+                text: 'Un bovin ne peut avoir que ' + MAX_IMAGES + ' images au maximum. Cochez des images à supprimer ou choisissez moins de fichiers.',
+                toast: true,
+                position: 'top-end',
+                timer: 4000,
+                showConfirmButton: false
+            });
+            return;
+        }
 
         submitBtn.prop('disabled', true).html(`
             <span class="spinner-border spinner-border-sm me-2"></span>

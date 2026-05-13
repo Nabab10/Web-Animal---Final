@@ -1,6 +1,6 @@
 <div class="modal fade" id="editBovinModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
     data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered mw-450px">
+    <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Modifier un bovin</h2>
@@ -107,36 +107,20 @@
                             id="date_naissance">
                     </div>
 
-                    <!-- IMAGE -->
+                    <!-- IMAGES (max 5, 5 Mo chacune) -->
                 <div class="d-flex flex-column mb-7 fv-row">
-                    <label class="form-label fw-semibold">Image du bovin</label>
+                    <label class="form-label fw-semibold">Images du bovin</label>
+                    <p class="text-muted fs-7 mb-3">Jusqu'à 5 images, 5 Mo maximum par fichier (jpg, jpeg, png, webp).</p>
 
-                    <div class="position-relative d-inline-block mb-3">
-
-                        <!-- IMAGE -->
-                        <img id="preview_image"
-                            src=""
-                            class="rounded-circle"
-                            style="width:80px; height:80px; object-fit:cover; display:none;">
-
-                        <!-- BOUTON SUPPRIMER -->
-                        <button type="button"
-                                id="remove_image_btn"
-                                class="btn btn-sm btn-icon btn-danger position-absolute top-0 start-100 translate-middle"
-                                style="display:none;">
-                            ✕
-                        </button>
-
-                    </div>
+                    <div id="existing_images_container" class="d-flex flex-wrap gap-3 mb-3"></div>
 
                     <input type="file"
                         class="form-control form-control-solid"
-                        name="image"
+                        name="images[]"
                         accept="image/*"
-                        id="image_input">
+                        id="images_input"
+                        multiple>
 
-                    <!-- FLAG SUPPRESSION -->
-                    <input type="hidden" name="remove_image" id="remove_image" value="0">
                 </div>
 
                     <!-- ACTIONS -->

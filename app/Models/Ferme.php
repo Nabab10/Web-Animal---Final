@@ -26,6 +26,7 @@ class Ferme extends Model
         'longitude',
         'statut',
         'user_id',
+        'gestionnaire_id',
     ];
 
  
@@ -54,6 +55,14 @@ class Ferme extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the gestionnaire that manages the ferme.
+     */
+    public function gestionnaire()
+    {
+        return $this->belongsTo(User::class, 'gestionnaire_id');
     }
 
     /**

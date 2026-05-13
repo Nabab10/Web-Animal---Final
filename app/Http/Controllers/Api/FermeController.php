@@ -26,6 +26,7 @@ class FermeController extends Controller
             'departement' => 'required|string|max:255',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'gestionnaire_id' => 'nullable|exists:users,id',
         ]);
         try {
             DB::beginTransaction();
@@ -43,6 +44,7 @@ class FermeController extends Controller
                 'longitude' => (float) $request->input('longitude'),
                 'image' => $imagePath,
                 'user_id' => $request->user()->id,
+                'gestionnaire_id' => $request->input('gestionnaire_id'),
                 'numero_identification' => $this->generateNumeroIdentification(),
             ]);
             $user = $request->user();
@@ -75,9 +77,14 @@ class FermeController extends Controller
                 ->orderByDesc('created_at');
 
             if ($canViewAll) {
-                $query->with('user:id,nom,prenom,email,telephone');
+                $query->with(['user:id,nom,prenom,email,telephone', 'gestionnaire:id,nom,prenom,email,telephone']);
             } else {
-                $query->where('user_id', $user->id);
+              
+                $query->where(function($q) use ($user) {
+                    $q->where('user_id', $user->id)
+                      ->orWhere('gestionnaire_id', $user->id);
+                });
+                $query->with(['user:id,nom,prenom,email,telephone', 'gestionnaire:id,nom,prenom,email,telephone']);
             }
             $fermes = $query->get()->map(function ($ferme) {
 
@@ -119,7 +126,6 @@ class FermeController extends Controller
 
     public function update(Request $request, $id)
     {
-       
         $request->validate([
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'nom' => 'required|string|max:255',
@@ -128,6 +134,7 @@ class FermeController extends Controller
             'departement' => 'required|string|max:255',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'gestionnaire_id' => 'nullable|exists:users,id',
         ], [
             'nom.string' => 'Le nom doit être une chaîne de caractères.',
             'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
@@ -163,7 +170,7 @@ class FermeController extends Controller
                     'message' => 'Ferme non trouvée.'
                 ], 404);
             }
-            $ferme->fill($request->only(['nom', 'commune', 'ville', 'departement']));
+            $ferme->fill($request->only(['nom', 'commune', 'ville', 'departement', 'gestionnaire_id']));
             if ($request->has('latitude') && $request->has('longitude')) {
                 $ferme->latitude = (float) $request->input('latitude');
                 $ferme->longitude = (float) $request->input('longitude');
@@ -176,6 +183,14 @@ class FermeController extends Controller
                 $path = $file->store('fermes', 'public');
                 $ferme->image = $path;
             }
+            if ($request->boolean('remove_image')) {
+                Log::info("bool");
+                if ($ferme->image && Storage::disk('public')->exists($ferme->image)) {
+                    Storage::disk('public')->delete($ferme->image);
+                }
+                $ferme->image = null;
+            }
+            
             $ferme->save();
             UserLog::create([
                 'user_id' => $user->id,

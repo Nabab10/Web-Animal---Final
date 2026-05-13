@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\BovinImage;
 use App\Models\Race;
 use App\Models\Bovin;
 use App\Models\UserLog;
@@ -21,7 +22,7 @@ class BovinController extends Controller
         if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
             abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
         }
-        $bovin->load(['ferme.user']);
+        $bovin->load(['ferme.user', 'images']);
 
         if ($user->can('bovins.view-own') && !$user->can('bovins.view')) {
             if ((int) ($bovin->ferme?->user_id) !== (int) $user->id) {
@@ -33,7 +34,7 @@ class BovinController extends Controller
     }
     public function details($id)
     {
-        $bovin = bovin::with(['sanitaires', 'vaccinations', 'traitements'])->findOrFail($id);
+        $bovin = Bovin::with(['sanitaires', 'vaccinations', 'traitements'])->findOrFail($id);
         return view('pages.bovins.details', compact('bovin'));
     }
 
@@ -43,6 +44,9 @@ class BovinController extends Controller
     try {
         $bovin = Bovin::findOrFail($id);
         $user = $request->user();
+
+        $maxImages = BovinImage::MAX_PAR_BOVIN;
+        $maxKo = BovinImage::MAX_TAILLE_KO;
 
         $validated = $request->validate([
             'nom' => [
@@ -57,8 +61,10 @@ class BovinController extends Controller
             'sexe' => 'required|in:M,F',
             'race_id' => 'required|exists:races,id',
             'date_naissance' => 'nullable|date',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'remove_image' => 'nullable|in:0,1',
+            'images' => 'nullable|array|max:' . $maxImages,
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:' . $maxKo,
+            'remove_image_ids' => 'nullable|array',
+            'remove_image_ids.*' => 'integer|exists:bovin_images,id',
         ], [
             'nom.string' => 'Le nom doit être une chaîne de caractères.',
             'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
@@ -69,34 +75,63 @@ class BovinController extends Controller
             'race_id.required' => 'La race est requise.',
             'race_id.exists' => 'La race sélectionnée est invalide.',
             'date_naissance.date' => 'La date de naissance est invalide.',
-            'image.image' => 'Le fichier doit être une image.',
-            'image.mimes' => 'L’image doit être au format jpg, jpeg, png ou webp.',
-            'image.max' => 'L’image ne doit pas dépasser 2 Mo.',
-            'remove_image.in' => 'La valeur de suppression d’image est invalide.',
+            'images.array' => 'Les images doivent être transmises sous forme de liste.',
+            'images.max' => 'Vous ne pouvez pas envoyer plus de ' . $maxImages . ' fichiers à la fois.',
+            'images.*.image' => 'Chaque fichier doit être une image.',
+            'images.*.mimes' => 'Les images doivent être au format jpg, jpeg, png ou webp.',
+            'images.*.max' => 'Chaque image ne doit pas dépasser 5 Mo.',
+            'remove_image_ids.*.exists' => 'Une image à supprimer est invalide.',
         ]);
 
+        $removeIds = collect($request->input('remove_image_ids', []))
+            ->filter(fn($id) => $id !== null && $id !== '')
+            ->map(fn($id) => (int) $id)
+            ->unique()
+            ->values();
 
-        if ($request->remove_image == 1) {
-
-            if ($bovin->image && Storage::disk('public')->exists($bovin->image)) {
-                Storage::disk('public')->delete($bovin->image);
+        if ($removeIds->isNotEmpty()) {
+            $foreign = BovinImage::whereIn('id', $removeIds)
+                ->where('bovin_id', '!=', $bovin->id)
+                ->exists();
+            if ($foreign) {
+                throw ValidationException::withMessages([
+                    'remove_image_ids' => ['Certaines images ne correspondent pas à ce bovin.'],
+                ]);
             }
-            $validated['image'] = null;
         }
 
-        /* =========================
-        || UPLOAD IMAGE
-        ========================= */
-        if ($request->hasFile('image')) {
-
-            if ($bovin->image && Storage::disk('public')->exists($bovin->image)) {
-                Storage::disk('public')->delete($bovin->image);
-            }
-
-            $path = $request->file('image')->store('bovins', 'public');
-            $validated['image'] = $path;
+        $uploadFiles = array_values(array_filter($request->file('images', []) ?: []));
+        $currentCount = $bovin->images()->count();
+        $afterRemove = max(0, $currentCount - $removeIds->count());
+        if ($afterRemove + count($uploadFiles) > $maxImages) {
+            throw ValidationException::withMessages([
+                'images' => ['Un bovin ne peut avoir que ' . $maxImages . ' images au maximum (5 Mo chacune).'],
+            ]);
         }
 
+        foreach ($removeIds as $imgId) {
+            $img = BovinImage::where('bovin_id', $bovin->id)->where('id', $imgId)->first();
+            if (!$img) {
+                continue;
+            }
+            if ($img->chemin && Storage::disk('public')->exists($img->chemin)) {
+                Storage::disk('public')->delete($img->chemin);
+            }
+            $img->delete();
+        }
+
+        $nextOrder = (int) $bovin->images()->max('sort_order');
+        foreach ($uploadFiles as $file) {
+            $path = $file->store('bovins', 'public');
+            $nextOrder++;
+            BovinImage::create([
+                'bovin_id' => $bovin->id,
+                'chemin' => $path,
+                'sort_order' => $nextOrder,
+            ]);
+        }
+
+        unset($validated['images'], $validated['remove_image_ids']);
         $bovin->update($validated);
 
         UserLog::create([
@@ -135,7 +170,7 @@ class BovinController extends Controller
 
     public function download($id)
 {
-    $bovin = Bovin::with(['ferme.user', 'race', 'parent'])->findOrFail($id);
+    $bovin = Bovin::with(['ferme.user', 'race', 'parent', 'images'])->findOrFail($id);
 
     $pdf = Pdf::loadView('pages.bovins.fiches', compact('bovin'));
 

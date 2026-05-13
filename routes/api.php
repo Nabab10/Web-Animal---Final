@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FermeController;
 use App\Http\Controllers\Api\BovinController;
+use App\Http\Controllers\Api\UserController;
 
 
 // Auth publiques
@@ -15,6 +16,11 @@ Route::post('/resend-code', [AuthController::class, 'resendCode'])->name('api.au
 Route::middleware('auth:api')->prefix('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
     Route::get('/me', [AuthController::class, 'me'])->name('api.auth.me');
+});
+
+// Utilisateurs protégés
+Route::middleware('auth:api')->prefix('users')->group(function () {
+    Route::get('/', [UserController::class, 'index'])->name('api.users.index');
 });
 
 // Fermes protégées

@@ -71,13 +71,16 @@
     </tr>
 </table>
 
-<div class="section-title">1. IMAGE DU BOVIN</div>
+<div class="section-title">1. IMAGES DU BOVIN</div>
 <table class="table">
     <tr>
-        
        <td class="value" style="text-align:center;">
-    <img src="{{ public_path('storage/' . $bovin->image) }}"
-         style="width:350px; height:auto; border:1px solid #000;">
+    @forelse($bovin->images as $img)
+    <img src="{{ public_path('storage/' . $img->chemin) }}"
+         style="max-width:350px; height:auto; border:1px solid #000; margin-bottom:8px; display:block; margin-left:auto; margin-right:auto;">
+    @empty
+    <span>Aucune image</span>
+    @endforelse
 </td>
     </tr>
     

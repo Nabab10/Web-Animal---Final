@@ -20,19 +20,22 @@ return new class extends Migration {
             $table->string('departement')->nullable();
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
-            $table->boolean('statut')->default(1)->after('user_id');
+            $table->boolean('statut')->default(1);
             $table->bigInteger('user_id');
+            $table->bigInteger('gestionnaire_id')->nullable();
             $table->foreign('user_id')
                   ->references('id')
                   ->on('users')
                   ->onDelete('cascade');
+            $table->foreign('gestionnaire_id')
+                  ->references('id')
+                  ->on('users')
+                  ->onDelete('set null');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+  
     public function down(): void
     {
         Schema::table('fermes', function (Blueprint $table) {

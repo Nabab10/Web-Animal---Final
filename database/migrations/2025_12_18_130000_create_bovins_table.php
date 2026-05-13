@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('bovins', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('image')->nullable();
             $table->unsignedBigInteger('ferme_id');
             $table->unsignedBigInteger('parent_id')->nullable();
             $table->unsignedBigInteger('race_id')->nullable();

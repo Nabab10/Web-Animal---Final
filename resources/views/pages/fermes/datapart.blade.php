@@ -18,8 +18,9 @@
                 <tr>
                     <td>
     <div class="symbol symbol-45px">
-        @if($bovin->image)
-            <img src="{{ asset('storage/' . $bovin->image) }}"
+        @php $thumb = $bovin->images->first(); @endphp
+        @if($thumb)
+            <img src="{{ asset('storage/' . $thumb->chemin) }}"
                  class="rounded-circle"
                  style="object-fit: cover;">
         @else
@@ -76,7 +77,7 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#editBovinModal"
                                 data-id="{{ $bovin->id }}"
-                                data-image="{{ $bovin->image }}"
+                                data-images="{{ htmlspecialchars(json_encode($bovin->images->map(fn ($img) => ['id' => $img->id, 'url' => asset('storage/' . $img->chemin)])->values()->all()), ENT_QUOTES, 'UTF-8') }}"
                                 data-nom="{{ $bovin->nom }}"
                                 data-parent_id="{{ $bovin->parent_id }}"
                                 data-sexe="{{ $bovin->sexe }}"

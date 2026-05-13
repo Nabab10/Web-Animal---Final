@@ -19,6 +19,7 @@ class UserSeeder extends Seeder
                 'email' => 'supportit@delcomgroup-tech.com',
                 'password' => 'IT@Support#2024!',
                 'role' => 'admin',
+                
             ],
             [
                 'nom' => 'Gille',
