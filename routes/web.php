@@ -78,7 +78,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/accueil', [FermeController::class, 'index'])->name('home');
     Route::get('/fermes', [FermeController::class, 'index'])->name('fermes.index');
     Route::get('/fermes/{ferme}', [FermeController::class, 'show'])->name('fermes.show');
-    Route::post('/fermes/export', [FermeController::class, 'export'])->name('fermes.export');
     Route::delete('/fermes/{ferme}', [FermeController::class, 'destroy'])->name('fermes.destroy');
 
     // Bovins
@@ -90,7 +89,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{id}', [UserControlleur::class, 'show'])->name('users.show');
     Route::delete('/users/{id}', [UserControlleur::class, 'destroy'])->name('users.destroy');
 
-    //Gestion des roles et permissions
+    //Gestion des rôles et permissions
     Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
     Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.update-permissions');
     Route::get('/roles/{roles}', [RoleController::class, 'show'])->name('roles.show');

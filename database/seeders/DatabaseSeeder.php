@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PermissionSeeder::class,
             UserSeeder::class,
-            FermeSeeder::class,
             RaceSeeder::class,
             //  BovinSeeder::class
             // SanitaireSeeder::class,
@@ -32,6 +31,7 @@ class DatabaseSeeder extends Seeder
             // ReproductionSeeder::class,
             //  GestationSeeder::class,
             //  VelageSeeder::class,
+               // FermeSeeder::class,
         ]);
     }
 }

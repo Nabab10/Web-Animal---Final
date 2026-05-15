@@ -2,39 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Bovin;
-use App\Models\Ferme;
-use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel; // Pour Excel
-use Barryvdh\DomPDF\Facade\Pdf;       // Pour PDF
 use App\Exports\FermesExport;
+use App\Models\Ferme;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FermeExportController extends Controller
 {
     public function export(Request $request)
-{
-    $request->validate([
-        'format' => 'required|in:excel,pdf',
-    ]);
+    {
+        $user = $request->user();
+        if (!$user || !$user->can('fermes.export')) {
+            abort(403, "Vous n'avez pas la permission d'exporter les fermes.");
+        }
 
-    // Récupérer les fermes avec relations
-    $fermes = Ferme::with('user')
-        ->withCount('bovins')
-        ->get();
-
-    if ($request->format === 'excel') {
-        return Excel::download(new FermesExport($fermes), 'fermes.xlsx');
-    }
-
-    if ($request->format === 'pdf') {
-        $pdf = Pdf::loadView('exports.fermes_pdf', [
-            'fermes' => $fermes
+        $request->validate([
+            'format' => 'required|in:excel,pdf',
         ]);
 
-        return $pdf->download('fermes.pdf');
+        $fermes = Ferme::with('user')
+            ->withCount('bovins')
+            ->accessibleBy($user)
+            ->get();
+
+        if ($request->format === 'excel') {
+            return Excel::download(new FermesExport($fermes), 'fermes.xlsx');
+        }
+
+        if ($request->format === 'pdf') {
+            $pdf = Pdf::loadView('exports.fermes_pdf', [
+                'fermes' => $fermes,
+            ]);
+
+            return $pdf->download('fermes.pdf');
+        }
+
+        return back()->with('error', 'Format non supporte.');
     }
-
-    return back()->with('error', 'Format non supporté.');
-}
-
 }

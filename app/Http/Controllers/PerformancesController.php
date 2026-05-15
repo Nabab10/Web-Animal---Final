@@ -26,12 +26,8 @@ class PerformancesController extends Controller
 
         $query = Ferme::with('user')
             ->withCount('bovins')
+            ->accessibleBy($user)
             ->orderByDesc('created_at');
-
-        // Voir seulement ses fermes
-        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
-            $query->where('user_id', $user->id);
-        }
 
         // Recherche
         if ($search) {
@@ -70,6 +66,14 @@ class PerformancesController extends Controller
 
     public function showBovins(Request $request, Ferme $ferme)
 {
+    $user = $request->user();
+    if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
+        abort(403, "Vous n'avez pas la permission de voir les performances.");
+    }
+    if (!$user->canAccessFerme($ferme)) {
+        abort(403, 'Vous ne pouvez acceder qu\'aux fermes qui vous sont autorisees.');
+    }
+
     $search = trim($request->input('search'));
     if (strlen($search) < 2) {
         $search = null;
@@ -103,8 +107,16 @@ class PerformancesController extends Controller
 }
 
 
-public function showPerformances(Bovin $bovin)
+public function showPerformances(Request $request, Bovin $bovin)
 {
+    $user = $request->user();
+    if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
+        abort(403, "Vous n'avez pas la permission de voir les bovins.");
+    }
+    if (!$user->canAccessBovin($bovin)) {
+        abort(403, 'Vous ne pouvez acceder qu\'aux bovins de vos fermes autorisees.');
+    }
+
     $bovin->load([
         'ferme.user',
         'poids_animals',

@@ -24,17 +24,22 @@ class BovinController extends Controller
         }
         $bovin->load(['ferme.user', 'images']);
 
-        if ($user->can('bovins.view-own') && !$user->can('bovins.view')) {
-            if ((int) ($bovin->ferme?->user_id) !== (int) $user->id) {
-                abort(403, 'Vous ne pouvez voir que les bovins de vos fermes.');
-            }
+        if (!$user->canAccessBovin($bovin)) {
+            abort(403, 'Vous ne pouvez voir que les bovins de vos fermes autorisees.');
         }
         $races = Race::all();
         return view('pages.bovins.show', compact('bovin', 'races'));
     }
-    public function details($id)
+    public function details(Request $request, $id)
     {
         $bovin = Bovin::with(['sanitaires', 'vaccinations', 'traitements'])->findOrFail($id);
+        $user = $request->user();
+        if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
+            abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
+        }
+        if (!$user->canAccessBovin($bovin)) {
+            abort(403, 'Vous ne pouvez voir que les bovins de vos fermes autorisees.');
+        }
         return view('pages.bovins.details', compact('bovin'));
     }
 
@@ -44,6 +49,19 @@ class BovinController extends Controller
     try {
         $bovin = Bovin::findOrFail($id);
         $user = $request->user();
+
+        if (!$user || (!$user->can('bovins.update') && !$user->can('bovins.update-own'))) {
+            return response()->json([
+                'success' => false,
+                'message' => "Vous n'avez pas la permission de modifier ce bovin.",
+            ], 403);
+        }
+        if (!$user->canAccessBovin($bovin)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Vous ne pouvez modifier que les bovins de vos fermes autorisees.',
+            ], 403);
+        }
 
         $maxImages = BovinImage::MAX_PAR_BOVIN;
         $maxKo = BovinImage::MAX_TAILLE_KO;
@@ -168,9 +186,16 @@ class BovinController extends Controller
     }
 }
 
-    public function download($id)
+    public function download(Request $request, $id)
 {
     $bovin = Bovin::with(['ferme.user', 'race', 'parent', 'images'])->findOrFail($id);
+    $user = $request->user();
+    if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
+        abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
+    }
+    if (!$user->canAccessBovin($bovin)) {
+        abort(403, 'Vous ne pouvez voir que les bovins de vos fermes autorisees.');
+    }
 
     $pdf = Pdf::loadView('pages.bovins.fiches', compact('bovin'));
 

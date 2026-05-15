@@ -67,7 +67,7 @@
                             <div class="menu-item px-3">
                                 <a href="{{ route('bovins.show', $bovin->numero_identification) }}" class="menu-link px-3">
                                     <i class="fas fa-eye me-2"></i>
-                                    Voir la fiche technique
+                                    Fiche signalétique
                                 </a>
                             </div>
                             @can('bovins.update')

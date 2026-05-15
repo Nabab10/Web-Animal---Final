@@ -2,10 +2,11 @@
     <thead>
         <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
             <th>Nom</th>
-            <th>Prénoms</th>
-            <th>Rôle</th>
+            <th>Prenoms</th>
+            <th>Role</th>
+            <th>Fermes attribuees</th>
             <th>Email</th>
-            <th>Téléphone</th>
+            <th>Telephone</th>
             <th class="text-end">Actions</th>
         </tr>
     </thead>
@@ -15,6 +16,27 @@
                 <td>{{ $user->nom }}</td>
                 <td>{{ $user->prenom }}</td>
                 <td>{{ $user->getRoleNames()->first() ?? '-' }}</td>
+                <td>
+                    @if ($user->hasRole('technicien'))
+                        @php($assignedFermes = $user->assignedTechnicianFermes)
+                        @if ($assignedFermes->isNotEmpty())
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach ($assignedFermes->take(2) as $ferme)
+                                    <span class="badge badge-light-info">{{ $ferme->nom }}</span>
+                                @endforeach
+                                @if ($assignedFermes->count() > 2)
+                                    <span class="badge badge-light-warning">
+                                        +{{ $assignedFermes->count() - 2 }} autres
+                                    </span>
+                                @endif
+                            </div>
+                        @else
+                            <span class="badge badge-light-danger">Aucune ferme</span>
+                        @endif
+                    @else
+                        <span class="text-muted">-</span>
+                    @endif
+                </td>
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->telephone }}</td>
                 <td class="text-end">
@@ -25,7 +47,6 @@
                             Action
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionMenu{{ $user->id }}">
-                            <!-- Modifier : masqué si c'est soi-même -->
                             @can('users.update')
                                 @if(!$isSelf)
                                     <li>
@@ -36,13 +57,14 @@
                                     </li>
                                 @else
                                     <li>
-                                        <span class="dropdown-item text-muted" title="Vous ne pouvez pas modifier votre propre compte">
-                                            <i class="bi bi-lock me-2"></i> Modifier (vous-même)
+                                        <span class="dropdown-item text-muted"
+                                            title="Vous ne pouvez pas modifier votre propre compte">
+                                            <i class="bi bi-lock me-2"></i> Modifier (vous-meme)
                                         </span>
                                     </li>
                                 @endif
                             @endcan
-                            <!-- Générer un mot de passe : masqué si c'est soi-même -->
+
                             @can('users.update')
                                 @if(!$isSelf)
                                     <li>
@@ -57,17 +79,18 @@
                                                     '{{ addslashes($user->prenom . ' ' . $user->nom) }}',
                                                     '{{ addslashes($user->email) }}'
                                                 )">
-                                                <i class="bi bi-key me-2"></i> Générer un mot de passe
+                                                <i class="bi bi-key me-2"></i> Generer un mot de passe
                                             </button>
                                         </form>
                                     </li>
                                 @endif
                             @endcan
-                            <!-- Supprimer : masqué si c'est soi-même -->
+
                             @can('users.delete')
                                 @if(!$isSelf)
                                     <li>
-                                        <form id="deleteUserForm{{ $user->id }}" method="POST" action="{{ route('users.destroy', $user->id) }}">
+                                        <form id="deleteUserForm{{ $user->id }}" method="POST"
+                                            action="{{ route('users.destroy', $user->id) }}">
                                             @csrf
                                             @method('DELETE')
 
@@ -83,112 +106,32 @@
                             @endcan
                         </ul>
                     </div>
-
-                    @can('users.update')
-                        @if(!$isSelf)
-                        <div class="modal fade" id="editUserModal{{ $user->id }}" tabindex="-1"
-                            aria-labelledby="editUserModalLabel{{ $user->id }}" aria-hidden="true" data-bs-backdrop="static">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <form method="POST" action="{{ route('users.update', $user->id) }}">
-                                        @csrf
-                                        @method('PUT')
-                                        <div class="modal-header">
-                                            <h5 class="modal-title" id="editUserModalLabel{{ $user->id }}">Modifier
-                                                l'utilisateur</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Fermer"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="mb-3">
-                                                <label class="form-label">Nom</label>
-                                                <input type="text" name="nom" class="form-control" value="{{ $user->nom }}"
-                                                    required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label">Prénom</label>
-                                                <input type="text" name="prenom" class="form-control"
-                                                    value="{{ $user->prenom }}" required>
-                                            </div>
-                                            {{-- <div class="mb-3">
-                                                <label class="form-label">Rôle</label>
-                                                <select name="role" class="form-select" required>
-                                                    @foreach(['admin', 'technicien', 'chercheur', 'fermier'] as $role)
-                                                        <option value="{{ $role }}" {{ $user->getRoleNames()->first() == $role ? 'selected' : '' }}>
-                                                            {{ ucfirst($role) }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div> --}}
-                                            <div class="mb-6">
-                                                <label class="required fw-semibold mb-2">Rôle</label>
-
-                                                <select 
-                                                    name="role"
-                                                    class="form-select"
-                                                    data-control="select2"
-                                                    data-placeholder="Choisir un rôle"
-                                                    data-hide-search="true"
-                                                    required
-                                                >
-                                                    @foreach(['admin', 'technicien', 'chercheur', 'fermier'] as $role)
-                                                        <option value="{{ $role }}" {{ $user->getRoleNames()->first() == $role ? 'selected' : '' }}>
-                                                            {{ ucfirst($role) }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label">Email</label>
-                                                <input type="email" name="email" class="form-control" value="{{ $user->email }}"
-                                                    required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label">Téléphone</label>
-                                                <input type="text" name="telephone" class="form-control"
-                                                    value="{{ $user->telephone }}" required>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                                            <button type="submit" class="btn btn-primary">Modifier</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        @endif
-                    @endcan
-
                 </td>
-
             </tr>
+            @can('users.update')
+                @if(!$isSelf)
+                    @include('pages.users.edit')
+                @endif
+            @endcan
         @empty
             <tr>
-                <td colspan="5" class="text-center text-muted">
-                    Aucun utilisateur trouvé
+                <td colspan="7" class="text-center text-muted">
+                    Aucun utilisateur trouve
                 </td>
             </tr>
         @endforelse
     </tbody>
 </table>
 
-<script>
-function confirmResetPassword(userId, userName, userEmail) {
-    Swal.fire({
-        title: 'Générer un nouveau mot de passe ?',
-        html: `Un nouveau mot de passe sera généré et envoyé par mail à :<br><strong>${userName}</strong><br><span class="text-muted">${userEmail}</span>`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#f6c000',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-key me-1"></i> Oui, générer',
-        cancelButtonText: 'Annuler',
-        reverseButtons: true,
-    }).then((result) => {
-        if (result.isConfirmed) {
-            document.getElementById('resetPasswordForm' + userId).submit();
-        }
-    });
-}
-</script>
+<div class="d-flex justify-content-between align-items-center mt-4 px-2">
+    <div class="text-muted fs-7">
+        @if ($users->total() > 0)
+            Affichage de <strong>{{ $users->firstItem() }}</strong>
+            a <strong>{{ $users->lastItem() }}</strong>
+            sur <strong>{{ $users->total() }}</strong> utilisateurs
+        @else
+            Aucun utilisateur trouve
+        @endif
+    </div>
+    <x-pagination :paginator="$users" />
+</div>

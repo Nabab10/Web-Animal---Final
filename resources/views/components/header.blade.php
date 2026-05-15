@@ -9,7 +9,7 @@
             data-kt-drawer-toggle="#kt_header_menu_mobile_toggle" data-kt-swapper="true" data-kt-swapper-mode="prepend"
             data-kt-swapper-parent="{default: '#kt_body', lg: '#kt_header_nav'}">
             <!--begin::Menu-->
-          
+
 
             <!--end::Menu-->
         </div>
@@ -70,7 +70,7 @@
 
                     <div class="separator my-2"></div>
                     <div class="menu-item px-5">
-                        <a href="{{ route('profile.index') }}" id="" class="menu-link px-5">Profile</a>
+                        <a href="{{ route('profile.index') }}" id="" class="menu-link px-5">Profil</a>
                     </div>
 
                     <div class="menu-item px-5" data-kt-menu-trigger="hover" data-kt-menu-placement="left-start">

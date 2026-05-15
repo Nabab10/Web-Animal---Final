@@ -8,7 +8,6 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta charset="utf-8">
 
-
 	<link rel="shortcut icon" href="{{ asset('assets/bovin.png') }}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
 	<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css">
@@ -21,8 +20,8 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
  <meta name="csrf-token" content="{{ csrf_token() }}">
-
 	@yield('scripts')
+	@stack('styles')
 
 </head>
 
@@ -167,7 +166,7 @@
 													<span class="menu-bullet">
 														<span class="bullet bullet-dot"></span>
 													</span>
-													<span class="menu-title">Gestion des roles</span>
+													<span class="menu-title">Gestion des rôles</span>
 												</a>
 											</div>
 										@endcan

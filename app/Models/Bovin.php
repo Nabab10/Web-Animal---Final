@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Sanitaire;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,17 @@ class Bovin extends Model
     public function ferme(): BelongsTo
     {
         return $this->belongsTo(Ferme::class);
+    }
+
+    public function scopeAccessibleBy(Builder $query, ?User $user): Builder
+    {
+        if (!$user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('ferme', function (Builder $fermeQuery) use ($user) {
+            $fermeQuery->accessibleBy($user);
+        });
     }
 
     public function images(): HasMany
@@ -99,7 +111,7 @@ class Bovin extends Model
     {
         return $this->hasMany(Fertilite::class);
     }
-    public function getAgeFormatedAttribute(): ?int
+public function getAgeFormatedAttribute(): ?int
     {
     if (!$this->date_naissance) return null;
 

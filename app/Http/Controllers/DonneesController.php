@@ -29,12 +29,8 @@ class DonneesController extends Controller
 
         $query = Ferme::with('user')
             ->withCount('bovins')
+            ->accessibleBy($user)
             ->orderByDesc('created_at');
-
-        // Voir seulement ses fermes
-        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
-            $query->where('user_id', $user->id);
-        }
 
         // Recherche
         if ($search) {
@@ -69,9 +65,17 @@ class DonneesController extends Controller
        return view('pages.donnees.index', ['fermes' => $paginatedFermes]);
     }
 
-     public function show(int $id, WeatherService $weatherService)
+     public function show(Request $request, int $id, WeatherService $weatherService)
     {
+        $user = $request->user();
+        if (!$user || (!$user->can('fermes.view') && !$user->can('fermes.view-own'))) {
+            abort(403, "Vous n'avez pas la permission de voir les fermes.");
+        }
+
         $ferme = Ferme::findOrFail($id);
+        if (!$user->canAccessFerme($ferme)) {
+            abort(403, 'Vous ne pouvez acceder qu\'aux fermes qui vous sont autorisees.');
+        }
 
         $weather = $weatherService->getCurrentWeather(
             $ferme->latitude,

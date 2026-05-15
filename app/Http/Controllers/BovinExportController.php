@@ -13,12 +13,20 @@ class BovinExportController extends Controller
 {
     public function export(Request $request)
     {
+        $user = $request->user();
+        if (!$user || !$user->can('bovins.export')) {
+            abort(403, "Vous n'avez pas la permission d'exporter les bovins.");
+        }
+
         $request->validate([
             'ferme_id' => 'required|exists:fermes,id',
             'format' => 'required|in:excel,pdf',
         ]);
 
         $ferme = Ferme::findOrFail($request->ferme_id);
+        if (!$user->canAccessFerme($ferme)) {
+            abort(403, 'Vous ne pouvez exporter que les bovins de vos fermes autorisees.');
+        }
         $bovins = Bovin::where('ferme_id', $ferme->id)->orderBy('nom')->get();
 
         if ($request->format === 'excel') {

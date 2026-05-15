@@ -28,14 +28,10 @@ class FermeController extends Controller
         if (strlen($search) < 2) {
             $search = null;
         }
-        $query = Ferme::with('user')
+        $query = Ferme::with(['user', 'gestionnaire', 'techniciens'])
             ->withCount('bovins')
-            ->where('statut', 1)
+            ->accessibleBy($user)
             ->latest();
-
-        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
-            $query->where('user_id', $user->id);
-        }
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nom', 'ILIKE', "%$search%")
@@ -62,10 +58,8 @@ class FermeController extends Controller
             abort(403, 'Vous n\'avez pas la permission de voir les fermes.');
         }
 
-        if ($user->can('fermes.view-own') && !$user->can('fermes.view')) {
-            if ((int) $ferme->user_id !== (int) $user->id) {
-                abort(403, 'Vous ne pouvez voir que vos propres fermes.');
-            }
+        if (!$user->canAccessFerme($ferme)) {
+            abort(403, 'Vous ne pouvez acceder qu\'aux fermes qui vous sont autorisees.');
         }
         $ferme->load(['user']);
         $totalbovins = Bovin::query()->where('ferme_id', $ferme->id)->count();
@@ -190,6 +184,9 @@ class FermeController extends Controller
             if (!$user || !$user->can('fermes.delete')) {
                 abort(403, "Vous n'avez pas la permission.");
             }
+            if (!$user->canAccessFerme($ferme)) {
+                abort(403, 'Vous ne pouvez supprimer que les fermes qui vous sont autorisees.');
+            }
             DB::beginTransaction();
             $ferme->update([
                 'statut' => 0
@@ -294,6 +291,14 @@ class FermeController extends Controller
 
     public function export(Request $request, Ferme $ferme)
     {
+        $user = $request->user();
+        if (!$user || !$user->can('bovins.export')) {
+            abort(403, "Vous n'avez pas la permission d'exporter les bovins.");
+        }
+        if (!$user->canAccessFerme($ferme)) {
+            abort(403, 'Vous ne pouvez exporter que les bovins de vos fermes autorisees.');
+        }
+
         $request->validate([
             'format' => 'required|in:excel,pdf'
         ]);
