@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -20,6 +19,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             UserSeeder::class,
             RaceSeeder::class,
+            ProvenanceSeeder::class,
             //  BovinSeeder::class
             // SanitaireSeeder::class,
             // VaccinationSeeder::class,
@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
             // ReproductionSeeder::class,
             //  GestationSeeder::class,
             //  VelageSeeder::class,
-               // FermeSeeder::class,
+            // FermeSeeder::class,
         ]);
     }
 }

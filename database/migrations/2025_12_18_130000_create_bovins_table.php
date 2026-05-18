@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('bovins', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('ferme_id');
+              $table->unsignedBigInteger('provenance_id');
             $table->unsignedBigInteger('parent_id')->nullable();
             $table->unsignedBigInteger('race_id')->nullable();
             $table->string('nom')->nullable();
@@ -22,6 +23,12 @@ return new class extends Migration
                 ->references('id')
                 ->on('bovins')
                 ->onDelete('set null');
+                
+            $table->foreign('provenance_id')
+                ->references('id')
+                ->on('provenances')
+                ->onDelete('set null');
+                
             $table->foreign('ferme_id')
                 ->references('id')
                 ->on('fermes')

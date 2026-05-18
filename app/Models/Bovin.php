@@ -14,17 +14,18 @@ class Bovin extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'ferme_id',
-        'parent_id',
-        'nom',
-        'sexe',
-        'race_id',
-        'numero_identification',
-        'date_naissance',
+        "ferme_id",
+        "parent_id",
+        "nom",
+        "sexe",
+        "race_id",
+        "numero_identification",
+        "date_naissance",
+        "provenance_id",
     ];
     public function getRouteKeyName()
     {
-        return 'numero_identification';
+        return "numero_identification";
     }
     public function ferme(): BelongsTo
     {
@@ -34,31 +35,40 @@ class Bovin extends Model
     public function scopeAccessibleBy(Builder $query, ?User $user): Builder
     {
         if (!$user) {
-            return $query->whereRaw('1 = 0');
+            return $query->whereRaw("1 = 0");
         }
 
-        return $query->whereHas('ferme', function (Builder $fermeQuery) use ($user) {
+        return $query->whereHas("ferme", function (Builder $fermeQuery) use (
+            $user,
+        ) {
             $fermeQuery->accessibleBy($user);
         });
     }
 
     public function images(): HasMany
     {
-        return $this->hasMany(BovinImage::class)->orderBy('sort_order')->orderBy('id');
+        return $this->hasMany(BovinImage::class)
+            ->orderBy("sort_order")
+            ->orderBy("id");
     }
     public function race()
     {
         return $this->belongsTo(Race::class);
     }
 
+    public function provenance(): BelongsTo
+    {
+        return $this->belongsTo(Provenance::class);
+    }
+
     public function parent()
     {
-        return $this->belongsTo(Bovin::class, 'parent_id');
+        return $this->belongsTo(Bovin::class, "parent_id");
     }
 
     public function enfants()
     {
-        return $this->hasMany(Bovin::class, 'parent_id');
+        return $this->hasMany(Bovin::class, "parent_id");
     }
     public function sanitaires()
     {
@@ -111,13 +121,12 @@ class Bovin extends Model
     {
         return $this->hasMany(Fertilite::class);
     }
-public function getAgeFormatedAttribute(): ?int
+    public function getAgeFormatedAttribute(): ?int
     {
-    if (!$this->date_naissance) return null;
+        if (!$this->date_naissance) {
+            return null;
+        }
 
-    return (int) Carbon::parse($this->date_naissance)
-        ->diffInDays(now());
-}
-
-
+        return (int) Carbon::parse($this->date_naissance)->diffInDays(now());
+    }
 }

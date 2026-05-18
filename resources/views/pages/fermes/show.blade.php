@@ -55,7 +55,14 @@
 
         <div class="card-body py-4">
             <div id="bovins-datapart-container">
-                @include('pages.fermes.datapart', ['bovins' => $bovins])
+                @include('pages.fermes.datapart', [
+                                    'bovins'        => $bovins,
+                                    'pieSexeLabels' => $pieSexeLabels,
+                                    'pieSexeSeries' => $pieSexeSeries,
+                                    'pieRaceLabels' => $pieRaceLabels,
+                                    'pieRaceSeries' => $pieRaceSeries,
+                                    'totalbovins'   => $totalbovins,
+                                ])
             </div>
         </div>
     </div>
@@ -229,6 +236,76 @@
                 makeRadial('#kt_ferme_radial_vie', enVie, totalbovins, '#FFC700', 'En vie');
             }
         });
+
+        // Fonction globale réutilisable pour les donut charts de ferme
+        window.fermeDonutCharts = {};
+
+        window.renderFermeDonut = function (id, series, labels, colors) {
+            var el = document.getElementById(id);
+            if (!el) return;
+
+            // Détruire l'instance existante si elle existe
+            if (window.fermeDonutCharts[id]) {
+                window.fermeDonutCharts[id].destroy();
+                delete window.fermeDonutCharts[id];
+            }
+
+            // Si toutes les valeurs sont à 0, afficher un message
+            var total = series.reduce(function (a, b) { return a + b; }, 0);
+            if (!series.length || total === 0) {
+                el.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted fs-7">Aucune donnée</div>';
+                return;
+            }
+
+            var chart = new ApexCharts(el, {
+                chart: {
+                    type: 'donut',
+                    height: 260,
+                    toolbar: { show: false },
+                },
+                series: series,
+                labels: labels,
+                colors: colors,
+                legend: {
+                    position: 'bottom',
+                    fontSize: '12px',
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function (val) {
+                        return Math.round(val) + '%';
+                    },
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '60%',
+                            labels: {
+                                show: true,
+                                total: {
+                                    show: true,
+                                    label: 'Total',
+                                    fontSize: '14px',
+                                    fontWeight: 600,
+                                    formatter: function (w) {
+                                        return w.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0);
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                stroke: { width: 2 },
+                tooltip: {
+                    y: {
+                        formatter: function (val) { return val + ' bovin(s)'; },
+                    },
+                },
+            });
+
+            chart.render();
+            window.fermeDonutCharts[id] = chart;
+        };
     </script>
 
     <!-- Modal Export Bovins -->
@@ -247,9 +324,9 @@
                             <input type="hidden" name="ferme_id" value="{{ $ferme->id }}">
                             <div class="mb-6">
                         <label class="required fw-semibold mb-2">Format d’export</label>
-                        
-                        <select 
-                            name="format" 
+
+                        <select
+                            name="format"
                             class="form-select form-select-solid"
                             data-control="select2"
                             data-placeholder="Choisir"
