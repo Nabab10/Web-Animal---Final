@@ -133,10 +133,7 @@
     <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 
     <script>
-        console.log('Document ready');
         $(document).ready(function() {
-            console.log('jQuery ready');
-            console.log('Form element:', $('#kt_password_reset_form').length ? 'Found' : 'Not found');
             // Gestion du basculement entre email et téléphone
             $('.login-type-btn').click(function() {
                 const type = $(this).data('type');
@@ -158,11 +155,8 @@
             });
 
             // Validation du formulaire
-            console.log('Attaching submit handler to form');
             $(document).on('submit', '#kt_password_reset_form', function(e) {
-                console.log('Form submitted');
                 e.preventDefault();
-                
                 const submitBtn = $('#kt_password_reset_submit');
                 const submitBtnLabel = submitBtn.find('.indicator-label');
                 const submitBtnProgress = submitBtn.find('.indicator-progress');
@@ -184,7 +178,6 @@
                     data: formData,
                     dataType: 'json',
                     success: function(response) {
-                        console.log('AJAX success:', response);
                         if (response.success) {
                             if (response.redirect) {
                                 window.location.href = response.redirect;
@@ -198,8 +191,6 @@
                             }
                         } else {
                             const errorMessage = response.message || 'Une erreur est survenue. Veuillez réessayer.';
-                            
-                            // Afficher le message d'erreur dans un toast
                             Swal.fire({
                                 toast: true,
                                 position: 'top-end',

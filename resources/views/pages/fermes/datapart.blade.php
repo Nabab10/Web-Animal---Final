@@ -7,6 +7,7 @@
                 <th>Nom du parent</th>
                 <th>Sexe</th>
                 <th>Race</th>
+                <th>Provenance</th>
                 <th>Age (en jours)</th>
                 <th>Numéro d'identification</th>
                 <th class="text-end">Enregistré le</th>
@@ -42,6 +43,7 @@
                         </span>
                     </td>
                     <td class="fw-bold text-gray-800">{{ optional($bovin->race)->nom ?? '-' }}</td>
+                    <td class="fw-bold text-gray-800">{{ optional($bovin->provenance)->nom ?? '-' }}</td>
                     <td class="fw-bold text-gray-800">{{ $bovin->age_formated }}</td>
                     <td class="align-middle">
                         @if($bovin->numero_identification)
@@ -97,7 +99,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center text-muted">Aucun bovin trouvé pour cette ferme.</td>
+                    <td colspan="10" class="text-center text-muted">Aucun bovin trouvé pour cette ferme.</td>
                 </tr>
             @endforelse
         </tbody>
@@ -106,73 +108,5 @@
 <div class="d-flex justify-content-end">
     {{ $bovins->links('pagination.custom') }}
 </div>
-
-{{-- ============================================================
-     STATISTIQUES — Graphiques donut (sexe & race)
-============================================================ --}}
-@php
-    $sexeSeries = $pieSexeSeries ?? [];
-    $sexeLabels = $pieSexeLabels ?? [];
-    $raceSeries = $pieRaceSeries ?? [];
-    $raceLabels = $pieRaceLabels ?? [];
-@endphp
-
-<div class="row g-5 mt-4">
-
-    {{-- Donut : Répartition par sexe --}}
-    <div class="col-lg-6">
-        <div class="card h-100">
-            <div class="card-header border-0 pt-5">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="card-label fw-bold fs-5 mb-1">Répartition par sexe</span>
-                    <span class="text-muted fw-semibold fs-7">
-                        Total : {{ $totalbovins ?? 0 }} bovin(s)
-                    </span>
-                </h3>
-            </div>
-            <div class="card-body pt-3">
-                <div id="ferme-donut-sexe" style="height:260px;"></div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Donut : Répartition par race --}}
-    <div class="col-lg-6">
-        <div class="card h-100">
-            <div class="card-header border-0 pt-5">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="card-label fw-bold fs-5 mb-1">Répartition par race</span>
-                    <span class="text-muted fw-semibold fs-7">
-                        {{ count($raceLabels) }} race(s) présente(s)
-                    </span>
-                </h3>
-            </div>
-            <div class="card-body pt-3">
-                <div id="ferme-donut-race" style="height:260px;"></div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<script>
-(function () {
-    if (typeof ApexCharts === 'undefined' || typeof window.renderFermeDonut !== 'function') return;
-
-    window.renderFermeDonut(
-        'ferme-donut-sexe',
-        @json($sexeSeries),
-        @json($sexeLabels),
-        ['#3E97FF', '#F1416C', '#A1A5B7']
-    );
-
-    window.renderFermeDonut(
-        'ferme-donut-race',
-        @json($raceSeries),
-        @json($raceLabels),
-        ['#50CD89', '#3E97FF', '#FFC700', '#F1416C', '#7239EA', '#009EF7', '#50CDCD', '#A1A5B7']
-    );
-})();
-</script>
 
 @include('pages.bovins.edit_bovin')

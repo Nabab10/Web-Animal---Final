@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FermeController;
 use App\Http\Controllers\Api\BovinController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\ProvenanceController;
 
 
 // Auth publiques
@@ -21,6 +22,11 @@ Route::middleware('auth:api')->prefix('auth')->group(function () {
 // Utilisateurs protégés
 Route::middleware('auth:api')->prefix('users')->group(function () {
     Route::get('/', [UserController::class, 'index'])->name('api.users.index');
+});
+
+// Provenances protégées
+Route::middleware('auth:api')->prefix('provenances')->group(function () {
+    Route::get('/', [ProvenanceController::class, 'index'])->name('api.provenances.index');
 });
 
 // Fermes protégées

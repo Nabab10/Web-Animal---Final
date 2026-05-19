@@ -55,6 +55,20 @@
         .value {
             width: 40%;
         }
+
+        .photo-table td {
+            text-align: center;
+            vertical-align: top;
+        }
+
+        .photo {
+            max-width: 220px;
+            max-height: 160px;
+            width: auto;
+            height: auto;
+            border: 1px solid #000000;
+            margin: 4px;
+        }
     </style>
 </head>
 <body>
@@ -72,16 +86,18 @@
 </table>
 
 <div class="section-title">1. IMAGES DU BOVIN</div>
-<table class="table">
+<table class="table photo-table">
     <tr>
-       <td class="value" style="text-align:center;">
-    @forelse($bovin->images as $img)
-    <img src="{{ public_path('storage/' . $img->chemin) }}"
-         style="max-width:350px; height:auto; border:1px solid #000; margin-bottom:8px; display:block; margin-left:auto; margin-right:auto;">
-    @empty
-    <span>Aucune image</span>
-    @endforelse
-</td>
+        <td>
+            @forelse($bovin->images as $img)
+                @php($imagePath = public_path('storage/' . $img->chemin))
+                @if(file_exists($imagePath))
+                    <img src="file://{{ $imagePath }}" class="photo">
+                @endif
+            @empty
+                <span>Aucune image</span>
+            @endforelse
+        </td>
     </tr>
     
 </table>
@@ -115,13 +131,80 @@
         <td class="value">{{ $bovin->race?->nom ?? '-' }}</td>
     </tr>
     <tr>
+        <td class="label">Provenance</td>
+        <td class="value">{{ $bovin->provenance?->nom ?? '-' }}</td>
+    </tr>
+    <tr>
         <td class="label">Parent</td>
         <td class="value">{{ $bovin->parent?->nom ?? '-' }}</td>
     </tr>
 </table>
 
+@if($bovin->morphologie)
+<div class="section-title">3. MORPHOLOGIE PHYSIQUE</div>
+
+<table class="table">
+    <tr>
+        <td class="label">Couleur de robe</td>
+        <td class="value">{{ $bovin->morphologie->couleur_robe ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Motif de robe</td>
+        <td class="value">{{ $bovin->morphologie->motif_robe ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Couleur de peau</td>
+        <td class="value">{{ $bovin->morphologie->couleur_peau ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Taille</td>
+        <td class="value">{{ $bovin->morphologie->taille_cm ? $bovin->morphologie->taille_cm . ' cm' : '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Longueur</td>
+        <td class="value">{{ $bovin->morphologie->longueur_cm ? $bovin->morphologie->longueur_cm . ' cm' : '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Cornes</td>
+        <td class="value">{{ $bovin->morphologie->presence_cornes ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Taille des cornes</td>
+        <td class="value">{{ $bovin->morphologie->taille_cornes_cm ? $bovin->morphologie->taille_cornes_cm . ' cm' : '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Forme des cornes</td>
+        <td class="value">{{ $bovin->morphologie->forme_cornes ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Bosse</td>
+        <td class="value">{{ $bovin->morphologie->presence_bosse ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Taille de la bosse</td>
+        <td class="value">{{ $bovin->morphologie->taille_bosse ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Forme des oreilles</td>
+        <td class="value">{{ $bovin->morphologie->forme_oreilles ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">État général</td>
+        <td class="value">{{ $bovin->morphologie->etat_general ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Score corporel</td>
+        <td class="value">{{ $bovin->morphologie->score_corporel ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Particularités</td>
+        <td class="value">{{ $bovin->morphologie->particularites ?? '-' }}</td>
+    </tr>
+</table>
+@endif
+
 <!-- SECTION 2 -->
-<div class="section-title">3. INFORMATIONS FERME</div>
+<div class="section-title">{{ $bovin->morphologie ? '4' : '3' }}. INFORMATIONS FERME</div>
 
 <table class="table">
     <tr>

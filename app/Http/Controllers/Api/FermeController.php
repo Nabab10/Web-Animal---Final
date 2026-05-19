@@ -38,15 +38,12 @@ class FermeController extends Controller
             "longitude" => "required|numeric|between:-180,180",
             "gestionnaire_id" => "nullable|exists:users,id",
         ]);
-
         try {
             DB::beginTransaction();
-
             $imagePath = null;
             if ($request->hasFile("image")) {
                 $imagePath = $request->file("image")->store("fermes", "public");
             }
-
             $ferme = Ferme::create([
                 "nom" => $request->input("nom"),
                 "commune" => $request->input("commune"),
@@ -59,14 +56,11 @@ class FermeController extends Controller
                 "gestionnaire_id" => $request->input("gestionnaire_id"),
                 "numero_identification" => $this->generateNumeroIdentification(),
             ]);
-
             UserLog::create([
                 "user_id" => $user->id,
                 "action" => "ajout_ferme: " . $ferme->nom,
             ]);
-
             DB::commit();
-
             return response()->json(
                 [
                     "success" => true,
@@ -78,7 +72,6 @@ class FermeController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             Log::error("Erreur creation ferme API: " . $e->getMessage());
-
             return response()->json(
                 [
                     "success" => false,

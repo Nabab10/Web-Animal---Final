@@ -17,7 +17,6 @@
     </div>
 @endsection
 
-
 @section('content')
     <div class="card mb-6">
         <div class="card-header border-0 pt-6">
@@ -57,297 +56,93 @@
             <div id="bovins-datapart-container">
                 @include('pages.fermes.datapart', [
                                     'bovins'        => $bovins,
-                                    'pieSexeLabels' => $pieSexeLabels,
-                                    'pieSexeSeries' => $pieSexeSeries,
-                                    'pieRaceLabels' => $pieRaceLabels,
-                                    'pieRaceSeries' => $pieRaceSeries,
-                                    'totalbovins'   => $totalbovins,
                                 ])
             </div>
         </div>
     </div>
-
-    {{-- <div class="card mb-6">
-        <div class="card-header border-0 pt-6">
-            <div class="card-title">
-                <h3 class="m-0">Statistiques de la ferme</h3>
-            </div>
+   @include('pages.fermes.export')
+@php
+    $totalStats = max((int) ($totalbovins ?? 0), 1);
+    $topSexeIndex = collect($pieSexeSeries ?? [])->search(max($pieSexeSeries ?? [0]));
+    $topRaceIndex = collect($pieRaceSeries ?? [])->search(max($pieRaceSeries ?? [0]));
+    $topProvenanceIndex = collect($pieProvenanceSeries ?? [])->search(max($pieProvenanceSeries ?? [0]));
+    $topSexeIndex = $topSexeIndex === false ? 0 : $topSexeIndex;
+    $topRaceIndex = $topRaceIndex === false ? 0 : $topRaceIndex;
+    $topProvenanceIndex = $topProvenanceIndex === false ? 0 : $topProvenanceIndex;
+    $topSexeValue = (int) (($pieSexeSeries ?? [])[$topSexeIndex] ?? 0);
+    $topRaceValue = (int) (($pieRaceSeries ?? [])[$topRaceIndex] ?? 0);
+    $topProvenanceValue = (int) (($pieProvenanceSeries ?? [])[$topProvenanceIndex] ?? 0);
+    $topSexePercent = $totalbovins > 0 ? round(($topSexeValue / $totalbovins) * 100) : 0;
+    $topRacePercent = $totalbovins > 0 ? round(($topRaceValue / $totalbovins) * 100) : 0;
+    $topProvenancePercent = $totalbovins > 0 ? round(($topProvenanceValue / $totalbovins) * 100) : 0;
+@endphp
+<div class="row g-5 g-xl-8">
+    <div class="col-xl-4">
+<div class="card bg-light-success card-xl-stretch mb-xl-8">
+    <div class="card-body my-3">
+        <a href="#" class="card-title fw-bold text-success fs-5 mb-3 d-block">
+            Répartition par sexe
+        </a>
+        
+        <div class="py-1">
+            <span class="text-gray-900 fs-1 fw-bold me-2">{{ $topSexePercent }}%</span>
+            
+            <span class="fw-semibold text-muted fs-7">
+                {{ ($pieSexeLabels ?? [])[$topSexeIndex] ?? 'Aucune donnée' }} · {{ $topSexeValue }} bovin(s)
+            </span>
         </div>
-        <div class="card-body">
-            <div class="row g-5 g-xl-8">
-                <!-- Répartition par sexe -->
-                <div class="col-xl-4">
-                    <div class="card card-xl-stretch h-100">
-                        <div class="card-header border-0 py-5">
-                            <h3 class="card-title align-items-start flex-column">
-                                <span class="card-label fw-bold fs-3 mb-1">Répartition par sexe</span>
-                                <span class="text-muted fw-semibold fs-7">Total : {{ $totalbovins ?? 0 }} bovins</span>
-                            </h3>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="primary"
-                                    style="height: 200px;">
-                                    <div id="kt_ferme_radial_sexe" class="w-100 h-100"></div>
-                                </div>
-                            </div>
-                            <div class="pt-5">
-                                <p class="text-center fs-6 mb-0">
-                                    <span class="badge badge-light-primary fs-8">Note:</span>&nbsp;
-                                    Basé sur le champ <code>sexe</code> (M/F)
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- État de santé -->
-                <div class="col-xl-4">
-                    <div class="card card-xl-stretch h-100">
-                        <div class="card-header border-0 py-5">
-                            <h3 class="card-title align-items-start flex-column">
-                                <span class="card-label fw-bold fs-3 mb-1">État de santé</span>
-                                <span class="text-muted fw-semibold fs-7">Malades : {{ $malades ?? 0 }}</span>
-                            </h3>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="success"
-                                    style="height: 200px;">
-                                    <div id="kt_ferme_radial_sante" class="w-100 h-100"></div>
-                                </div>
-                            </div>
-                            <div class="pt-5">
-                                <p class="text-center fs-6 mb-0">
-                                    <span class="badge badge-light-success fs-8">Note:</span>&nbsp;
-                                    @if($malades > 0 || $sains > 0)
-                                    Suivi de l'état de santé des bovins
-                                    @else
-                                    Colonne santé non disponible
-                                    @endif
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Statut de vie -->
-                <div class="col-xl-4">
-                    <div class="card card-xl-stretch h-100">
-                        <div class="card-header border-0 py-5">
-                            <h3 class="card-title align-items-start flex-column">
-                                <span class="card-label fw-bold fs-3 mb-1">Statut de vie</span>
-                                <span class="text-muted fw-semibold fs-7">En vie : {{ ($pieVieSeries[0] ?? 0) }}</span>
-                            </h3>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <div class="grow d-flex align-items-center justify-content-center" style="min-height: 200px;">
-                                <div class="mixed-widget-4-chart w-100" data-kt-chart-color="warning"
-                                    style="height: 200px;">
-                                    <div id="kt_ferme_radial_vie" class="w-100 h-100"></div>
-                                </div>
-                            </div>
-                            <div class="pt-5">
-                                <p class="text-center fs-6 mb-0">
-                                    <span class="badge badge-light-warning fs-8">Note:</span>&nbsp;
-                                    Calculé via <code>date_fin_vie</code> vs date du jour
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="progress h-7px bg-success bg-opacity-50 mt-7">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $topSexePercent }}%" aria-valuenow="{{ $topSexePercent }}" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
-    </div> --}}
+    </div>
+</div>
+    </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (typeof ApexCharts === 'undefined') return;
-
-            // --- Radial Charts ---
-            const makeRadial = (selector, value, total, color, label) => {
-                const target = document.querySelector(selector);
-                if (!target) return;
-
-                const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
-
-                new ApexCharts(target, {
-                    series: [percentage],
-                    chart: {
-                        type: 'radialBar',
-                        height: 200,
-                        width: '100%',
-                        sparkline: { enabled: false }
-                    },
-                    plotOptions: {
-                        radialBar: {
-                            hollow: {
-                                margin: 0,
-                                size: '65%'
-                            },
-                            dataLabels: {
-                                show: true,
-                                name: { show: false },
-                                value: {
-                                    show: true,
-                                    fontSize: '30px',
-                                    fontWeight: 700,
-                                    offsetY: 12,
-                                    formatter: function (val) {
-                                        return val + '%';
-                                    }
-                                }
-                            },
-                            track: {
-                                background: '#E4E6EF',
-                                strokeWidth: '100%'
-                            }
-                        }
-                    },
-                    colors: [color],
-                    stroke: {
-                        lineCap: 'round'
-                    },
-                    labels: [label]
-                }).render();
-            };
-
-            // Calculer les pourcentages pour chaque graphique
-            const totalbovins = {{ $totalbovins ?? 0 }};
-            const pieSexeSeries = @json($pieSexeSeries ?? []);
-            const pieSanteSeries = @json($pieSanteSeries ?? []);
-            const pieVieSeries = @json($pieVieSeries ?? []);
-
-            // Répartition par sexe (pourcentage de mâles)
-            if (pieSexeSeries.length > 0 && totalbovins > 0) {
-                const males = pieSexeSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_sexe', males, totalbovins, '#3E97FF', 'Mâles');
-            }
-
-            // État de santé (pourcentage de sains)
-            if (pieSanteSeries.length > 0 && totalbovins > 0) {
-                const sains = pieSanteSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_sante', sains, totalbovins, '#50CD89', 'Sains');
-            }
-
-            // Statut de vie (pourcentage en vie)
-            if (pieVieSeries.length > 0 && totalbovins > 0) {
-                const enVie = pieVieSeries[0] || 0;
-                makeRadial('#kt_ferme_radial_vie', enVie, totalbovins, '#FFC700', 'En vie');
-            }
-        });
-
-        // Fonction globale réutilisable pour les donut charts de ferme
-        window.fermeDonutCharts = {};
-
-        window.renderFermeDonut = function (id, series, labels, colors) {
-            var el = document.getElementById(id);
-            if (!el) return;
-
-            // Détruire l'instance existante si elle existe
-            if (window.fermeDonutCharts[id]) {
-                window.fermeDonutCharts[id].destroy();
-                delete window.fermeDonutCharts[id];
-            }
-
-            // Si toutes les valeurs sont à 0, afficher un message
-            var total = series.reduce(function (a, b) { return a + b; }, 0);
-            if (!series.length || total === 0) {
-                el.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted fs-7">Aucune donnée</div>';
-                return;
-            }
-
-            var chart = new ApexCharts(el, {
-                chart: {
-                    type: 'donut',
-                    height: 260,
-                    toolbar: { show: false },
-                },
-                series: series,
-                labels: labels,
-                colors: colors,
-                legend: {
-                    position: 'bottom',
-                    fontSize: '12px',
-                },
-                dataLabels: {
-                    enabled: true,
-                    formatter: function (val) {
-                        return Math.round(val) + '%';
-                    },
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '60%',
-                            labels: {
-                                show: true,
-                                total: {
-                                    show: true,
-                                    label: 'Total',
-                                    fontSize: '14px',
-                                    fontWeight: 600,
-                                    formatter: function (w) {
-                                        return w.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0);
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-                stroke: { width: 2 },
-                tooltip: {
-                    y: {
-                        formatter: function (val) { return val + ' bovin(s)'; },
-                    },
-                },
-            });
-
-            chart.render();
-            window.fermeDonutCharts[id] = chart;
-        };
-    </script>
-
-    <!-- Modal Export Bovins -->
-    @can('bovins.export')
-        <div class="modal fade" id="export_bovins" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
-            data-bs-keyboard="false">
-            <div class="modal-dialog modal-dialog-centered mw-500px">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="fw-bold">Exporter les bovins</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                    </div>
-                    <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
-                        <form id="kt_modal_export_bovins_form" action="{{ route('bovins.export') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="ferme_id" value="{{ $ferme->id }}">
-                            <div class="mb-6">
-                        <label class="required fw-semibold mb-2">Format d’export</label>
-
-                        <select
-                            name="format"
-                            class="form-select form-select-solid"
-                            data-control="select2"
-                            data-placeholder="Choisir"
-                            data-hide-search="true"
-                            required
-                        >
-                            <option></option>
-                            <option value="excel">Excel</option>
-                            <option value="pdf">PDF</option>
-                        </select>
-                    </div>
-                            <div class="text-center">
-                                <button type="submit" class="btn btn-primary">Exporter</button>
-                            </div>
-                        </form>
-
-                    </div>
-                </div>
-            </div>
+    <div class="col-xl-4">
+<div class="card bg-light-warning card-xl-stretch mb-xl-8">
+    <div class="card-body my-3">
+        <a href="#" class="card-title fw-bold text-warning fs-5 mb-3 d-block">
+            Répartition par race
+        </a>
+        
+        <div class="py-1">
+            <span class="text-gray-900 fs-1 fw-bold me-2">{{ $topRacePercent }}%</span>
+            
+            <span class="fw-semibold text-muted fs-7">
+                {{ ($pieRaceLabels ?? [])[$topRaceIndex] ?? 'Aucune donnée' }} · {{ $topRaceValue }} bovin(s)
+            </span>
         </div>
-    @endcan
+
+        <div class="progress h-7px bg-warning bg-opacity-50 mt-7">
+            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ $topRacePercent }}%" aria-valuenow="{{ $topRacePercent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+</div>
+    </div>
+
+    <div class="col-xl-4">
+<div class="card bg-light-primary card-xl-stretch mb-5 mb-xl-8">
+    <div class="card-body my-3">
+        <a href="#" class="card-title fw-bold text-primary fs-5 mb-3 d-block">
+            Répartition par provenance
+        </a>
+        
+        <div class="py-1">
+            <span class="text-gray-900 fs-1 fw-bold me-2">{{ $topProvenancePercent }}%</span>
+            
+            <span class="fw-semibold text-muted fs-7">
+                {{ ($pieProvenanceLabels ?? [])[$topProvenanceIndex] ?? 'Aucune donnée' }} · {{ $topProvenanceValue }} bovin(s)
+            </span>
+        </div>
+
+        <div class="progress h-7px bg-primary bg-opacity-50 mt-7">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $topProvenancePercent }}%" aria-valuenow="{{ $topProvenancePercent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
 @endsection
 
 <script>
@@ -356,7 +151,6 @@
         this.submit();
     });
 </script>
-
 @section('scripts')
 @include('pages.fermes.script')
 @endsection

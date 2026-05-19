@@ -16,7 +16,7 @@ class User extends Authenticatable
     use HasFactory;
     use Notifiable;
     use HasRoles;
-
+    protected string $guard_name = 'web';
     protected $fillable = ["nom", "prenom", "email", "telephone", "password"];
 
     protected $hidden = ["password", "remember_token"];

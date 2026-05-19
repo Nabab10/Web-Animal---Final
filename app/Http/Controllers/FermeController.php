@@ -142,7 +142,7 @@ class FermeController extends Controller
         $pieVieLabels = ["En vie", "Fin de vie atteinte"];
         $pieVieSeries = [$enVie, $finVieAtteinte];
 
-        $query = Bovin::with(["parent", "images"])->where(
+        $query = Bovin::with(["parent", "race", "provenance", "images"])->where(
             "ferme_id",
             $ferme->id,
         );
@@ -212,6 +212,31 @@ class FermeController extends Controller
             $pieRaceSeries[] = $noRaceCount;
         }
 
+        $provenanceCounts = Bovin::query()
+            ->where("ferme_id", $ferme->id)
+            ->whereNotNull("provenance_id")
+            ->join("provenances", "bovins.provenance_id", "=", "provenances.id")
+            ->select(
+                "provenances.nom as provenance_nom",
+                DB::raw("count(bovins.id) as total"),
+            )
+            ->groupBy("provenances.nom")
+            ->orderByDesc("total")
+            ->pluck("total", "provenance_nom")
+            ->toArray();
+
+        $noProvenanceCount = Bovin::query()
+            ->where("ferme_id", $ferme->id)
+            ->whereNull("provenance_id")
+            ->count();
+
+        $pieProvenanceLabels = array_keys($provenanceCounts);
+        $pieProvenanceSeries = array_map("intval", array_values($provenanceCounts));
+        if ($noProvenanceCount > 0) {
+            $pieProvenanceLabels[] = "Non renseignée";
+            $pieProvenanceSeries[] = $noProvenanceCount;
+        }
+
         if ($request->ajax()) {
             return response()->json([
                 "datapart" => view("pages.fermes.datapart", [
@@ -243,6 +268,8 @@ class FermeController extends Controller
                 "pieVieSeries",
                 "pieRaceLabels",
                 "pieRaceSeries",
+                "pieProvenanceLabels",
+                "pieProvenanceSeries",
             ),
         );
     }

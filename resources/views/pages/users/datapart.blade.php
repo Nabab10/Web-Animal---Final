@@ -108,11 +108,6 @@
                     </div>
                 </td>
             </tr>
-            @can('users.update')
-                @if(!$isSelf)
-                    @include('pages.users.edit')
-                @endif
-            @endcan
         @empty
             <tr>
                 <td colspan="7" class="text-center text-muted">
@@ -122,6 +117,15 @@
         @endforelse
     </tbody>
 </table>
+
+@foreach($users as $user)
+    @php($isSelf = auth()->id() === $user->id)
+    @can('users.update')
+        @if(!$isSelf)
+            @include('pages.users.edit')
+        @endif
+    @endcan
+@endforeach
 
 <div class="d-flex justify-content-between align-items-center mt-4 px-2">
     <div class="text-muted fs-7">

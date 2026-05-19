@@ -22,7 +22,7 @@ class BovinController extends Controller
         if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
             abort(403, 'Vous n\'avez pas la permission de voir les bovins.');
         }
-        $bovin->load(['ferme.user', 'images']);
+        $bovin->load(['ferme.user', 'race', 'provenance', 'morphologie', 'parent', 'images']);
 
         if (!$user->canAccessBovin($bovin)) {
             abort(403, 'Vous ne pouvez voir que les bovins de vos fermes autorisees.');
@@ -188,7 +188,7 @@ class BovinController extends Controller
 
     public function download(Request $request, $id)
 {
-    $bovin = Bovin::with(['ferme.user', 'race', 'parent', 'images'])->findOrFail($id);
+    $bovin = Bovin::with(['ferme.user', 'race', 'provenance', 'morphologie', 'parent', 'images'])->findOrFail($id);
     $user = $request->user();
     if (!$user || (!$user->can('bovins.view') && !$user->can('bovins.view-own'))) {
         abort(403, 'Vous n\'avez pas la permission de voir les bovins.');

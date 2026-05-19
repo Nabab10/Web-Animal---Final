@@ -109,7 +109,6 @@
         const fermeSelect = form.querySelector('.js-technicien-fermes-select');
         const selectedRole = roleSelect ? String(roleSelect.value || '').trim().toLowerCase() : '';
         const isTechnicien = selectedRole === 'technicien';
-
         if (wrapper) {
             wrapper.classList.toggle('d-none', !isTechnicien);
         }
@@ -150,11 +149,11 @@
     }
 
     function initializeUserForms(context) {
-        initializeUserSelect2(context);
-
         $(context).find('.js-add-user-form, .js-edit-user-form').each(function () {
             toggleTechnicienFermes($(this));
         });
+
+        initializeUserSelect2(context);
     }
 
     function getUsersRoleFilter() {

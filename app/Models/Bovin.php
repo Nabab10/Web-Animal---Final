@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Bovin extends Model
 {
@@ -59,6 +60,11 @@ class Bovin extends Model
     public function provenance(): BelongsTo
     {
         return $this->belongsTo(Provenance::class);
+    }
+
+    public function morphologie(): HasOne
+    {
+        return $this->hasOne(BovinMorphologie::class);
     }
 
     public function parent()

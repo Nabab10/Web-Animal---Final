@@ -156,6 +156,9 @@
                             Race : <span class="bovin-fiche-value">{{ optional($bovin->race)->nom ?? '-' }}</span>
                         </div>
                         <div class="bovin-fiche-row">
+                            Provenance : <span class="bovin-fiche-value">{{ optional($bovin->provenance)->nom ?? '-' }}</span>
+                        </div>
+                        <div class="bovin-fiche-row">
                             Nom du parent : <span class="bovin-fiche-value">{{ $bovin->parent?->nom ?? '—' }}</span>
                         </div>
                     </div>
@@ -175,6 +178,54 @@
                             </span>
                         </div>
                     </div>
+
+                    @if ($bovin->morphologie)
+                        <div class="bg-light rounded bovin-fiche-block mt-4">
+                            <div class="bovin-fiche-section-title">Morphologie physique</div>
+                            <div class="bovin-fiche-row">
+                                Couleur de robe : <span class="bovin-fiche-value">{{ $bovin->morphologie->couleur_robe ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Motif de robe : <span class="bovin-fiche-value">{{ $bovin->morphologie->motif_robe ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Couleur de peau : <span class="bovin-fiche-value">{{ $bovin->morphologie->couleur_peau ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Taille : <span class="bovin-fiche-value">{{ $bovin->morphologie->taille_cm ? $bovin->morphologie->taille_cm . ' cm' : '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Longueur : <span class="bovin-fiche-value">{{ $bovin->morphologie->longueur_cm ? $bovin->morphologie->longueur_cm . ' cm' : '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Cornes : <span class="bovin-fiche-value">{{ $bovin->morphologie->presence_cornes ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Taille des cornes : <span class="bovin-fiche-value">{{ $bovin->morphologie->taille_cornes_cm ? $bovin->morphologie->taille_cornes_cm . ' cm' : '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Forme des cornes : <span class="bovin-fiche-value">{{ $bovin->morphologie->forme_cornes ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Bosse : <span class="bovin-fiche-value">{{ $bovin->morphologie->presence_bosse ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Taille de la bosse : <span class="bovin-fiche-value">{{ $bovin->morphologie->taille_bosse ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Forme des oreilles : <span class="bovin-fiche-value">{{ $bovin->morphologie->forme_oreilles ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                État général : <span class="bovin-fiche-value">{{ $bovin->morphologie->etat_general ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Score corporel : <span class="bovin-fiche-value">{{ $bovin->morphologie->score_corporel ?? '-' }}</span>
+                            </div>
+                            <div class="bovin-fiche-row">
+                                Particularités : <span class="bovin-fiche-value">{{ $bovin->morphologie->particularites ?? '-' }}</span>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Colonne droite : photos --}}
