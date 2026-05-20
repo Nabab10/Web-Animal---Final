@@ -107,21 +107,158 @@
                             id="date_naissance">
                     </div>
 
+                    <!-- MORPHOLOGIE -->
+                    <div class="separator separator-content my-8">
+                        <span class="text-gray-500 fw-semibold">Morphologie</span>
+                    </div>
+
+                    <!-- COULEUR ROBE -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Couleur de la robe</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="couleur_robe" id="couleur_robe" value="">
+                    </div>
+
+                    <!-- MOTIF ROBE -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Motif de la robe</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="motif_robe" id="motif_robe" value="">
+                    </div>
+
+                    <!-- COULEUR PEAU -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Couleur de la peau</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="couleur_peau" id="couleur_peau" value="">
+                    </div>
+
+                    <!-- TAILLE -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Taille (cm)</span>
+                        </label>
+                        <input type="number" step="0.1" class="form-control form-control-solid" name="taille_cm" id="taille_cm" value="">
+                    </div>
+
+                    <!-- LONGUEUR -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Longueur (cm)</span>
+                        </label>
+                        <input type="number" step="0.1" class="form-control form-control-solid" name="longueur_cm" id="longueur_cm" value="">
+                    </div>
+
+                    <!-- PRESENCE CORNES -->
+                    <div class="mb-6">
+                        <label class="fw-semibold mb-2">Présence de cornes</label>
+                        <select 
+                            name="presence_cornes" id="presence_cornes"
+                            class="form-select form-select-solid"
+                            data-control="select2"
+                            data-hide-search="true"
+                        >
+                            <option value="">Non spécifié</option>
+                            <option value="present">Présent</option>
+                            <option value="absent">Absent</option>
+                        </select>
+                    </div>
+
+                    <!-- TAILLE CORNES -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Taille des cornes (cm)</span>
+                        </label>
+                        <input type="number" step="0.1" class="form-control form-control-solid" name="taille_cornes_cm" id="taille_cornes_cm" value="">
+                    </div>
+
+                    <!-- FORME CORNES -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Forme des cornes</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="forme_cornes" id="forme_cornes" value="">
+                    </div>
+
+                    <!-- PRESENCE BOSSE -->
+                    <div class="mb-6">
+                        <label class="fw-semibold mb-2">Présence de bosse</label>
+                        <select 
+                            name="presence_bosse" id="presence_bosse"
+                            class="form-select form-select-solid"
+                            data-control="select2"
+                            data-hide-search="true"
+                        >
+                            <option value="">Non spécifié</option>
+                            <option value="present">Présent</option>
+                            <option value="absent">Absent</option>
+                        </select>
+                    </div>
+
+                    <!-- TAILLE BOSSE -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Taille de la bosse</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="taille_bosse" id="taille_bosse" value="">
+                    </div>
+
+                    <!-- FORME OREILLES -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Forme des oreilles</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="forme_oreilles" id="forme_oreilles" value="">
+                    </div>
+
+                    <!-- ETAT GENERAL -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>État général</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="etat_general" id="etat_general" value="">
+                    </div>
+
+                    <!-- SCORE CORPOREL -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Score corporel</span>
+                        </label>
+                        <input type="text" class="form-control form-control-solid" name="score_corporel" id="score_corporel" value="">
+                    </div>
+
+                    <!-- PARTICULARITES -->
+                    <div class="d-flex flex-column mb-7 fv-row fv-plugins-icon-container">
+                        <label class="d-flex align-items-center fs-6 fw-semibold form-label mb-2">
+                            <span>Particularités</span>
+                        </label>
+                        <textarea class="form-control form-control-solid" name="particularites" id="particularites" rows="3"></textarea>
+                    </div>
+
                     <!-- IMAGES (max 5, 5 Mo chacune) -->
-                <div class="d-flex flex-column mb-7 fv-row">
-                    <label class="form-label fw-semibold">Images du bovin</label>
-                    <p class="text-muted fs-7 mb-3">Jusqu'à 5 images, 5 Mo maximum par fichier (jpg, jpeg, png, webp).</p>
+                    <div class="separator separator-content my-8">
+                        <span class="text-gray-500 fw-semibold">Images</span>
+                    </div>
+                    <div class="d-flex flex-column mb-7 fv-row">
+                        <label class="form-label fw-semibold">Images du bovin</label>
+                        <p class="text-muted fs-7 mb-3">Jusqu'à 5 images, 5 Mo maximum par fichier (jpg, jpeg, png, webp).</p>
 
-                    <div id="existing_images_container" class="d-flex flex-wrap gap-3 mb-3"></div>
+                        <div id="existing_images_container" class="d-flex flex-wrap gap-3 mb-3"></div>
+                        
+                        <div id="new_images_preview" class="d-flex flex-wrap gap-3 mb-3"></div>
 
-                    <input type="file"
-                        class="form-control form-control-solid"
-                        name="images[]"
-                        accept="image/*"
-                        id="images_input"
-                        multiple>
+                        <input type="file"
+                            class="form-control form-control-solid"
+                            name="images[]"
+                            accept="image/*"
+                            id="images_input"
+                            multiple
+                            title="Vous pouvez sélectionner plusieurs images en maintenant la touche Ctrl (ou Cmd) enfoncée">
 
-                </div>
+                    </div>
 
                     <!-- ACTIONS -->
                     <div class="text-center pt-15">

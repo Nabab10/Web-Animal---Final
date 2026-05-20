@@ -9,7 +9,8 @@
             return [];
         }
         try {
-            return JSON.parse(raw);
+            let parsed = JSON.parse(raw);
+            return parsed;
         } catch (e) {
             return [];
         }
@@ -18,6 +19,7 @@
     function renderExistingImages(images) {
         let $c = $('#existing_images_container');
         $c.empty();
+      
         images.forEach(function (item) {
             let id = item.id;
             let url = item.url;
@@ -33,9 +35,7 @@
         });
     }
 
-    /* =========================
-    || OUVERTURE MODAL
-    ========================= */
+    
     $(document).on('click', '[data-bs-target="#editBovinModal"]', function () {
 
         let button = $(this);
@@ -49,8 +49,27 @@
         $('#numero').val(button.data('numero') || '');
         $('#date_naissance').val(button.data('date_naissance') || '');
 
-        $('#images_input').val('');
+        // Champs de morphologie
+        $('#couleur_robe').val(button.data('couleur-robe') || '');
+        $('#motif_robe').val(button.data('motif-robe') || '');
+        $('#couleur_peau').val(button.data('couleur-peau') || '');
+        $('#taille_cm').val(button.data('taille-cm') || '');
+        $('#longueur_cm').val(button.data('longueur-cm') || '');
+        $('#presence_cornes').val(button.data('presence-cornes') || '').trigger('change');
+        $('#taille_cornes_cm').val(button.data('taille-cornes-cm') || '');
+        $('#forme_cornes').val(button.data('forme-cornes') || '');
+        $('#presence_bosse').val(button.data('presence-bosse') || '').trigger('change');
+        $('#taille_bosse').val(button.data('taille-bosse') || '');
+        $('#forme_oreilles').val(button.data('forme-oreilles') || '');
+        $('#etat_general').val(button.data('etat-general') || '');
+        $('#score_corporel').val(button.data('score-corporel') || '');
+        $('#particularites').val(button.data('particularites') || '');
 
+        $('#images_input').val('');
+        $('#new_images_preview').empty();
+        
+        // Réinitialiser la liste des fichiers sélectionnés
+        selectedFiles = [];
         let images = parseImagesAttr(button);
         renderExistingImages(images);
 
@@ -58,25 +77,81 @@
         $('#kt_modal_new_card_form').attr('action', `/bovins/${id}`);
     });
 
+    // Variable pour stocker les fichiers sélectionnés
+    let selectedFiles = [];
 
-    /* =========================
-    || SUBMIT AJAX
-    ========================= */
+    // Gestion de la prévisualisation des nouvelles images
+    $('#images_input').on('change', function(e) {
+        const newFiles = Array.from(e.target.files);
+        
+        const previewContainer = $('#new_images_preview');
+        const existingImagesCount = $('#existing_images_container img').length;
+        const currentNewImagesCount = previewContainer.children().length;
+        const maxImages = 5;
+        
+        // Calculer combien d'images on peut encore ajouter
+        const remainingSlots = maxImages - (existingImagesCount + currentNewImagesCount);
+        
+        // Vérifier si on dépasse la limite
+        if (newFiles.length > remainingSlots) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Limite d images dépassée',
+                text: `Vous pouvez ajouter encore ${remainingSlots} image(s) maximum. Vous avez sélectionné ${newFiles.length}.`,
+                toast: true,
+                position: 'top-end',
+                timer: 4000,
+                showConfirmButton: false
+            });
+            
+            // Réinitialiser l'input sans toucher aux images déjà ajoutées
+            $(this).val('');
+            return;
+        }
+        newFiles.forEach((file, index) => {
+            const fileIndex = selectedFiles.length;
+            selectedFiles.push(file);
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewBlock = $(
+                        '<div class="border rounded p-2 text-center new-image-item" style="width:100px;" data-file-index="' + fileIndex + '">' +
+                        '<img src="' + e.target.result + '" class="rounded mb-2" style="width:72px;height:72px;object-fit:cover;">' +
+                        '<div class="text-muted fs-9 mb-1">Nouveau</div>' +
+                        '<button type="button" class="btn btn-sm btn-icon btn-light-danger remove-new-image" data-index="' + fileIndex + '">' +
+                        '<i class="bi bi-x"></i>' +
+                        '</button>' +
+                        '</div>'
+                    );
+                    previewContainer.append(previewBlock);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        $(this).val('');
+    });
+
+    // Supprimer une nouvelle image de la prévisualisation
+    $(document).on('click', '.remove-new-image', function() {
+        const index = $(this).data('index');
+        selectedFiles[index] = null;
+        $(this).closest('.new-image-item').remove();
+    });
+
+  
     $('#kt_modal_new_card_form').on('submit', function (e) {
         e.preventDefault();
-
+        
         let id = $('#bovin_id').val();
-
         let submitBtn = $('#kt_modal_new_card_submit');
         let originalText = submitBtn.html();
 
         let kept = $('#existing_images_container input[name="remove_image_ids[]"]:not(:checked)').length;
-        let files = $('#images_input')[0].files ? $('#images_input')[0].files.length : 0;
-
-        if (kept + files > MAX_IMAGES) {
+        let validFiles = selectedFiles.filter(f => f !== null);
+        if (kept + validFiles.length > MAX_IMAGES) {
             Swal.fire({
                 icon: 'warning',
-                title: 'Limite d’images',
+                title: 'Limite d images',
                 text: 'Un bovin ne peut avoir que ' + MAX_IMAGES + ' images au maximum. Cochez des images à supprimer ou choisissez moins de fichiers.',
                 toast: true,
                 position: 'top-end',
@@ -93,6 +168,10 @@
 
         let formData = new FormData(this);
         formData.append('_method', 'PUT');
+        formData.delete('images[]');
+        validFiles.forEach((file, index) => {
+            formData.append('images[]', file);
+        });
 
         $.ajax({
             url: `/bovins/${id}`,
@@ -104,13 +183,9 @@
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                 'X-Requested-With': 'XMLHttpRequest'
             },
-
             success: function (data) {
-
                 if (data.success) {
-
                     $('#editBovinModal').modal('hide');
-
                     Swal.fire({
                         icon: 'success',
                         title: 'Succès',
@@ -120,7 +195,6 @@
                         timer: 2500,
                         showConfirmButton: false
                     });
-
                     setTimeout(() => location.reload(), 800);
                 } else {
                     Swal.fire({
@@ -130,11 +204,8 @@
                     });
                 }
             },
-
             error: function (xhr) {
-
                 let message = xhr.responseJSON?.message || "Erreur serveur";
-
                 Swal.fire({
                     icon: 'error',
                     title: 'Erreur',
